@@ -5,8 +5,8 @@ import type { LngLat } from './data/lieux';
 
 /** Vitesse des véhicules d'urgence par classe de route, en m/s. */
 const VITESSE = [100, 70, 60, 55, 50, 40, 20, 15].map((k) => k / 3.6);
-/** Vitesse hors réseau (entre l'adresse et la route), m/s. */
-const HORS = 15 / 3.6;
+/** Vitesse hors des grands axes (entre l'adresse et l'axe le plus proche), m/s. */
+const HORS = 30 / 3.6;
 const COS = Math.cos((46.2 * Math.PI) / 180);
 const m = (a: LngLat, b: LngLat) => Math.hypot((a[0] - b[0]) * COS, a[1] - b[1]) * 111200;
 

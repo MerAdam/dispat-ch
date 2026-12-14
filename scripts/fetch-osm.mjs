@@ -264,7 +264,8 @@ for (const r of ct) for (const m of r.members || []) {
 console.log('limite canton', lignes.length, 'segments', lignes.reduce((s, l) => s + l.length, 0), 'points');
 
 // 6. Réseau routier (graphe pour que les véhicules suivent les rues)
-const HW = /^(motorway|motorway_link|trunk|trunk_link|primary|primary_link|secondary|secondary_link|tertiary|tertiary_link|unclassified|residential|living_street)$/;
+// Grands axes seulement (demande de Pablo) : les derniers mètres se font à vol d'oiseau
+const HW = /^(motorway|motorway_link|trunk|trunk_link|primary|primary_link|secondary|secondary_link|tertiary|tertiary_link)$/;
 const routes = [...W.values()].filter((w) => HW.test(w.tags.highway || '') && !/^(private|no)$/.test(w.tags.access || '') && w.geometry.length === w.nodes.length && w.geometry.some((g) => enGE(g.lon, g.lat)));
 const CLS = { motorway: 0, motorway_link: 1, trunk: 1, trunk_link: 2, primary: 2, primary_link: 3, secondary: 3, secondary_link: 3, tertiary: 4, tertiary_link: 4, unclassified: 5, residential: 5, living_street: 6, service: 7, pedestrian: 7 };
 const usage = new Map();
