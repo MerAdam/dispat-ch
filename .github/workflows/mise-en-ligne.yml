@@ -1,0 +1,83 @@
+name: Mise en ligne
+
+# Publie le jeu sur GitHub Pages :
+#   - la version validée (branche main) à la racine du site ;
+#   - la version à tester (dernière pull request ouverte) dans /preview/.
+on:
+  push:
+    branches: [main]
+  pull_request_target:
+    types: [opened, synchronize, reopened, closed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+  pull-requests: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    # Seules les branches de ce dépôt sont publiées (jamais le code d'un fork).
+    if: github.event_name != 'pull_request_target' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer la version validée (main)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: main
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Construire la version validée
+        working-directory: main
+        run: |
+          if [ -f package.json ]; then
+            npm ci
+            npm run build
+          else
+            mkdir -p dist
+            echo '<!doctype html><meta charset="utf-8"><title>dispatCH</title><p style="font-family:sans-serif">dispatCH arrive bientôt. La version à tester est sur <a href="preview/">preview/</a>.</p>' > dist/index.html
+          fi
+      - name: Trouver la pull request à tester
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          SHA=$(gh api "repos/$REPO/pulls?state=open&sort=updated&direction=desc&per_page=20" \
+            --jq "[.[] | select(.head.repo.full_name == \"$REPO\")][0].head.sha // empty")
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+      - name: Récupérer la version à tester
+        if: steps.pr.outputs.sha != ''
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.pr.outputs.sha }}
+          path: pr
+          persist-credentials: false
+      - name: Construire la version à tester
+        if: steps.pr.outputs.sha != ''
+        working-directory: pr
+        run: |
+          npm ci
+          npm run build
+          cp -r dist ../main/dist/preview
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: main/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
