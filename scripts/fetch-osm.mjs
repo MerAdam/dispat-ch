@@ -9,13 +9,15 @@ const journal = (m) => { const l = new Date().toISOString().slice(11, 19) + ' ' 
 
 const OVERPASS = [
   'https://overpass-api.de/api/interpreter',
+  'https://overpass.private.coffee/api/interpreter',
+  'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
   'https://overpass.kumi.systems/api/interpreter',
 ];
 const AREA = 'area["ISO3166-2"="CH-GE"]["admin_level"="4"]->.ge;';
 
 async function q(body) {
   let last;
-  for (let attempt = 0; attempt < 6; attempt++) {
+  for (let attempt = 0; attempt < 12; attempt++) {
     const url = OVERPASS[attempt % OVERPASS.length];
     try {
       const r = await fetch(url, {
@@ -31,7 +33,7 @@ async function q(body) {
     } catch (e) {
       last = e;
       journal(`échec ${attempt} : ${e.message}`);
-      await new Promise((s) => setTimeout(s, 15000 * (attempt + 1)));
+      await new Promise((s) => setTimeout(s, 10000 + 5000 * attempt));
     }
   }
   throw last;
