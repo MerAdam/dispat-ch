@@ -41,6 +41,9 @@ export function creerCarte(conteneur: HTMLElement) {
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
   const zoomCls = () => conteneur.classList.toggle('proche', map.getZoom() >= 12.5);
   map.on('zoom', zoomCls); zoomCls();
+  map.on('load', limiteCanton);
+  // Si le joueur déplace la carte, on arrête de suivre le véhicule
+  map.on('dragstart', () => { if (S.suivi) { S.suivi = null; surArretSuivi(); } });
 
   for (const b of BASES) {
     const m = new maplibregl.Marker({ element: el(`base p${b.po}`, b.lettre, b.name) }).setLngLat(b.p).addTo(map);
@@ -52,13 +55,28 @@ export function creerCarte(conteneur: HTMLElement) {
   }
 }
 
+/** Limite du canton, en pointillés. */
+function limiteCanton() {
+  map.addSource('canton', { type: 'geojson', data: import.meta.env.BASE_URL + 'data/canton.json' });
+  map.addLayer({ id: 'canton-halo', type: 'line', source: 'canton', paint: { 'line-color': '#e9eef2', 'line-opacity': 0.12, 'line-width': 7 } });
+  map.addLayer({ id: 'canton', type: 'line', source: 'canton', paint: { 'line-color': '#c9d4de', 'line-width': 2, 'line-dasharray': [3, 2] } });
+}
+
 export function centrerSur(p: LngLat) { map.flyTo({ center: p, zoom: Math.max(map.getZoom(), 14), speed: 1.6 }); }
 export function vueCanton() { map.fitBounds(CANTON, { padding: 20 }); }
+
+let surArretSuivi = () => {};
+export const onArretSuivi = (f: () => void) => { surArretSuivi = f; };
+export function suivre(id: string) {
+  const u = UL.find((u) => u.id === id); if (!u) return;
+  S.suivi = id; map.flyTo({ center: u.pos, zoom: Math.max(map.getZoom(), 14.5), speed: 1.6 });
+}
 
 const offs = (u: Unite) => `${((u.k % 3) - 1) * 40},${22 + Math.floor(u.k / 3) * 18}`;
 
 /** Appelé à chaque image : déplace les véhicules. */
 export function dessinerUnites() {
+  if (S.suivi && !map.isMoving()) { const u = UL.find((u) => u.id === S.suivi); if (u) map.setCenter(u.pos); }
   for (const u of UL) {
     const k = unitMk.get(u.id)!;
     k.m.setLngLat(u.pos);

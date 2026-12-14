@@ -5,7 +5,7 @@ import {
   S, U, UL, eta, dur, mins, clock, pickCall, ask, propose, engage, closeNo, renfort, raccrocher, demarrer, changerPoste,
   questionsDispo, agir, missing, ev, type Inter, type Appel,
 } from './jeu';
-import { centrerSur, dessinerMarques, vueCanton } from './carte';
+import { centrerSur, dessinerMarques, vueCanton, suivre, onArretSuivi } from './carte';
 import { dire, bip, initSon, couperVoix } from './son';
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector(s) as T;
@@ -43,6 +43,21 @@ function renderInters() {
     : '<p class="mute">Aucune intervention en cours.</p>');
 }
 
+/* ---------- Moyens du poste (à droite) ---------- */
+const ETAT: Record<string, string> = { dispo: 'Disponible', route: 'En route', place: 'Sur place', retour: 'Retour' };
+function renderRes() {
+  const p = S.poste;
+  const bases = new Map<string, typeof UL>();
+  for (const u of UL) if (u.po === p) { const k = u.b.name; if (!bases.has(k)) bases.set(k, []); bases.get(k)!.push(u); }
+  const n = UL.filter((u) => u.po === p && u.st === 'dispo').length, tot = UL.filter((u) => u.po === p).length;
+  memo($('#res'), `<p class="mute">${n} disponible${n > 1 ? 's' : ''} sur ${tot}</p>` + [...bases].map(([nom, us]) => `<div class="rb"><b>${esc(nom)}</b><div>${us.map((u) => `<em class="ru s-${u.st}${S.suivi === u.id ? ' suivi' : ''}" data-u-go="${u.id}" title="${u.id}, ${TY[u.t][0]} : ${ETAT[u.st]}">${u.id}</em>`).join('')}</div></div>`).join(''));
+}
+function renderSuivi() {
+  const e = $('#suivi');
+  e.innerHTML = S.suivi ? `Suivi de <b>${S.suivi}</b> <button class="mini" id="stopsuivi">Arrêter</button>` : '';
+  e.className = S.suivi ? 'on' : '';
+}
+
 /* ---------- Radio (en bas) ---------- */
 function renderRadio() {
   const L = S.radio[S.poste];
@@ -76,12 +91,13 @@ function motifHTML(c: Appel) {
     <select id="mot"><option value="">…ou choisir dans la liste</option>${MOTL[p].map((m) => `<option value="${m.id}" ${c.motif === m.id ? 'selected' : ''}>${esc(m.l)}</option>`).join('')}</select>`;
 }
 
+const infosHTML = (c: Appel) => `${c.tel ? `<dt>Rappel</dt><dd>${esc(c.tel)}</dd>` : ''}${c.infos.length ? `<dt>Précisions</dt><dd><ul class="pr">${c.infos.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></dd>` : ''}`;
 function ficheHTML(c: Appel) {
   const p = c.p;
   if (c.engaged) {
     const I = S.inters.find((I) => I.id === c.engaged)!;
-    return `<h3>Fiche</h3><dl><dt>Adresse</dt><dd class="ok">✓ ${esc(fmtA(I.ch))}</dd><dt>Motif</dt><dd>${esc(MOT[c.motif].l)}</dd><dt>Départ</dt><dd>${I.units.join(', ')}</dd></dl>
-      <p class="info">Départ engagé. Vous pouvez encore poser des questions, puis raccrocher.</p>
+    return `<h3>Fiche</h3><dl><dt>Adresse</dt><dd class="ok">✓ ${esc(fmtA(I.ch))}</dd><dt>Motif</dt><dd>${esc(MOT[c.motif].l)}</dd>${infosHTML(c)}<dt>Départ</dt><dd>${I.units.join(', ')}</dd></dl>
+      <p class="info">Départ engagé.${c.rassure ? '' : ' Dites à l\'appelant que les secours arrivent'} Vous pouvez encore poser des questions, puis raccrocher.</p>
       <button class="go" id="racc2">Raccrocher</button>`;
   }
   const adr = c.addrSel
@@ -98,7 +114,7 @@ function ficheHTML(c: Appel) {
       <button class="go" id="eng" ${c.sel.size ? '' : 'disabled'}>Engager le départ</button>`;
   } else if (c.motif && isNul(c.motif)) dep = `<p class="info">Aucun moyen à engager pour ce motif.</p>`;
   else dep = `<p class="mute">Adresse et motif renseignés, le départ-type s'affiche ici.</p>`;
-  return `<h3>Fiche</h3><dl><dt>Adresse</dt>${adr}</dl><h3>Motif</h3>${motifHTML(c)}${dep}
+  return `<h3>Fiche</h3><dl><dt>Adresse</dt>${adr}${infosHTML(c)}</dl><h3>Motif</h3>${motifHTML(c)}${dep}
     <button class="sans" id="nul">✕ Clore sans suite <small>(faux appel, erreur, simple renseignement…)</small></button>`;
 }
 
@@ -113,9 +129,39 @@ function renfortHTML() {
   </div></div>`;
 }
 
+function etatMoyen(u: (typeof UL)[number], I: Inter) {
+  if (u.I !== I.id) return u.st === 'dispo' ? 'Rentré' : 'Retour';
+  if (u.st === 'route') return `En route, ${mmss((u.tArr! - S.now) / 60)}`;
+  return ETAT[u.st];
+}
+function detailHTML(I: Inter) {
+  const c = I.c, enAppel = !!S.A[S.poste];
+  return `<header class="wh"><b>Intervention</b><span>${esc(MOT[c.motif].l)}</span>
+    ${enAppel ? '<button class="mini" id="detx">Retour à l\'appel</button>' : '<button class="mini" id="detx">Fermer</button>'}</header>
+    <div class="wb"><div class="conv"><div class="chat" id="chat">${c.log.map((l) => `<p class="${l.w}">${esc(l.t)}</p>`).join('')}</div></div>
+    <div class="fiche"><h3>Fiche d'appel</h3><dl><dt>Adresse</dt><dd class="ok">${esc(fmtA(I.ch))}</dd><dt>Motif</dt><dd>${esc(MOT[c.motif].l)}</dd>${infosHTML(c)}
+      <dt>Avisés</dt><dd>${I.parts.map((q) => PN[q]).join(', ') || '—'}</dd><dt>État</dt><dd>${I.st === 'run' ? status(I) : 'Terminée'}</dd></dl>
+      <h3>Moyens engagés</h3><div class="mvs">${I.units.map((id) => { const u = U[id]; return `<div class="mv det"><span class="tag p${u.po}">${u.t}</span><span>${u.id} <small>${esc(u.b.name)}</small></span><i>${etatMoyen(u, I)}</i><button class="mini" data-suivre="${u.id}">${S.suivi === u.id ? 'Suivi' : 'Suivre'}</button></div>`; }).join('')}</div>
+      ${I.st === 'run' ? `<button class="go" data-rf="${I.id}">Renforcer</button>` : ''}</div></div>`;
+}
+
 export function renderWin() {
   const w = $('#win'), c = S.A[S.poste];
-  w.className = S.reinf ? 'on renf' : c ? 'on' + (S.reduit ? ' reduit' : '') : '';
+  const I = S.det != null ? S.inters.find((I) => I.id === S.det) : null;
+  w.className = S.reinf ? 'on renf' : I ? 'on' : c ? 'on' + (S.reduit ? ' reduit' : '') : '';
+  if (I && !S.reinf) {
+    // Garder la position de défilement quand la fiche se met à jour
+    const ch = w.querySelector('.chat'), fi = w.querySelector('.fiche');
+    const neuf = (w as HTMLElement & { _det?: number })._det !== I.id;
+    const st = [ch?.scrollTop ?? 0, fi?.scrollTop ?? 0];
+    memo(w, detailHTML(I)); (w as HTMLElement & { _det?: number })._det = I.id;
+    const ch2 = w.querySelector('.chat'), fi2 = w.querySelector('.fiche');
+    if (ch2) ch2.scrollTop = neuf ? ch2.scrollHeight : st[0];
+    if (fi2) fi2.scrollTop = neuf ? 0 : st[1];
+    return;
+  }
+  (w as HTMLElement & { _det?: number })._det = undefined;
+  (w as HTMLElement & { _h?: string })._h = '';
   if (S.reinf) { w.innerHTML = renfortHTML(); return; }
   if (!c) { w.innerHTML = ''; return; }
   const qs = questionsDispo(c);
@@ -124,7 +170,7 @@ export function renderWin() {
   w.innerHTML = `<header class="wh"><b>Appel ${c.p}</b><span id="ctime">${dur(S.now - c.pick!)}</span>
     <button class="mini" id="red">${S.reduit ? 'Agrandir' : 'Réduire'}</button><button class="racc" id="racc">Raccrocher</button></header>
     <div class="wb"><div class="conv"><div class="chat" id="chat">${c.log.map((l) => `<p class="${l.w}">${esc(l.t)}</p>`).join('')}</div>
-    <div class="qs">${qs.map(([id, l]) => `<button data-ask="${id}">${l}</button>`).join('')}</div></div>
+    <div class="qs">${qs.map(([id, l]) => `<button data-ask="${id}" class="${id === 'rassure' ? 'hl' : ''}">${l}</button>`).join('')}</div></div>
     <div class="fiche">${ficheHTML(c)}</div></div>`;
   const ch = $('#chat'); if (ch) ch.scrollTop = ch.scrollHeight;
   if (fid) { const e = document.getElementById(fid) as HTMLInputElement | null; if (e) { e.focus(); if (pos != null && e.setSelectionRange) e.setSelectionRange(pos, pos); } }
@@ -133,12 +179,13 @@ export function renderWin() {
 
 export function renderAll() {
   document.body.className = 'p' + S.poste;
-  renderTabs(); renderVitesse(); renderQueue(); renderInters(); renderRadio(); renderWin(); dessinerMarques();
+  renderTabs(); renderVitesse(); renderQueue(); renderInters(); renderRadio(); renderWin(); renderRes(); renderSuivi(); dessinerMarques();
 }
 export function hud() {
   $('#clk').textContent = clock(S.now); $('#sc').textContent = S.score + ' pts';
   const ct = $('#ctime'), c = S.A[S.poste]; if (ct && c) ct.textContent = dur(S.now - c.pick!);
-  renderTabs(); renderQueue(); renderInters(); dessinerMarques();
+  renderTabs(); renderQueue(); renderInters(); renderRes(); dessinerMarques();
+  if (S.det != null && !S.reinf) renderWin();
 }
 
 /* ---------- Saisie d'adresse ---------- */
@@ -164,9 +211,14 @@ export function brancherUI() {
   $('#vit').addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-sp]'); if (b) { S.sp = +b.dataset.sp!; renderVitesse(); } });
   $('#queue').addEventListener('click', (e) => { const pk = (e.target as HTMLElement).closest<HTMLElement>('[data-pick]'); if (pk) pickCall(+pk.dataset.pick!); });
   document.body.addEventListener('click', (e) => {
-    const g = (e.target as HTMLElement).closest<HTMLElement>('[data-u-go]');
-    if (g && U[g.dataset.uGo!]) { centrerSur(U[g.dataset.uGo!].pos); e.stopPropagation(); }
+    const t = e.target as HTMLElement;
+    const g = t.closest<HTMLElement>('[data-u-go], [data-suivre]');
+    const id = g && (g.dataset.uGo || g.dataset.suivre);
+    if (id && U[id]) { suivre(id); renderRes(); renderSuivi(); if (S.det != null) renderWin(); e.stopPropagation(); return; }
+    if (t.closest('#stopsuivi')) { S.suivi = null; renderRes(); renderSuivi(); if (S.det != null) renderWin(); }
   }, true);
+  onArretSuivi(() => { renderRes(); renderSuivi(); if (S.det != null) renderWin(); });
+  rendreRadioAjustable();
 
   const w = $('#win');
   w.addEventListener('click', (e) => {
@@ -192,6 +244,8 @@ export function brancherUI() {
     if (bid === 'racc' || bid === 'racc2') raccrocher();
     if (bid === 'red') { S.reduit = !S.reduit; renderWin(); }
     if (bid === 'rfx') { S.reinf = null; renderAll(); }
+    if (bid === 'detx') { S.det = null; renderAll(); }
+    const rfw = t.closest<HTMLElement>('[data-rf]'); if (rfw) { ouvrirRenfort(+rfw.dataset.rf!); return; }
     if (bid === 'rfgo') renfort();
   });
   w.addEventListener('change', (e) => {
@@ -214,23 +268,38 @@ export function brancherUI() {
   $('#inters').addEventListener('click', (e) => {
     const t = e.target as HTMLElement;
     const rf = t.closest<HTMLElement>('[data-rf]');
-    if (rf) {
-      const I = S.inters.find((I) => I.id === +rf.dataset.rf!);
-      if (I) {
-        // Propose d'office les moyens réclamés par le chef d'intervention
-        const us = I.units.map((id) => U[id]).filter((u) => u.I === I.id);
-        const need = Object.fromEntries(missing(MOT[I.c.tpl.m].need, us));
-        S.reinf = { I, sel: new Set(propose(need, I.target, I.p)), parts: new Set(), added: [] };
-        renderWin(); centrerSur(I.target);
-      }
-      return;
-    }
-    const go = t.closest<HTMLElement>('[data-go]'); if (go) { const I = S.inters.find((I) => I.id === +go.dataset.go!); if (I) centrerSur(I.target); }
+    if (rf) { ouvrirRenfort(+rf.dataset.rf!); return; }
+    const go = t.closest<HTMLElement>('[data-go]');
+    if (go) { const I = S.inters.find((I) => I.id === +go.dataset.go!); if (I) { S.det = I.id; S.reinf = null; S.suivi = null; renderAll(); centrerSur(I.target); } }
   });
   $('#pause').onclick = () => { S.pause = !S.pause; $('#pause').textContent = S.pause ? 'Reprendre' : 'Pause'; };
   $('#voice').onclick = () => { S.voice = !S.voice; $('#voice').textContent = 'Voix : ' + (S.voice ? 'oui' : 'non'); if (!S.voice) couperVoix(); };
   $('#end').onclick = () => { S.pause = true; $('#pause').textContent = 'Reprendre'; showEnd(); };
   $('#canton').onclick = vueCanton;
+}
+
+function ouvrirRenfort(id: number) {
+  const I = S.inters.find((I) => I.id === id); if (!I || I.st !== 'run') return;
+  // Propose d'office les moyens réclamés par le chef d'intervention
+  const us = I.units.map((id) => U[id]).filter((u) => u.I === I.id);
+  const need = Object.fromEntries(missing(MOT[I.c.tpl.m].need, us));
+  S.reinf = { I, sel: new Set(propose(need, I.target, I.p)), parts: new Set(), added: [] };
+  renderWin(); centrerSur(I.target);
+}
+
+/** Poignée pour changer la hauteur de la radio. */
+function rendreRadioAjustable() {
+  const main = document.querySelector('main') as HTMLElement, grip = $('#grip');
+  const set = (h: number) => { h = Math.max(70, Math.min(window.innerHeight * 0.6, h)); main.style.setProperty('--rh', h + 'px'); return h; };
+  const saved = +(localStorage.getItem('dispatch.radio') || 0); if (saved) set(saved);
+  grip.addEventListener('pointerdown', (e) => {
+    e.preventDefault(); grip.setPointerCapture(e.pointerId);
+    const bas = main.getBoundingClientRect().bottom;
+    const move = (ev: PointerEvent) => { localStorage.setItem('dispatch.radio', String(set(bas - ev.clientY))); };
+    const up = () => { grip.removeEventListener('pointermove', move); grip.removeEventListener('pointerup', up); };
+    grip.addEventListener('pointermove', move); grip.addEventListener('pointerup', up);
+  });
+  grip.addEventListener('dblclick', () => { localStorage.setItem('dispatch.radio', String(set(190))); });
 }
 
 /* ---------- Écrans ---------- */

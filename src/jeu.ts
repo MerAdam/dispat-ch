@@ -1,5 +1,5 @@
 // Moteur du jeu : appels, engagements, déplacements, interventions, score.
-import { POSTES, TY, MOT, SCEN, NAME, PN, fits, isNul, MINOR, QS, ACCUEIL, IMPATIENCE, APRES_ENGAGEMENT, ATTENTE_FIN, type Poste, type Partenaire, type Scenario } from './data/regles';
+import { POSTES, TY, MOT, SCEN, NAME, PN, fits, isNul, MINOR, QS, ACCUEIL, IMPATIENCE, RASSURER, REPONSE_OK, REPONSE_DEGEN, ATTENTE_ENGAGE, ATTENTE_FIN, type Poste, type Partenaire, type Scenario } from './data/regles';
 import { G, adresseAuHasard, fmtA, type Adresse, type Base, type LngLat } from './data/lieux';
 
 export const rnd = (a: number, b: number) => a + Math.random() * (b - a);
@@ -22,6 +22,7 @@ export interface Appel {
   asked: Set<string>; addrSel: Adresse | null; adrTxt?: string; motTxt?: string; motif: string; sel: Set<string>; selKey: string;
   parts: Set<Partenaire>; pitch: number; rate: number; open: string;
   vague: boolean; engaged?: number; calme: number; nag: number; added: string[];
+  tel?: string; infos: string[]; rassure: boolean;
 }
 export interface Inter {
   id: number; p: Poste; c: Appel; target: LngLat; ch: Adresse; units: string[]; parts: Partenaire[];
@@ -45,6 +46,10 @@ export const S = {
   reinf: null as null | { I: Inter; sel: Set<string>; parts: Set<Partenaire>; added: string[] },
   /** Fenêtre d'appel réduite pour voir la carte. */
   reduit: false,
+  /** Intervention affichée en détail. */
+  det: null as number | null,
+  /** Véhicule suivi par la carte. */
+  suivi: null as string | null,
 };
 
 /** Le rendu s'abonne ici pour être prévenu des changements. */
@@ -79,7 +84,7 @@ export function newCall(p: Poste, tpl?: Scenario, addr?: Adresse, vague?: boolea
   const c: Appel = {
     id: S.seq++, p, tpl, addr, ring: S.now, log: [], asked: new Set(), addrSel: null, motif: '', sel: new Set(), selKey: '',
     parts: new Set(), pitch: rnd(0.85, 1.25), rate: rnd(1, 1.15), open: tpl.o(L),
-    vague, calme: 0, nag: 0, added: [],
+    vague, calme: 0, nag: 0, added: [], infos: [], rassure: false,
   };
   S.Q[p].push(c);
   ev.sonnerie(p);
@@ -97,24 +102,31 @@ export function pickCall(id: number) {
   const p = S.poste; if (S.A[p]) return;
   const i = S.Q[p].findIndex((c) => c.id === id); if (i < 0) return;
   const c = S.Q[p].splice(i, 1)[0];
-  c.pick = S.now; c.log.push({ w: 'o', t: ACCUEIL[p] }, { w: 'c', t: c.open }); S.A[p] = c; S.reinf = null; S.reduit = false; c.calme = 0;
+  c.pick = S.now; c.log.push({ w: 'o', t: ACCUEIL[p] }, { w: 'c', t: c.open }); S.A[p] = c; S.reinf = null; S.det = null; S.reduit = false; c.calme = 0;
   ev.voix(c.open, c); ev.tout();
 }
 /** Questions à proposer maintenant : elles s'enchaînent selon l'appel. */
 export function questionsDispo(c: Appel): [string, string][] {
-  return QS[c.p].filter(([q]) => {
+  const extra: [string, string][] = c.engaged && !c.rassure ? [['rassure', RASSURER]] : [];
+  return extra.concat(QS[c.p].filter(([q]) => {
     if (c.asked.has(q)) return false;
     if (q === 'ou') return c.vague;
     if (c.tpl.xf) return q === 'quoi';
     if (q === 'quoi') return true;
     return c.asked.has('quoi');
-  });
+  }));
 }
 /** L'opérateur a agi : l'appelant se calme. */
 export const agir = (c: Appel | null | undefined) => { if (c) { c.calme = 0; } };
 export function ask(q: string) {
   const c = S.A[S.poste]; if (!c || c.asked.has(q)) return;
-  c.asked.add(q); agir(c); c.nag = 0;
+  agir(c); c.nag = 0;
+  if (q === 'rassure') {
+    c.rassure = true;
+    const t = Math.random() < 0.15 ? pick1(REPONSE_DEGEN) : pick1(REPONSE_OK);
+    c.log.push({ w: 'o', t: RASSURER }, { w: 'c', t }); ev.voix(t, c); ev.tout(); return;
+  }
+  c.asked.add(q);
   c.log.push({ w: 'o', t: QS[S.poste].find((x) => x[0] === q)![1] });
   const ans = q === 'ou'
     ? (c.addr.hw ? `Je suis sur l'autoroute, vers la jonction de ${c.addr.rue.replace(/^.*jonction de /, '')}.` : `C'est ${c.addr.rue} ${c.addr.num}, à ${c.addr.commune}.`)
@@ -122,6 +134,8 @@ export function ask(q: string) {
     : c.tpl.a[q] || pick1(["Je ne sais pas, venez vite s'il vous plaît !", 'Aucune idée… faites vite !']);
   c.log.push({ w: 'c', t: ans });
   if (q === 'ou') c.vague = false;
+  else if (q === 'tel') c.tel = ans.replace(/^C'est le |\.$/g, '');
+  else if (c.tpl.a[q]) c.infos.push(c.tpl.a[q]);
   if (!questionsDispo(c).length && !c.engaged) c.log.push({ w: 'i', t: 'Vous avez les informations utiles : choisissez le motif et engagez.' });
   ev.voix(ans, c); ev.tout();
 }
@@ -129,9 +143,10 @@ export function ask(q: string) {
 export function tickAppel(dt: number) {
   const c = S.A[S.poste]; if (!c) return;
   c.calme += dt;
-  const seuils = c.engaged ? [25] : [15, 30, 50, 75];
+  const L = !c.engaged ? IMPATIENCE : c.rassure ? [ATTENTE_FIN] : ATTENTE_ENGAGE;
+  const seuils = !c.engaged ? [15, 30, 50, 75] : c.rassure ? [25] : [12, 30];
   if (c.nag < seuils.length && c.calme >= seuils[c.nag]) {
-    const t = c.engaged ? ATTENTE_FIN : IMPATIENCE[c.nag];
+    const t = L[c.nag];
     c.nag++; c.log.push({ w: 'c', t }); ev.voix(t, c); ev.tout();
   }
 }
@@ -162,9 +177,7 @@ export function engage() {
   radio(p, `Départ engagé « ${MOT[c.motif].l} » : ${[...c.sel].join(', ')}. ${fmtA(a)}.`, undefined, 'CTA');
   [...c.parts].forEach((q) => notify(I, q));
   c.engaged = I.id; c.calme = 0; c.nag = 0;
-  const t = pick1(APRES_ENGAGEMENT);
-  c.log.push({ w: 'o', t: 'Les secours sont en route.' }, { w: 'c', t });
-  ev.voix(t, c); ev.tout();
+  ev.tout();
 }
 /** Raccrocher : si rien n'a été engagé, l'appel est clôturé sans suite. */
 export function raccrocher() {

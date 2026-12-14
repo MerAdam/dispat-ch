@@ -112,7 +112,17 @@ export const IMPATIENCE = [
   "Mais qu'est-ce que vous faites ? Envoyez quelqu'un, s'il vous plaît !",
   "Bon, je raccroche si personne ne m'écoute…",
 ];
-export const APRES_ENGAGEMENT = ["D'accord, merci, je les attends.", 'Merci ! Ils arrivent bientôt ?', 'Très bien, je reste sur place.'];
+/** Phrase de l'opérateur une fois le départ engagé. */
+export const RASSURER = 'Les secours sont en route.';
+export const REPONSE_OK = ["D'accord.", 'Ok, merci.', 'Merci beaucoup.', 'Ok, ok… merci.', "D'accord, j'attends devant."];
+/** Plus rare : l'appelant panique ou s'énerve. */
+export const REPONSE_DEGEN = [
+  'En route ? Mais ça fait des heures que j\'attends, dépêchez-vous !',
+  "Mais ça empire, là ! Qu'est-ce que je fais en attendant ?",
+  "Vous êtes sûrs ? Je ne vois personne arriver… J'ai peur !",
+];
+/** Si l'on ne dit pas à l'appelant que les secours arrivent. */
+export const ATTENTE_ENGAGE = ["Allô ? Vous envoyez quelqu'un ?", 'Vous êtes encore là ? Ils viennent, oui ou non ?'];
 export const ATTENTE_FIN = 'Euh… je peux raccrocher, maintenant ?';
 
 export const PARTS: Record<Poste, Partenaire[]> = { '118': ['144', '117', 'SIG'], '144': ['118', '117'], '117': ['118', '144'] };
