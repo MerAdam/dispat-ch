@@ -125,16 +125,42 @@ export const REPONSE_DEGEN = [
 export const ATTENTE_ENGAGE = ["Allô ? Vous envoyez quelqu'un ?", 'Vous êtes encore là ? Ils viennent, oui ou non ?'];
 export const ATTENTE_FIN = 'Euh… je peux raccrocher, maintenant ?';
 
+/** Ce qu'un partenaire doit savoir quand on le prévient (bonne réponse et leurres). */
+export const DEMANDES_PART: Record<Partenaire, string[]> = {
+  '117': ['Circulation et constat', 'Sécurisation du périmètre', 'Personne agressive sur place', 'Recherche de personne'],
+  '144': ['Blessé à prendre en charge', 'Personne intoxiquée par la fumée', 'Personne en arrêt cardiaque', 'Personne en malaise'],
+  '118': ['Désincarcération', 'Feu à éteindre', 'Ouverture de porte', 'Sauvetage d\'animal'],
+  SIG: ['Coupure du gaz', "Coupure de l'eau", "Coupure de l'électricité"],
+};
+/** Bonne réponse selon le motif réel et le partenaire. */
+export const BESOIN_PART: Record<string, Partial<Record<Partenaire, string>>> = {
+  f_app: { '144': 'Personne intoxiquée par la fumée' },
+  inc: { '144': 'Blessé à prendre en charge', '117': 'Circulation et constat' },
+  inond: { SIG: "Coupure de l'eau" },
+  gaz: { SIG: 'Coupure du gaz', '117': 'Sécurisation du périmètre' },
+  avp: { '117': 'Circulation et constat', '118': 'Désincarcération' },
+  bag: { '144': 'Blessé à prendre en charge' },
+  arme: { '144': 'Blessé à prendre en charge' },
+};
+export const LIGNE: Record<Partenaire, string> = { '117': 'CECAL police', '144': 'Centrale 144', '118': 'CTA 118 pompiers', SIG: 'Piquet SIG' };
+
 export const PARTS: Record<Poste, Partenaire[]> = { '118': ['144', '117', 'SIG'], '144': ['118', '117'], '117': ['118', '144'] };
 export const PN: Record<Partenaire, string> = { '118': 'Pompiers 118', '144': 'Sanitaire 144', '117': 'Police 117', SIG: 'SIG, gaz et eau' };
 export const NAME: Record<Poste, string> = { '118': 'Pompiers', '144': 'Sanitaire', '117': 'Police' };
 
 /** Où peut avoir lieu l'appel : u = zone urbaine, r = campagne, hw = autoroute. */
-export type Pool = 'u' | 'r' | 'hw';
+export type Pool = 'u' | 'r' | 'hw' | '*';
+/** Type de lieu exigé près de l'adresse (voir les bits calculés par le script de données). */
+export type Lieu = 'eau' | 'bar' | 'magasin' | 'arret' | 'parking' | 'axe';
+/** Détails du lieu, pour personnaliser la phrase de l'appelant. */
+export interface LieuX { eau?: string }
 export interface Scenario {
   m: string;
   pool: Pool;
-  o: (lieu: string) => string;
+  lieu?: Lieu;
+  o: (L: string, X: LieuX) => string;
+  /** Phrase d'un deuxième appelant qui voit le même événement depuis ailleurs (doublon). */
+  d?: (L: string) => string;
   a: Record<string, string>;
   pa?: Partenaire[];
   x?: Partial<Record<Partenaire, string>>;
@@ -143,34 +169,34 @@ export interface Scenario {
 
 export const SCEN: Record<Poste, Scenario[]> = {
   '118': [
-    { m: 'f_app', pool: 'u', o: (L) => `Il y a de la fumée noire qui sort d'une fenêtre de mon immeuble, ${L} ! Ça sent le brûlé partout.`, a: { quoi: 'Le feu est au troisième étage, chez mes voisins. On voit des flammes maintenant.', vict: "Ma voisine âgée est peut-être encore à l'intérieur, elle ne répond pas !", det: "La fumée envahit la cage d'escalier, on ne peut plus descendre." }, pa: ['144'], x: { '144': 'resp' } },
-    { m: 'f_veh', pool: 'u', o: (L) => `Une voiture est en feu sur le parking, ${L} !`, a: { quoi: 'Le moteur brûle, il y a des petites explosions.', vict: 'Non, le conducteur est sorti, il va bien.', det: "Elle est garée tout près d'autres voitures." } },
+    { m: 'f_app', pool: 'u', d: (L) => `Je vois de la fumée sortir d'un immeuble en face de chez moi, ${L} !`, o: (L) => `Il y a de la fumée noire qui sort d'une fenêtre de mon immeuble, ${L} ! Ça sent le brûlé partout.`, a: { quoi: 'Le feu est au troisième étage, chez mes voisins. On voit des flammes maintenant.', vict: "Ma voisine âgée est peut-être encore à l'intérieur, elle ne répond pas !", det: "La fumée envahit la cage d'escalier, on ne peut plus descendre." }, pa: ['144'], x: { '144': 'resp' } },
+    { m: 'f_veh', pool: 'u', lieu: 'parking', d: (L) => `Il y a une voiture qui brûle sur le parking, je suis juste à côté, ${L}.`, o: (L) => `Une voiture est en feu sur le parking, ${L} !`, a: { quoi: 'Le moteur brûle, il y a des petites explosions.', vict: 'Non, le conducteur est sorti, il va bien.', det: "Elle est garée tout près d'autres voitures." } },
     { m: 'f_pou', pool: 'u', o: (L) => `Un container à poubelles brûle devant chez moi, ${L}.`, a: { quoi: "C'est un gros container, les flammes font un mètre.", vict: 'Non, personne.', det: 'Il est contre une haie, mais loin des maisons.' } },
-    { m: 'inc', pool: 'u', o: (L) => `Accident grave ! Deux voitures, ${L}, quelqu'un est coincé dans sa voiture !`, a: { quoi: 'Choc frontal. Une voiture est sur le toit.', vict: "Le conducteur est coincé, il saigne de la tête. L'autre est sorti.", det: "Il y a de l'essence qui coule par terre et ça bloque la route." }, pa: ['144', '117'], x: { '144': 'avp', '117': 'accm' } },
+    { m: 'inc', pool: 'u', lieu: 'axe', d: (L) => `Je viens de voir un gros accident, ${L}, il y a quelqu'un de coincé !`, o: (L) => `Accident grave ! Deux voitures, ${L}, quelqu'un est coincé dans sa voiture !`, a: { quoi: 'Choc frontal. Une voiture est sur le toit.', vict: "Le conducteur est coincé, il saigne de la tête. L'autre est sorti.", det: "Il y a de l'essence qui coule par terre et ça bloque la route." }, pa: ['144', '117'], x: { '144': 'avp', '117': 'accm' } },
     { m: 'inond', pool: 'u', o: (L) => `Ma cave est inondée et l'eau monte, ${L}.`, a: { quoi: "Une conduite a éclaté je crois, il y a vingt centimètres d'eau.", vict: "Non, personne n'est blessé.", det: "L'eau arrive vers le tableau électrique et ça jaillit encore du tuyau." }, pa: ['SIG'] },
     { m: 'asc', pool: 'u', o: (L) => `Je suis bloqué dans l'ascenseur avec ma fille, ${L}.`, a: { quoi: "Il s'est arrêté entre deux étages.", vict: 'Non, on va bien, mais elle a très peur.', det: 'La lumière marche encore.' } },
-    { m: 'gaz', pool: 'u', o: (L) => `Ça sent très fort le gaz dans l'immeuble, ${L}.`, a: { quoi: "L'odeur est dans tout le hall d'entrée.", vict: "Personne n'a de malaise, mais il y a beaucoup d'habitants.", det: 'Il faudrait faire sortir les gens et bloquer la rue, non ?' }, pa: ['SIG', '117'], x: { '117': 'secu' } },
-    { m: 'brous', pool: 'r', o: (L) => `Il y a un feu dans les champs, ${L}, ça s'étend vite avec la bise !`, a: { quoi: 'Les herbes sèches brûlent sur une grande surface.', vict: 'Non, personne.', det: 'Le feu avance vers une ferme.' } },
-    { m: 'anim', pool: 'u', o: (L) => `Un chien est tombé dans le canal et n'arrive pas à remonter, ${L}.`, a: { quoi: 'Il nage mais les berges sont en béton.', vict: 'Non, juste le chien.', det: 'Il fatigue, il faut faire vite.' } },
+    { m: 'gaz', pool: 'u', d: (L) => `Ça sent le gaz jusque dans la rue, ${L}.`, o: (L) => `Ça sent très fort le gaz dans l'immeuble, ${L}.`, a: { quoi: "L'odeur est dans tout le hall d'entrée.", vict: "Personne n'a de malaise, mais il y a beaucoup d'habitants.", det: 'Il faudrait faire sortir les gens et bloquer la rue, non ?' }, pa: ['SIG', '117'], x: { '117': 'secu' } },
+    { m: 'brous', pool: 'r', d: (L) => `On voit de la fumée qui monte d'un champ, depuis ${L}.`, o: (L) => `Il y a un feu dans les champs, ${L}, ça s'étend vite avec la bise !`, a: { quoi: 'Les herbes sèches brûlent sur une grande surface.', vict: 'Non, personne.', det: 'Le feu avance vers une ferme.' } },
+    { m: 'anim', pool: 'u', lieu: 'eau', o: (L, X) => `Un chien est tombé dans ${X.eau || "l'eau"} et n'arrive pas à remonter, ${L}.`, a: { quoi: 'Il nage mais les berges sont en béton.', vict: 'Non, juste le chien.', det: 'Il fatigue, il faut faire vite.' } },
     { m: 'n118', pool: 'u', o: () => "Euh, bonjour… c'est pour savoir à quelle heure ferme la piscine ?", a: { quoi: 'Ben, je voulais juste les horaires de la piscine.', vict: 'Non non, tout va bien.', det: 'Rien, je suis chez moi.' } },
   ],
   '144': [
     { m: 'acr', pool: 'u', o: (L) => `Mon mari s'est effondré, il ne respire plus ! ${L} !`, a: { quoi: "Il est tombé d'un coup dans le salon.", cons: "Il ne répond pas, je crois qu'il ne respire plus !", age: 'Il a 67 ans.' } },
     { m: 'thor', pool: 'u', o: (L) => `J'ai une douleur très forte dans la poitrine, ça serre… ${L}.`, a: { quoi: 'Ça a commencé il y a vingt minutes, ça descend dans le bras gauche.', cons: "Je suis conscient mais j'ai du mal à respirer.", age: '52 ans.' } },
     { m: 'chute', pool: 'u', o: (L) => `Ma mère est tombée dans la salle de bain, elle n'arrive pas à se relever, ${L}.`, a: { quoi: 'Elle a glissé en sortant de la douche.', cons: 'Oui, elle parle, elle a très mal à la hanche.', age: '89 ans.' } },
-    { m: 'avp', pool: 'u', o: (L) => `Accident entre un scooter et une voiture, ${L} ! Le scooter est par terre.`, a: { quoi: 'Le scootériste a été projeté sur la chaussée.', cons: 'Il bouge un peu, il gémit.', age: 'Un jeune, vingt ans peut-être.' }, pa: ['117'], x: { '117': 'accm' } },
-    { m: 'mal', pool: 'u', o: (L) => `Une dame a fait un malaise à l'arrêt de tram, ${L}.`, a: { quoi: 'Elle est tombée par terre, mais elle reprend ses esprits.', cons: 'Elle se réveille, elle est toute pâle.', age: "Une quarantaine d'années." } },
+    { m: 'avp', pool: 'u', lieu: 'axe', d: (L) => `Il y a un scooter par terre après un accident, ${L} !`, o: (L) => `Accident entre un scooter et une voiture, ${L} ! Le scooter est par terre.`, a: { quoi: 'Le scootériste a été projeté sur la chaussée.', cons: 'Il bouge un peu, il gémit.', age: 'Un jeune, vingt ans peut-être.' }, pa: ['117'], x: { '117': 'accm' } },
+    { m: 'mal', pool: 'u', lieu: 'arret', o: (L) => `Une dame a fait un malaise à l'arrêt de bus, ${L}.`, a: { quoi: 'Elle est tombée par terre, mais elle reprend ses esprits.', cons: 'Elle se réveille, elle est toute pâle.', age: "Une quarantaine d'années." } },
     { m: 'resp', pool: 'u', o: (L) => `Mon fils a du mal à respirer, il siffle, ${L}.`, a: { quoi: 'Il est asthmatique, son spray ne fait plus rien.', cons: 'Oui, il est conscient mais il respire très vite.', age: '8 ans.' } },
-    { m: 'heli', pool: 'r', o: (L) => `Un randonneur est tombé dans un ravin au bord de la rivière, ${L} !`, a: { quoi: "Il a chuté d'une dizaine de mètres, on ne peut pas descendre le chercher.", cons: 'Il est conscient mais ne sent plus ses jambes.', age: "Une soixantaine d'années." } },
+    { m: 'heli', pool: 'r', lieu: 'eau', o: (L, X) => `Un promeneur est tombé dans le talus au bord de ${X.eau || 'la rivière'}, ${L} !`, a: { quoi: "Il a chuté d'une dizaine de mètres, on ne peut pas descendre le chercher.", cons: 'Il est conscient mais ne sent plus ses jambes.', age: "Une soixantaine d'années." } },
     { m: 'n144', pool: 'u', o: () => 'Bonjour, je voudrais prendre rendez-vous chez un dermatologue.', a: { quoi: "J'ai un grain de beauté qui me démange depuis des mois.", cons: "Oui, c'est moi qui appelle, je vais bien.", age: '35 ans.' } },
   ],
   '117': [
     { m: 'camb', pool: 'u', o: (L) => `(chuchote) Il y a quelqu'un qui essaie d'entrer chez mes voisins par la fenêtre, ${L} !`, a: { quoi: 'Ils sont deux, ils viennent de casser la vitre.', arme: "Je ne vois pas d'arme.", desc: 'Deux hommes en noir, avec des capuches.' } },
-    { m: 'accm', pool: 'u', o: (L) => `Petit accrochage, ${L}, l'autre conducteur refuse de faire le constat.`, a: { quoi: "Il m'a embouti à l'arrière et il veut partir.", arme: 'Non, rien de ce genre.', desc: 'Un homme, voiture grise immatriculée en France.' } },
-    { m: 'bag', pool: 'u', o: (L) => `Une bagarre devant le bar, ${L}, ils sont plusieurs !`, a: { quoi: "Cinq ou six personnes se frappent, il y en a un par terre.", arme: "Je crois que l'un a une bouteille cassée.", desc: "Des jeunes, une vingtaine d'années." }, pa: ['144'], x: { '144': 'mal' } },
+    { m: 'accm', pool: 'u', lieu: 'axe', o: (L) => `Petit accrochage, ${L}, l'autre conducteur refuse de faire le constat.`, a: { quoi: "Il m'a embouti à l'arrière et il veut partir.", arme: 'Non, rien de ce genre.', desc: 'Un homme, voiture grise immatriculée en France.' } },
+    { m: 'bag', pool: 'u', lieu: 'bar', d: (L) => `Il y a une grosse bagarre, ça crie, ${L} !`, o: (L) => `Une bagarre devant le bar, ${L}, ils sont plusieurs !`, a: { quoi: "Cinq ou six personnes se frappent, il y en a un par terre.", arme: "Je crois que l'un a une bouteille cassée.", desc: "Des jeunes, une vingtaine d'années." }, pa: ['144'], x: { '144': 'mal' } },
     { m: 'tap', pool: 'u', o: (L) => `Les voisins font la fête depuis 23 heures, ${L}, la musique est insupportable.`, a: { quoi: "Ça fait trois heures que ça dure, j'ai sonné, ils n'ouvrent pas.", arme: 'Non.', desc: 'Je ne les connais pas, ce sont des étudiants.' } },
     { m: 'disp', pool: 'u', o: (L) => `Mon père, qui a la maladie d'Alzheimer, a disparu de la maison, ${L}.`, a: { quoi: 'Il est parti il y a deux heures, sans manteau.', arme: 'Non, bien sûr.', desc: '80 ans, veste bleue et casquette grise.' } },
-    { m: 'arme', pool: 'u', o: (L) => `Un homme menace les clients avec un couteau, ${L} !`, a: { quoi: 'Il crie et agite un couteau devant le magasin.', arme: 'Oui, un grand couteau de cuisine.', desc: 'Un homme, la trentaine, t-shirt rouge.' }, pa: ['144'], x: { '144': 'mal' } },
+    { m: 'arme', pool: 'u', lieu: 'magasin', d: (L) => `Un homme avec un couteau menace des gens devant un magasin, ${L} !`, o: (L) => `Un homme menace les clients avec un couteau, ${L} !`, a: { quoi: 'Il crie et agite un couteau devant le magasin.', arme: 'Oui, un grand couteau de cuisine.', desc: 'Un homme, la trentaine, t-shirt rouge.' }, pa: ['144'], x: { '144': 'mal' } },
     { m: 'ctr', pool: 'hw', o: (L) => `Une voiture roule à contresens, ${L} !`, a: { quoi: 'Elle roule vite, les autres font des appels de phares.', arme: 'Je ne sais pas, je suis au volant !', desc: 'Une petite voiture blanche.' } },
     { m: 'n117', pool: 'u', o: () => "J'ai perdu mes clés, vous pouvez venir m'ouvrir la porte ?", a: { quoi: 'Je suis devant chez moi et je n\'ai plus mes clés.', arme: 'Non !', desc: "Il n'y a que moi." } },
   ],

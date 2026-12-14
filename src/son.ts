@@ -1,5 +1,6 @@
 // Sonnerie (Web Audio) et voix des appelants (synthèse vocale du navigateur).
 import type { Poste } from './data/regles';
+import { lireALaSuisse } from './nombres';
 
 let ac: AudioContext | null = null;
 let voices: SpeechSynthesisVoice[] = [];
@@ -8,12 +9,16 @@ try { lv(); speechSynthesis.onvoiceschanged = lv; } catch { /* pas de synthèse 
 
 export function initSon() { try { ac = new AudioContext(); } catch { /* pas de son */ } }
 export function couperVoix() { try { speechSynthesis.cancel(); } catch { /* rien */ } }
-export function dire(t: string, pitch: number, rate: number) {
+/** Lit une phrase avec la voix attribuée à l'appelant (choix stable entre 0 et 1). */
+export function dire(t: string, pitch: number, rate: number, choix = 0) {
   try {
     speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(t.replace(/^\(.*?\)\s*/, ''));
+    const u = new SpeechSynthesisUtterance(lireALaSuisse(t.replace(/^\(.*?\)\s*/, '')));
     u.lang = 'fr-CH';
-    const v = voices.find((v) => v.lang === 'fr-CH') || voices.find((v) => v.lang === 'fr-FR') || voices[0];
+    // Les voix suisses d'abord quand il y en a, sinon toutes les voix françaises
+    const ch = voices.filter((v) => v.lang === 'fr-CH');
+    const pool = ch.length && choix < 0.5 ? ch : voices;
+    const v = pool[Math.floor(choix * 997) % Math.max(1, pool.length)];
     if (v) u.voice = v;
     u.pitch = pitch; u.rate = rate;
     speechSynthesis.speak(u);

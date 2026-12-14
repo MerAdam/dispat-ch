@@ -3,14 +3,20 @@ import { POSTES, MOTL, MOT, PARTS, PN, NAME, TY, isNul, type Poste, type Partena
 import { fmtA, chercher, norm, G, type LngLat } from './data/lieux';
 import {
   S, U, UL, eta, dur, mins, clock, pickCall, ask, propose, engage, closeNo, renfort, raccrocher, demarrer, changerPoste,
-  questionsDispo, agir, missing, ev, type Inter, type Appel,
+  questionsDispo, agir, missing, ev, rattacher, intersProches, appelerPartenaire, repondrePartenaire, finLigne, type Inter, type Appel,
 } from './jeu';
+import { LIGNE } from './data/regles';
 import { centrerSur, dessinerMarques, vueCanton, suivre, onArretSuivi } from './carte';
 import { dire, bip, initSon, couperVoix } from './son';
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector(s) as T;
 const esc = (s: unknown) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 const memo = (e: HTMLElement & { _h?: string }, h: string) => { if (e._h !== h) { e.innerHTML = h; e._h = h; } };
+/** Textes qui changent souvent (minuteurs) : mis à jour sans reconstruire les boutons, pour ne pas perdre de clics. */
+let DYN: Record<string, string> = {};
+const dyn = (k: string, v: string) => { DYN[k] = v; return `<span data-dyn="${k}">${v}</span>`; };
+const fillDyn = (e: HTMLElement) => e.querySelectorAll<HTMLElement>('[data-dyn]').forEach((x) => { const v = DYN[x.dataset.dyn!]; if (v != null && x.textContent !== v) x.textContent = v; });
+const memoDyn = (e: HTMLElement & { _h?: string }, h: string) => { memo(e, h.replace(/(<span data-dyn="[^"]+">)[^<]*(<\/span>)/g, '$1$2')); fillDyn(e); };
 const mmss = (min: number) => { const s = Math.max(0, Math.round(min * 60)); return `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, '0')}`; };
 const departType = (need: Record<string, number>) => Object.entries(need).map(([k, n]) => `${n} ${k}`).join(' + ');
 
@@ -25,8 +31,8 @@ function renderVitesse() {
 /* ---------- Colonne de gauche : appels entrants et interventions ---------- */
 function renderQueue() {
   const p = S.poste, busy = !!S.A[p];
-  memo($('#queue'), S.Q[p].length
-    ? S.Q[p].map((c) => `<button class="ring" data-pick="${c.id}" ${busy ? 'disabled' : ''}><span>${c.tpl.xf ? 'Transfert' : 'Appel ' + p}</span><b>${dur(S.now - c.ring)}</b><em>${busy ? 'En attente' : 'Décrocher'}</em></button>`).join('')
+  memoDyn($('#queue'), S.Q[p].length
+    ? S.Q[p].map((c) => `<button class="ring" data-pick="${c.id}" ${busy ? 'disabled' : ''}><span>${c.tpl.xf ? 'Transfert' : 'Appel ' + p}</span><b>${dyn('q' + c.id, dur(S.now - c.ring))}</b><em>${busy ? 'En attente' : 'Décrocher'}</em></button>`).join('')
     : `<p class="mute">Aucun appel en attente.</p>`);
 }
 function status(I: Inter) {
@@ -38,8 +44,8 @@ function status(I: Inter) {
 }
 function renderInters() {
   const L = S.inters.filter((I) => I.p === S.poste && I.st === 'run');
-  memo($('#inters'), L.length
-    ? L.map((I) => `<div class="it" data-go="${I.id}"><b>${esc(MOT[I.c.motif].l)}</b><span>${esc(fmtA(I.ch))}</span><div class="chips">${I.units.map((id) => U[id]).map((u) => `<em class="s-${u.I === I.id ? u.st : 'retour'}" data-u-go="${u.id}">${u.id}</em>`).join('')}</div><small>${status(I)}</small><button data-rf="${I.id}">Renforcer</button></div>`).join('')
+  memoDyn($('#inters'), L.length
+    ? L.map((I) => `<div class="it" data-go="${I.id}"><b>${esc(MOT[I.c.motif].l)}</b><span>${esc(fmtA(I.ch))}</span><div class="chips">${I.units.map((id) => U[id]).map((u) => `<em class="s-${u.I === I.id ? u.st : 'retour'}" data-u-go="${u.id}">${u.id}</em>`).join('')}</div><small>${dyn('i' + I.id, status(I))}</small><button data-rf="${I.id}">Renforcer</button></div>`).join('')
     : '<p class="mute">Aucune intervention en cours.</p>');
 }
 
@@ -96,8 +102,8 @@ function ficheHTML(c: Appel) {
   const p = c.p;
   if (c.engaged) {
     const I = S.inters.find((I) => I.id === c.engaged)!;
-    return `<h3>Fiche</h3><dl><dt>Adresse</dt><dd class="ok">✓ ${esc(fmtA(I.ch))}</dd><dt>Motif</dt><dd>${esc(MOT[c.motif].l)}</dd>${infosHTML(c)}<dt>Départ</dt><dd>${I.units.join(', ')}</dd></dl>
-      <p class="info">Départ engagé.${c.rassure ? '' : ' Dites à l\'appelant que les secours arrivent'} Vous pouvez encore poser des questions, puis raccrocher.</p>
+    return `<h3>Fiche</h3><dl><dt>Adresse</dt><dd class="ok">✓ ${esc(fmtA(I.ch))}</dd><dt>Motif</dt><dd>${esc(MOT[I.c.motif].l)}</dd>${infosHTML(c)}<dt>Départ</dt><dd>${I.units.join(', ')}</dd></dl>
+      <p class="info">${c.attache != null ? 'Appel rattaché.' : 'Départ engagé.'}${c.rassure ? '' : ' Dites à l\'appelant que les secours arrivent'} Vous pouvez encore poser des questions, puis raccrocher.</p>
       <button class="go" id="racc2">Raccrocher</button>`;
   }
   const adr = c.addrSel
@@ -114,7 +120,9 @@ function ficheHTML(c: Appel) {
       <button class="go" id="eng" ${c.sel.size ? '' : 'disabled'}>Engager le départ</button>`;
   } else if (c.motif && isNul(c.motif)) dep = `<p class="info">Aucun moyen à engager pour ce motif.</p>`;
   else dep = `<p class="mute">Adresse et motif renseignés, le départ-type s'affiche ici.</p>`;
-  return `<h3>Fiche</h3><dl><dt>Adresse</dt>${adr}${infosHTML(c)}</dl><h3>Motif</h3>${motifHTML(c)}${dep}
+  const pres = c.addrSel ? intersProches(c.addrSel.p, p) : [];
+  const ratt = pres.length ? `<div class="ratt"><b>Intervention${pres.length > 1 ? 's' : ''} en cours tout près</b>${pres.map(({ I, d }) => `<div><span>${esc(MOT[I.c.motif].l)}, ${esc(fmtA(I.ch))} <small>à ${d} m</small></span><button class="mini" data-ratt="${I.id}">Rattacher</button></div>`).join('')}<small>Même événement ? Rattachez l'appel au lieu d'engager un nouveau départ.</small></div>` : '';
+  return `<h3>Fiche</h3>${c.rappel ? '<p class="warnbox">Rappel : l\'appelant dit avoir déjà appelé.</p>' : ''}<dl><dt>Adresse</dt>${adr}${infosHTML(c)}</dl>${ratt}<h3>Motif</h3>${motifHTML(c)}${dep}
     <button class="sans" id="nul">✕ Clore sans suite <small>(faux appel, erreur, simple renseignement…)</small></button>`;
 }
 
@@ -129,6 +137,21 @@ function renfortHTML() {
   </div></div>`;
 }
 
+function ligneHTML() {
+  const L = S.ligne!;
+  return `<header class="wh"><b>☎ ${esc(LIGNE[L.q])}</b><span>${esc(MOT[L.I.c.motif].l)}</span><button class="racc" id="lfin">Raccrocher</button></header>
+  <div class="wb one"><div class="conv"><div class="chat" id="chat">${L.log.map((l) => `<p class="${l.w}">${esc(l.t)}</p>`).join('')}</div>
+  <div class="qs">${L.opts.map((o) => `<button data-rep="${esc(o)}">${esc(o)}</button>`).join('')}</div></div></div>`;
+}
+const PREV: Record<string, string> = { '117': 'Prévenir la police', '144': 'Prévenir le 144', '118': 'Prévenir les pompiers', SIG: 'Prévenir les SIG' };
+export function renderDemandes() {
+  const L = S.demandes.filter((d) => d.I.p === S.poste);
+  const e = $('#dem');
+  e.className = L.length ? 'on' : '';
+  memoDyn(e, L.length ? `<header><b>Renforts</b><span>${L.length} en attente</span></header>` + L.map((d) => `<div class="dm"><p>${esc(d.texte)}</p><small>${esc(MOT[d.I.c.motif].l)} · ${esc(d.I.ch.commune)} · ${dyn('d' + d.id, dur(S.now - d.t))}</small>
+    <div>${d.type === 'part' ? `<button data-dpart="${d.id}">☎ ${PREV[d.q!]}</button>` : `<button data-rf="${d.I.id}">Engager des moyens</button>`}<button data-go="${d.I.id}">Voir l'inter</button></div></div>`).join('') : '');
+}
+
 function etatMoyen(u: (typeof UL)[number], I: Inter) {
   if (u.I !== I.id) return u.st === 'dispo' ? 'Rentré' : 'Retour';
   if (u.st === 'route') return `En route, ${mmss((u.tArr! - S.now) / 60)}`;
@@ -138,26 +161,25 @@ function detailHTML(I: Inter) {
   const c = I.c, enAppel = !!S.A[S.poste];
   return `<header class="wh"><b>Intervention</b><span>${esc(MOT[c.motif].l)}</span>
     ${enAppel ? '<button class="mini" id="detx">Retour à l\'appel</button>' : '<button class="mini" id="detx">Fermer</button>'}</header>
-    <div class="wb"><div class="conv"><div class="chat" id="chat">${c.log.map((l) => `<p class="${l.w}">${esc(l.t)}</p>`).join('')}</div></div>
-    <div class="fiche"><h3>Fiche d'appel</h3><dl><dt>Adresse</dt><dd class="ok">${esc(fmtA(I.ch))}</dd><dt>Motif</dt><dd>${esc(MOT[c.motif].l)}</dd>${infosHTML(c)}
-      <dt>Avisés</dt><dd>${I.parts.map((q) => PN[q]).join(', ') || '—'}</dd><dt>État</dt><dd>${I.st === 'run' ? status(I) : 'Terminée'}</dd></dl>
-      <h3>Moyens engagés</h3><div class="mvs">${I.units.map((id) => { const u = U[id]; return `<div class="mv det"><span class="tag p${u.po}">${u.t}</span><span>${u.id} <small>${esc(u.b.name)}</small></span><i>${etatMoyen(u, I)}</i><button class="mini" data-suivre="${u.id}">${S.suivi === u.id ? 'Suivi' : 'Suivre'}</button></div>`; }).join('')}</div>
+    <div class="wb one"><div class="fiche"><h3>Fiche d'appel</h3><dl><dt>Adresse</dt><dd class="ok">${esc(fmtA(I.ch))}</dd><dt>Motif</dt><dd>${esc(MOT[c.motif].l)}</dd>${infosHTML(c)}
+      <dt>Avisés</dt><dd>${I.parts.map((q) => PN[q]).join(', ') || '—'}</dd><dt>État</dt><dd>${dyn('st' + I.id, I.st === 'run' ? status(I) : 'Terminée')}</dd></dl>
+      <h3>Moyens engagés</h3><div class="mvs">${I.units.map((id) => { const u = U[id]; return `<div class="mv det"><span class="tag p${u.po}">${u.t}</span><span>${u.id} <small>${esc(u.b.name)}</small></span><i>${dyn('m' + u.id, etatMoyen(u, I))}</i><button class="mini" data-suivre="${u.id}">${S.suivi === u.id ? 'Suivi' : 'Suivre'}</button></div>`; }).join('')}</div>
       ${I.st === 'run' ? `<button class="go" data-rf="${I.id}">Renforcer</button>` : ''}</div></div>`;
 }
 
 export function renderWin() {
   const w = $('#win'), c = S.A[S.poste];
   const I = S.det != null ? S.inters.find((I) => I.id === S.det) : null;
-  w.className = S.reinf ? 'on renf' : I ? 'on' : c ? 'on' + (S.reduit ? ' reduit' : '') : '';
+  w.className = S.ligne ? 'on renf' : S.reinf ? 'on renf' : I ? 'on det' : c ? 'on' + (S.reduit ? ' reduit' : '') : '';
+  if (S.ligne) { (w as HTMLElement & { _h?: string })._h = ''; w.innerHTML = ligneHTML(); const ch = $('#chat'); if (ch) ch.scrollTop = ch.scrollHeight; return; }
   if (I && !S.reinf) {
     // Garder la position de défilement quand la fiche se met à jour
-    const ch = w.querySelector('.chat'), fi = w.querySelector('.fiche');
+    const fi = w.querySelector('.fiche');
     const neuf = (w as HTMLElement & { _det?: number })._det !== I.id;
-    const st = [ch?.scrollTop ?? 0, fi?.scrollTop ?? 0];
-    memo(w, detailHTML(I)); (w as HTMLElement & { _det?: number })._det = I.id;
-    const ch2 = w.querySelector('.chat'), fi2 = w.querySelector('.fiche');
-    if (ch2) ch2.scrollTop = neuf ? ch2.scrollHeight : st[0];
-    if (fi2) fi2.scrollTop = neuf ? 0 : st[1];
+    const st = fi?.scrollTop ?? 0;
+    memoDyn(w, detailHTML(I)); (w as HTMLElement & { _det?: number })._det = I.id;
+    const fi2 = w.querySelector('.fiche');
+    if (fi2) fi2.scrollTop = neuf ? 0 : st;
     return;
   }
   (w as HTMLElement & { _det?: number })._det = undefined;
@@ -179,12 +201,12 @@ export function renderWin() {
 
 export function renderAll() {
   document.body.className = 'p' + S.poste;
-  renderTabs(); renderVitesse(); renderQueue(); renderInters(); renderRadio(); renderWin(); renderRes(); renderSuivi(); dessinerMarques();
+  renderTabs(); renderVitesse(); renderQueue(); renderInters(); renderRadio(); renderWin(); renderRes(); renderSuivi(); renderDemandes(); dessinerMarques();
 }
 export function hud() {
   $('#clk').textContent = clock(S.now); $('#sc').textContent = S.score + ' pts';
   const ct = $('#ctime'), c = S.A[S.poste]; if (ct && c) ct.textContent = dur(S.now - c.pick!);
-  renderTabs(); renderQueue(); renderInters(); renderRes(); dessinerMarques();
+  renderTabs(); renderQueue(); renderInters(); renderRes(); renderDemandes(); dessinerMarques();
   if (S.det != null && !S.reinf) renderWin();
 }
 
@@ -204,7 +226,7 @@ export function brancherUI() {
   ev.radio = (p) => { if (p === S.poste) renderRadio(); };
   ev.tout = renderAll;
   ev.sonnerie = (p) => bip(p);
-  ev.voix = (t, c) => { if (S.voice) dire(t, c.pitch, c.rate); };
+  ev.voix = (t, c) => { if (S.voice) dire(t, c.pitch, c.rate, c.voix); };
   ev.silence = couperVoix;
 
   $('#tabs').addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-tab]'); if (b) changerPoste(b.dataset.tab as Poste); });
@@ -236,6 +258,9 @@ export function brancherUI() {
     const mo = t.closest<HTMLElement>('[data-mot]');
     if (mo && c) { c.motif = mo.dataset.mot!; c.motTxt = ''; agir(c); renderWin(); if (!c.motif) $('#mtxt')?.focus(); return; }
     const bid = t.closest('button')?.id || '';
+    const rp = t.closest<HTMLElement>('[data-rep]'); if (rp) { repondrePartenaire(rp.dataset.rep!); return; }
+    if (bid === 'lfin') { finLigne(); return; }
+    const ra = t.closest<HTMLElement>('[data-ratt]'); if (ra) { rattacher(+ra.dataset.ratt!); return; }
     const rm = t.closest<HTMLElement>('[data-rm]');
     if (rm) { (S.reinf ? S.reinf.sel : c!.sel).delete(rm.dataset.rm!); renderWin(); return; }
     if (bid === 'adrmod' && c) { c.adrTxt = c.addrSel ? `${c.addrSel.rue} ${c.addrSel.num}`.trim() : ''; c.addrSel = null; renderWin(); dessinerMarques(); $('#adr')?.focus(); return; }
@@ -264,6 +289,17 @@ export function brancherUI() {
     const id = (e.target as HTMLElement).id;
     const first = id === 'adr' ? $('#sug li[data-a], #sug li[data-rue], #sug a[data-a]') : id === 'mtxt' ? $('.msug button') : null;
     if (first) (first as HTMLElement).click();
+  });
+  $('#dem').addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    const dp = t.closest<HTMLElement>('[data-dpart]');
+    if (dp) {
+      const d = S.demandes.find((d) => d.id === +dp.dataset.dpart!);
+      if (d) { if (S.A[S.poste]) S.reduit = true; appelerPartenaire(d); }
+      return;
+    }
+    const rf = t.closest<HTMLElement>('[data-rf]'); if (rf) { ouvrirRenfort(+rf.dataset.rf!); return; }
+    const go = t.closest<HTMLElement>('[data-go]'); if (go) { const I = S.inters.find((I) => I.id === +go.dataset.go!); if (I) { S.det = I.id; S.reinf = null; renderAll(); centrerSur(I.target); } }
   });
   $('#inters').addEventListener('click', (e) => {
     const t = e.target as HTMLElement;

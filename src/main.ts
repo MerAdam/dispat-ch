@@ -1,18 +1,22 @@
 import './style.css';
 import { chargerLieux } from './data/lieux';
+import { chargerReseau } from './routage';
 import { construireBases } from './data/bases';
+import * as jeu from './jeu';
 import { S, step, installerBases, tickAppel } from './jeu';
 import { creerCarte, dessinerUnites } from './carte';
 import { brancherUI, renderAll, hud, showIntro } from './ui';
 
 async function demarrer() {
   try {
-    await chargerLieux(import.meta.env.BASE_URL);
+    await Promise.all([chargerLieux(import.meta.env.BASE_URL), chargerReseau(import.meta.env.BASE_URL)]);
   } catch (e) {
     document.querySelector('#load')!.textContent = 'Impossible de charger les données. Rechargez la page.';
     throw e;
   }
   installerBases(construireBases());
+  // Accès de test depuis la console du navigateur
+  (window as unknown as { __jeu: typeof jeu }).__jeu = jeu;
   creerCarte(document.querySelector('#map') as HTMLElement);
   brancherUI();
   renderAll();

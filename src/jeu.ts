@@ -1,6 +1,8 @@
 // Moteur du jeu : appels, engagements, déplacements, interventions, score.
 import { POSTES, TY, MOT, SCEN, NAME, PN, fits, isNul, MINOR, QS, ACCUEIL, IMPATIENCE, RASSURER, REPONSE_OK, REPONSE_DEGEN, ATTENTE_ENGAGE, ATTENTE_FIN, type Poste, type Partenaire, type Scenario } from './data/regles';
-import { G, adresseAuHasard, fmtA, type Adresse, type Base, type LngLat } from './data/lieux';
+import { G, adresseAuHasard, adresseProche, lieuX, fmtA, type Adresse, type Base, type LngLat } from './data/lieux';
+import { tempsRoute, trajet, surTrajet, type Trajet } from './routage';
+import { DEMANDES_PART, BESOIN_PART, LIGNE } from './data/regles';
 
 export const rnd = (a: number, b: number) => a + Math.random() * (b - a);
 export const pick1 = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
@@ -14,7 +16,7 @@ export const mins = (s: number) => Math.max(1, Math.ceil(s / 60)) + ' min';
 export type Etat = 'dispo' | 'route' | 'place' | 'retour';
 export interface Unite {
   id: string; t: string; b: Base; po: Poste; k: number; pos: LngLat; st: Etat;
-  I?: number | null; from?: LngLat; to?: LngLat; tDep?: number; tArr?: number;
+  I?: number | null; from?: LngLat; to?: LngLat; tDep?: number; tArr?: number; traj?: Trajet;
 }
 export interface Ligne { w: 'c' | 'o' | 'i'; t: string }
 export interface Appel {
@@ -23,11 +25,20 @@ export interface Appel {
   parts: Set<Partenaire>; pitch: number; rate: number; open: string;
   vague: boolean; engaged?: number; calme: number; nag: number; added: string[];
   tel?: string; infos: string[]; rassure: boolean;
+  /** Intervention réelle à laquelle cet appel se rapporte (doublon ou rappel). */
+  lien?: number; rappel?: boolean;
+  /** Intervention à laquelle le joueur a rattaché l'appel. */
+  attache?: number;
+  voix: number;
 }
 export interface Inter {
   id: number; p: Poste; c: Appel; target: LngLat; ch: Adresse; units: string[]; parts: Partenaire[];
-  t0: number; pen: { addr?: number; miss?: number; part?: number; nul?: number }; st: 'run' | 'fini'; arr?: boolean; tw?: number; chef?: string;
+  t0: number; pen: { addr?: number; miss?: number; part?: number; nul?: number; rappel?: number; ligne?: number }; rappele?: boolean; st: 'run' | 'fini'; arr?: boolean; tw?: number; chef?: string; extra?: Record<string, number>; rappelA?: number;
 }
+/** Demande d'un chef d'intervention (fenêtre « Renforts »). */
+export interface Demande { id: number; I: Inter; type: 'moyens' | 'part'; q?: Partenaire; texte: string; t: number }
+/** Appel sortant vers un partenaire : il pose des questions, on répond. */
+export interface Ligne2 { I: Inter; q: Partenaire; d: Demande; etape: number; log: Ligne[]; opts: string[]; err: number }
 export interface Bilan { l: string; a: string; s: number; why: string[]; p: Poste }
 export interface MsgRadio { t: number; m: string; k?: 'ok' | 'warn'; de: string; p: Poste }
 
@@ -43,6 +54,9 @@ export const S = {
   inters: [] as Inter[],
   radio: { '118': [], '144': [], '117': [] } as Record<Poste, MsgRadio[]>,
   next: { '118': 0, '144': 0, '117': 0 } as Record<Poste, number>,
+  demandes: [] as Demande[],
+  /** Appel sortant vers un partenaire (CECAL, 144…). */
+  ligne: null as null | Ligne2,
   reinf: null as null | { I: Inter; sel: Set<string>; parts: Set<Partenaire>; added: string[] },
   /** Fenêtre d'appel réduite pour voir la carte. */
   reduit: false,
@@ -72,23 +86,54 @@ export function installerBases(bases: Base[]) {
   });
 }
 
-/** Temps d'arrivée estimé en minutes (ligne droite × détour moyen, en attendant le vrai réseau routier). */
-export const eta = (u: Unite, to: LngLat) => { const T = TY[u.t]; return T[2] + (km(u.pos, to) * (T[3] ? 1 : 1.4)) / T[1] * 60; };
+/** Temps de trajet en minutes : par la route si le réseau est chargé, sinon à vol d'oiseau. */
+function trajetMin(u: Unite, to: LngLat) {
+  const T = TY[u.t];
+  if (!T[3]) { const s = tempsRoute(u.pos, to); if (s != null) return s / 60; }
+  return (km(u.pos, to) * (T[3] ? 1 : 1.4)) / T[1] * 60;
+}
+/** Temps d'arrivée estimé en minutes (départ compris). */
+export const eta = (u: Unite, to: LngLat) => TY[u.t][2] + trajetMin(u, to);
+function partir(u: Unite, to: LngLat, delai: number) {
+  u.from = [...u.pos] as LngLat; u.to = to; u.tDep = S.now + delai * 60; u.tArr = u.tDep + trajetMin(u, to) * 60;
+  u.traj = TY[u.t][3] ? undefined : trajet(u.pos, to);
+}
 
 /* ---------- Appels ---------- */
-export function newCall(p: Poste, tpl?: Scenario, addr?: Adresse, vague?: boolean) {
+export function newCall(p: Poste, tpl?: Scenario, addr?: Adresse, vague?: boolean, extra?: Partial<Appel>) {
   tpl = tpl || pick1(SCEN[p]);
-  addr = addr || adresseAuHasard(tpl.pool);
+  addr = addr || adresseAuHasard(tpl.pool, tpl.lieu);
   if (vague == null) vague = !tpl.xf && !addr.hw && Math.random() < 0.4;
   const L = vague ? `à ${addr.commune}` : fmtA(addr);
   const c: Appel = {
     id: S.seq++, p, tpl, addr, ring: S.now, log: [], asked: new Set(), addrSel: null, motif: '', sel: new Set(), selKey: '',
-    parts: new Set(), pitch: rnd(0.85, 1.25), rate: rnd(1, 1.15), open: tpl.o(L),
-    vague, calme: 0, nag: 0, added: [], infos: [], rassure: false,
+    parts: new Set(), pitch: rnd(0.8, 1.3), rate: rnd(0.95, 1.15), open: tpl.o(L, lieuX(addr)),
+    vague, calme: 0, nag: 0, added: [], infos: [], rassure: false, voix: Math.random(), ...extra,
   };
   S.Q[p].push(c);
   ev.sonnerie(p);
   ev.appel(p);
+}
+/** Un deuxième témoin appelle pour une intervention déjà en cours (à rattacher). */
+function doublon(p: Poste): boolean {
+  const L = S.inters.filter((I) => I.p === p && I.st === 'run' && !I.c.lien && I.c.tpl.d && S.now - I.t0 < 15 * 60);
+  if (!L.length) return false;
+  const I = pick1(L), ad = adresseProche(I.c.addr.p, 300, I.c.addr);
+  if (!ad) return false;
+  const tpl: Scenario = { ...I.c.tpl, o: (L2) => I.c.tpl.d!(L2) };
+  newCall(p, tpl, ad, false, { lien: I.id });
+  return true;
+}
+/** L'appelant rappelle parce que personne n'arrive. */
+function rappel(I: Inter) {
+  I.rappele = true; I.pen.rappel = 1;
+  const m = MOT[I.c.tpl.m].l.toLowerCase();
+  const tpl: Scenario = {
+    ...I.c.tpl, d: undefined,
+    o: (L) => `C'est encore moi ! J'ai appelé tout à l'heure pour ${m}, ${L}. Toujours personne, qu'est-ce qui se passe ?`,
+    a: { ...I.c.tpl.a, quoi: "C'est toujours pareil, et ça empire ! Ils arrivent quand ?" },
+  };
+  newCall(I.p, tpl, I.c.addr, false, { lien: I.id, rappel: true, pitch: I.c.pitch, rate: I.c.rate, voix: I.c.voix });
 }
 function xfer(to: Poste, from: Poste, mid: string, addr: Adresse) {
   const m = MOT[mid];
@@ -156,17 +201,19 @@ export function propose(need: Record<string, number>, to: LngLat, p: Poste) {
   return out.map((u) => u.id);
 }
 export function send(u: Unite, I: Inter) {
-  u.st = 'route'; u.I = I.id; u.from = [...u.pos] as LngLat; u.to = I.target;
-  u.tDep = S.now + TY[u.t][2] * 60; u.tArr = S.now + eta(u, I.target) * 60;
+  // Un véhicule qui rentre de mission part directement, sans délai de départ
+  partir(u, I.target, u.st === 'retour' ? 0 : TY[u.t][2]);
+  u.st = 'route'; u.I = I.id;
   if (!I.units.includes(u.id)) I.units.push(u.id);
 }
-function reroute(u: Unite, to: LngLat) { const t = eta(u, to) - TY[u.t][2]; u.from = [...u.pos] as LngLat; u.to = to; u.tDep = S.now; u.tArr = S.now + t * 60; u.st = 'route'; }
-function goHome(u: Unite) { const t = eta(u, u.b.p) - TY[u.t][2]; u.st = 'retour'; u.I = null; u.from = [...u.pos] as LngLat; u.to = u.b.p; u.tDep = S.now; u.tArr = S.now + t * 60; }
+function reroute(u: Unite, to: LngLat) { partir(u, to, 0); u.st = 'route'; }
+function goHome(u: Unite) { partir(u, u.b.p, 0); u.st = 'retour'; u.I = null; }
 export function notify(I: Inter, q: Partenaire) {
   if (I.parts.includes(q)) return;
   I.parts.push(q); radio(I.p, `${PN[q]} avisé.`, undefined, 'CTA');
   const mx = I.c.tpl.x && I.c.tpl.x[q];
   if (mx && q !== 'SIG') xfer(q, I.p, mx, I.c.addr);
+  S.demandes = S.demandes.filter((d) => !(d.I === I && d.type === 'part' && d.q === q));
 }
 export function engage() {
   const p = S.poste, c = S.A[p]; if (!c || !c.sel.size || !c.addrSel) return;
@@ -183,8 +230,76 @@ export function engage() {
 export function raccrocher() {
   const c = S.A[S.poste]; if (!c) return;
   if (!c.engaged) { closeNo(); return; }
+  if (c.attache != null) {
+    const ok = c.lien === c.attache, why: string[] = [];
+    let s = pickPen(c, ok ? 100 : 0, why);
+    why.push(ok ? (c.rappel ? 'rappel rattaché à son intervention' : 'doublon bien rattaché') : 'appel rattaché à la mauvaise intervention');
+    s = Math.max(0, s);
+    S.score += s; S.done.push({ l: (c.rappel ? 'Rappel : ' : 'Doublon : ') + MOT[c.tpl.m].l, a: fmtA(c.addr), s, why, p: c.p });
+  }
   S.A[S.poste] = null; ev.silence(); ev.tout();
 }
+/** Rattacher l'appel en cours à une intervention existante. */
+export function rattacher(id: number) {
+  const c = S.A[S.poste], I = S.inters.find((I) => I.id === id); if (!c || !I) return;
+  c.engaged = I.id; c.attache = I.id; c.calme = 0; c.nag = 0;
+  c.log.push({ w: 'i', t: `Appel rattaché à l'intervention « ${MOT[I.c.motif].l} », ${fmtA(I.ch)}.` });
+  ev.tout();
+}
+/** Interventions en cours à moins de 600 m d'un point (pour proposer le rattachement). */
+export function intersProches(p: LngLat, po: Poste) {
+  return S.inters.filter((I) => I.p === po && I.st === 'run' && km(I.target, p) < 0.6).map((I) => ({ I, d: Math.round(km(I.target, p) * 1000) }));
+}
+
+/* ---------- Demandes des chefs d'intervention et lignes partenaires ---------- */
+let seqD = 1;
+function demande(I: Inter, type: Demande['type'], texte: string, q?: Partenaire) {
+  if (S.demandes.some((d) => d.I === I && d.type === type && d.q === q)) return;
+  S.demandes.push({ id: seqD++, I, type, q, texte, t: S.now });
+}
+export function appelerPartenaire(d: Demande) {
+  const I = d.I, q = d.q!;
+  S.ligne = { I, q, d, etape: 0, log: [{ w: 'c', t: `${LIGNE[q]}, j'écoute.` }], opts: [], err: 0 };
+  questionPartenaire();
+  ev.tout();
+}
+function bonneAdresse(L: Ligne2) { return fmtA(L.I.ch); }
+function bonBesoin(L: Ligne2) { return BESOIN_PART[L.I.c.tpl.m]?.[L.q] || DEMANDES_PART[L.q][0]; }
+function questionPartenaire() {
+  const L = S.ligne!; const I = L.I;
+  if (L.etape === 0) {
+    L.log.push({ w: 'c', t: "C'est pour quelle adresse ?" });
+    const autres = S.inters.filter((J) => J !== I && J.st === 'run').map((J) => fmtA(J.ch));
+    while (autres.length < 2) autres.push(fmtA(adresseAuHasard('*')));
+    L.opts = shuffle([bonneAdresse(L), ...shuffle(autres).slice(0, 2)]);
+  } else if (L.etape === 1) {
+    L.log.push({ w: 'c', t: "D'accord. Et vous avez besoin de nous pour quoi ?" });
+    const b = bonBesoin(L);
+    L.opts = shuffle([b, ...shuffle(DEMANDES_PART[L.q].filter((x) => x !== b)).slice(0, 2)]);
+  } else {
+    L.opts = [];
+  }
+}
+export function repondrePartenaire(rep: string) {
+  const L = S.ligne; if (!L) return;
+  L.log.push({ w: 'o', t: rep });
+  const bon = L.etape === 0 ? bonneAdresse(L) : bonBesoin(L);
+  if (rep !== bon) {
+    L.err++; L.I.pen.ligne = (L.I.pen.ligne || 0) + 1;
+    L.opts = L.opts.filter((o) => o !== rep);
+    L.log.push({ w: 'c', t: L.etape === 0 ? "Vous êtes sûr ? Je n'ai rien qui correspond à ça de mon côté…" : "Hmm, ça ne colle pas avec ce que vous m'avez dit. Vous pouvez vérifier ?" });
+    ev.tout(); return;
+  }
+  L.etape++;
+  if (L.etape >= 2) {
+    L.log.push({ w: 'c', t: "C'est noté, on s'en occupe. Merci !" });
+    L.opts = [];
+    notify(L.I, L.q);
+  } else questionPartenaire();
+  ev.tout();
+}
+export function finLigne() { S.ligne = null; ev.tout(); }
+function shuffle<T>(a: T[]) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 export function renfort() {
   const R = S.reinf; if (!R) return;
   const I = R.I;
@@ -212,8 +327,17 @@ export function missing(need: Record<string, number>, us: Unite[]) {
   for (const u of us) { const k = Object.keys(r).find((k) => r[k] > 0 && fits(k, u.t)); if (k) r[k]--; }
   return Object.entries(r).filter(([, n]) => n > 0);
 }
+const besoin = (I: Inter) => { const n = { ...MOT[I.c.tpl.m].need }; for (const k in I.extra || {}) n[k] = (n[k] || 0) + I.extra![k]; return n; };
 function upInter(I: Inter) {
   if (I.st !== 'run') return;
+  // Personne sur place depuis trop longtemps : l'appelant rappelle
+  if (!I.arr && !I.rappele && !I.c.lien && !isNul(I.c.tpl.m)) {
+    I.rappelA = I.rappelA || I.t0 + rnd(6, 9) * 60;
+    if (S.now > I.rappelA) {
+      const prem = Math.min(...I.units.map((id) => U[id]).filter((u) => u.I === I.id).map((u) => u.tArr || Infinity));
+      if (prem - S.now > 90) rappel(I); else I.rappele = true;
+    }
+  }
   const us = I.units.map((id) => U[id]).filter((u) => u.I === I.id);
   const on = us.filter((u) => u.st === 'place');
   if (!on.length) return;
@@ -228,11 +352,25 @@ function upInter(I: Inter) {
     I.arr = true; radio(I.p, `Sur place, ${fmtA(I.ch)}.`, undefined, chef);
     if (isNul(m.id)) { I.pen.nul = 1; radio(I.p, 'Rien à signaler sur place, appel non fondé. On rentre.', 'warn', chef); close(I); return; }
     const mi = missing(m.need, us);
-    if (mi.length) { I.pen.miss = mi.reduce((s, [, n]) => s + n, 0); radio(I.p, `Demande de renfort : ${mi.map(([k, n]) => n + ' × ' + TY[k][0]).join(', ')}.`, 'warn', chef); }
-    const pm = (I.c.tpl.pa || []).filter((q) => !I.parts.includes(q));
-    if (pm.length) { I.pen.part = pm.length; radio(I.p, `Demandons ${pm.map((q) => PN[q]).join(', ')} sur place. Faites-le via « Renforcer ».`, 'warn', chef); }
+    if (mi.length) {
+      I.pen.miss = mi.reduce((s, [, n]) => s + n, 0);
+      const t = `Demande de renfort : ${mi.map(([k, n]) => n + ' × ' + TY[k][0]).join(', ')}.`;
+      radio(I.p, t, 'warn', chef); demande(I, 'moyens', t);
+    }
+    for (const q of (I.c.tpl.pa || []).filter((q) => !I.parts.includes(q))) {
+      const t = `Prévenir ${PN[q]} (${(BESOIN_PART[m.id]?.[q] || DEMANDES_PART[q][0]).toLowerCase()}).`;
+      radio(I.p, `Demandons ${PN[q]} sur place.`, 'warn', chef); demande(I, 'part', t, q);
+    }
+    // Parfois le feu est plus important que prévu
+    if (/^f_|brous/.test(m.id) && Math.random() < 0.2) {
+      I.extra = { TP: 1 };
+      const t = 'Feu plus important que prévu, demandons 1 × Tonne-pompe.';
+      radio(I.p, t, 'warn', chef); demande(I, 'moyens', t);
+    }
   }
-  if (!I.tw) { if (!missing(m.need, on).length) { I.tw = S.now; radio(I.p, 'Moyens au complet, intervention en cours.', undefined, I.chef || on[0].id); } }
+  // Les demandes de moyens disparaissent quand les moyens sont engagés
+  S.demandes = S.demandes.filter((d) => d.I !== I || d.type !== 'moyens' || missing(besoin(I), I.units.map((id) => U[id]).filter((u) => u.I === I.id)).length > 0);
+  if (!I.tw) { if (!missing(besoin(I), on).length) { I.tw = S.now; radio(I.p, 'Moyens au complet, intervention en cours.', undefined, I.chef || on[0].id); } }
   else if (S.now - I.tw >= m.d * 60) close(I);
 }
 function scoreOf(I: Inter) {
@@ -243,7 +381,11 @@ function scoreOf(I: Inter) {
   if (c.motif !== c.tpl.m) { s -= 25; why.push(`motif choisi « ${MOT[c.motif].l} » au lieu de « ${m.l} » (−25)`); }
   if (I.pen.addr) { s -= 30; why.push('mauvaise adresse (−30)'); }
   if (I.pen.miss) { s -= 15 * I.pen.miss; why.push(`${I.pen.miss} moyen(s) manquant(s) à l'arrivée (−${15 * I.pen.miss})`); }
-  if (I.pen.part) { s -= 15 * I.pen.part; why.push(`partenaire non avisé (−${15 * I.pen.part})`); }
+  const nonAvises = (I.c.tpl.pa || []).filter((q) => !I.parts.includes(q)).length;
+  if (nonAvises) { s -= 15 * nonAvises; why.push(`partenaire non avisé (−${15 * nonAvises})`); }
+  if (I.pen.ligne) { s -= 10 * I.pen.ligne; why.push(`mauvaise info donnée au partenaire (−${10 * I.pen.ligne})`); }
+  if (I.pen.rappel) { s -= 10; why.push("l'appelant a dû rappeler (−10)"); }
+  if (c.lien != null) { s -= 30; why.push('doublon : il fallait rattacher à l\'intervention existante (−30)'); }
   if (I.pen.nul) { s -= 50; why.push('moyens engagés pour un appel non fondé (−50)'); }
   const need = Object.values(m.need).reduce((a, b) => a + b, 0), ex = I.units.length - need;
   if (ex > 0 && !I.pen.nul) { const x = Math.min(20, ex * 5); s -= x; why.push(`${ex} moyen(s) en trop (−${x})`); }
@@ -253,6 +395,7 @@ function scoreOf(I: Inter) {
 }
 function close(I: Inter) {
   I.st = 'fini';
+  S.demandes = S.demandes.filter((d) => d.I !== I);
   I.units.forEach((id) => { const u = U[id]; if (u.I === I.id) goHome(u); });
   const r = scoreOf(I); S.score += r.s;
   S.done.push({ l: MOT[I.c.tpl.m].l, a: fmtA(I.c.addr), s: r.s, why: r.why, p: I.p });
@@ -268,14 +411,14 @@ export function radio(p: Poste, m: string, k?: 'ok' | 'warn', de = 'CTA') {
 export function step() {
   for (const p of POSTES) {
     if (!S.multi && p !== S.poste) continue;
-    if (S.now >= S.next[p]) { if (S.Q[p].length < 3) newCall(p); S.next[p] = S.now + rnd(150, 320) * (p === S.poste ? 1 : 1.8); }
+    if (S.now >= S.next[p]) { if (S.Q[p].length < 3 && !(Math.random() < 0.25 && doublon(p))) newCall(p); S.next[p] = S.now + rnd(150, 320) * (p === S.poste ? 1 : 1.8); }
   }
   for (const u of UL) {
     if (u.st !== 'route' && u.st !== 'retour') continue;
     if (S.now >= u.tArr!) { u.pos = [...u.to!] as LngLat; u.st = u.st === 'retour' ? 'dispo' : 'place'; }
     else if (S.now > u.tDep!) {
       const f = (S.now - u.tDep!) / (u.tArr! - u.tDep!);
-      u.pos = [u.from![0] + (u.to![0] - u.from![0]) * f, u.from![1] + (u.to![1] - u.from![1]) * f];
+      u.pos = u.traj ? surTrajet(u.traj, f) : [u.from![0] + (u.to![0] - u.from![0]) * f, u.from![1] + (u.to![1] - u.from![1]) * f];
     }
   }
   S.inters.forEach(upInter);

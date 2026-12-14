@@ -1,5 +1,5 @@
 // Données géographiques réelles de Genève (OpenStreetMap), chargées au démarrage.
-import type { Poste, Pool } from './regles';
+import type { Poste, Pool, Lieu, LieuX } from './regles';
 
 export type LngLat = [number, number];
 
@@ -12,7 +12,12 @@ export interface Adresse {
   rural: boolean;
   /** Lieu spécial (autoroute) sans numéro. */
   hw?: boolean;
+  /** Ce qu'il y a autour (bits, voir le script de données). */
+  f: number;
+  /** Cours d'eau le plus proche. */
+  eau?: string;
 }
+const BIT: Record<Lieu, number> = { eau: 1, bar: 2, magasin: 4, arret: 8, parking: 16, axe: 32 };
 export const fmtA = (a: Adresse) => (a.num ? `${a.rue} ${a.num}, ${a.commune}` : `${a.rue}, ${a.commune}`);
 
 export interface Station {
@@ -62,9 +67,10 @@ export async function chargerLieux(base: string) {
   ]);
   const communes: string[] = (a.communes as string[]).map((c) => c.replace(/ \(GE\)$/, ''));
   G.rues = (a.streets as [string, number][]).map(([nom, c], i) => ({ i, nom, commune: communes[c], key: norm(nom + ' ' + communes[c]), adr: [] }));
-  G.adresses = (a.addr as [number, string, number, number][]).map(([si, num, lo, la], i) => {
+  const eaux: string[] = a.eaux || [];
+  G.adresses = (a.addr as [number, string, number, number, number?, number?][]).map(([si, num, lo, la, f, e], i) => {
     const r = G.rues[si];
-    const ad: Adresse = { i, rue: r.nom, num, commune: r.commune, p: [lo / 1e5, la / 1e5], rural: RURALES.has(r.commune) };
+    const ad: Adresse = { i, rue: r.nom, num, commune: r.commune, p: [lo / 1e5, la / 1e5], rural: RURALES.has(r.commune), f: f || 0, eau: e != null ? eaux[e] : undefined };
     r.adr.push(ad);
     return ad;
   });
@@ -76,7 +82,7 @@ export async function chargerLieux(base: string) {
   for (const j of s.jonctions || []) {
     if (seen.has(j.name)) continue;
     seen.add(j.name);
-    const ad: Adresse = { i: G.adresses.length, rue: `Autoroute, jonction de ${j.name}`, num: '', commune: j.commune || 'Genève', p: [j.lon, j.lat], rural: false, hw: true };
+    const ad: Adresse = { i: G.adresses.length, rue: `Autoroute, jonction de ${j.name.replace(/^(Echangeur|Jonction) d[eu] /i, '')}`, num: '', commune: j.commune || 'Genève', p: [j.lon, j.lat], rural: false, hw: true, f: 32 };
     G.adresses.push(ad);
     G.hw.push(ad);
     const r: Rue = { i: G.rues.length, nom: ad.rue, commune: ad.commune, key: norm(ad.rue + ' ' + ad.commune), adr: [ad] };
@@ -85,15 +91,29 @@ export async function chargerLieux(base: string) {
   G.source = a.meta?.date || '';
 }
 
-/** Tire une adresse au hasard pour un appel (pondérée par la densité d'adresses). */
-export function adresseAuHasard(pool: Pool): Adresse {
+/** Tire une adresse au hasard pour un appel, cohérente avec le scénario (pondérée par la densité). */
+export function adresseAuHasard(pool: Pool, lieu?: Lieu): Adresse {
   if (pool === 'hw' && G.hw.length) return G.hw[Math.floor(Math.random() * G.hw.length)];
-  for (let k = 0; k < 200; k++) {
-    const a = G.adresses[Math.floor(Math.random() * G.adresses.length)];
-    if (a.hw) continue;
-    if (pool === 'r' ? a.rural : !a.rural) return a;
+  const bit = lieu ? BIT[lieu] : 0;
+  for (const exige of [true, false]) {
+    for (let k = 0; k < 3000; k++) {
+      const a = G.adresses[Math.floor(Math.random() * G.adresses.length)];
+      if (a.hw) continue;
+      if (pool === 'r' && !a.rural) continue;
+      if (pool === 'u' && a.rural && lieu !== 'eau') continue;
+      if (exige && bit && !(a.f & bit)) continue;
+      return a;
+    }
   }
   return G.adresses[0];
+}
+export const lieuX = (a: Adresse): LieuX => ({ eau: a.eau ? (/^(le|la|les|l')/i.test(a.eau) ? a.eau.replace(/^Le /, 'le ').replace(/^La /, 'la ').replace(/^L'/, "l'") : a.eau) : undefined });
+
+/** Une autre adresse à moins de `m` mètres (pour un deuxième appelant). */
+export function adresseProche(p: LngLat, m: number, sauf?: Adresse): Adresse | null {
+  const cos = Math.cos((p[1] * Math.PI) / 180);
+  const L = G.adresses.filter((a) => !a.hw && a !== sauf && Math.hypot((a.p[0] - p[0]) * cos, a.p[1] - p[1]) * 111200 < m && Math.hypot((a.p[0] - p[0]) * cos, a.p[1] - p[1]) * 111200 > 60);
+  return L.length ? L[Math.floor(Math.random() * L.length)] : null;
 }
 
 /**
