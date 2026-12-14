@@ -1,0 +1,1278 @@
+{
+ "meta": {
+  "source": "© contributeurs OpenStreetMap (ODbL)",
+  "date": "2026-12-14"
+ },
+ "stations": [
+  {
+   "osm": "n13261070732",
+   "kind": "amb",
+   "name": "Genève Team Ambulance - GTA",
+   "operator": "",
+   "street": "",
+   "lon": 6.14784,
+   "lat": 46.21034,
+   "commune": "Genève",
+   "tags": {
+    "emergency": "ambulance_station",
+    "name": "Genève Team Ambulance - GTA"
+   }
+  },
+  {
+   "osm": "n13232892416",
+   "kind": "amb",
+   "name": "TCS - Swiss Ambulance Rescue",
+   "operator": "",
+   "street": "",
+   "lon": 6.14638,
+   "lat": 46.21607,
+   "commune": "Genève",
+   "tags": {
+    "emergency": "ambulance_station",
+    "name": "TCS - Swiss Ambulance Rescue"
+   }
+  },
+  {
+   "osm": "n528517156",
+   "kind": "feu",
+   "name": "",
+   "operator": "",
+   "street": "",
+   "lon": 6.12135,
+   "lat": 46.23509,
+   "commune": "Le Grand-Saconnex",
+   "tags": {}
+  },
+  {
+   "osm": "n2129893251",
+   "kind": "feu",
+   "name": "",
+   "operator": "",
+   "street": "",
+   "lon": 6.19725,
+   "lat": 46.19521,
+   "commune": "Chêne-Bourg",
+   "tags": {}
+  },
+  {
+   "osm": "w78255121",
+   "kind": "feu",
+   "name": "",
+   "operator": "",
+   "street": "Parc des Aiglettes 8",
+   "lon": 6.15334,
+   "lat": 46.25519,
+   "commune": "Bellevue",
+   "tags": {}
+  },
+  {
+   "osm": "w159545639",
+   "kind": "feu",
+   "name": "",
+   "operator": "",
+   "street": "",
+   "lon": 6.26029,
+   "lat": 46.25217,
+   "commune": "Gy",
+   "tags": {}
+  },
+  {
+   "osm": "w201608626",
+   "kind": "feu",
+   "name": "",
+   "operator": "",
+   "street": "Chemin du Manège 9",
+   "lon": 6.21479,
+   "lat": 46.24653,
+   "commune": "Collonge-Bellerive",
+   "tags": {}
+  },
+  {
+   "osm": "n6555677786",
+   "kind": "feu",
+   "name": "Ancienne caserne de pompiers de Bardonnex",
+   "operator": "",
+   "street": "",
+   "lon": 6.12388,
+   "lat": 46.14637,
+   "commune": "Bardonnex",
+   "tags": {
+    "name": "Ancienne caserne de pompiers de Bardonnex"
+   }
+  },
+  {
+   "osm": "n10959312207",
+   "kind": "feu",
+   "name": "BH",
+   "operator": "",
+   "street": "",
+   "lon": 6.14043,
+   "lat": 46.28168,
+   "commune": "Versoix",
+   "tags": {
+    "name": "BH"
+   }
+  },
+  {
+   "osm": "n10959312206",
+   "kind": "feu",
+   "name": "BH souterraine",
+   "operator": "",
+   "street": "",
+   "lon": 6.15343,
+   "lat": 46.2919,
+   "commune": "Versoix",
+   "tags": {
+    "name": "BH souterraine"
+   }
+  },
+  {
+   "osm": "n10959312305",
+   "kind": "feu",
+   "name": "BH souterraine",
+   "operator": "",
+   "street": "",
+   "lon": 6.14295,
+   "lat": 46.29068,
+   "commune": "Versoix",
+   "tags": {
+    "name": "BH souterraine"
+   }
+  },
+  {
+   "osm": "n6695199312",
+   "kind": "feu",
+   "name": "Caserne 51 de Vernier",
+   "operator": "Sapeurs-Pompier de Vernier",
+   "street": "Via Monnet 3",
+   "lon": 6.08022,
+   "lat": 46.21866,
+   "commune": "Vernier",
+   "tags": {
+    "name": "Caserne 51 de Vernier",
+    "operator": "Sapeurs-Pompier de Vernier"
+   }
+  },
+  {
+   "osm": "w206332854",
+   "kind": "feu",
+   "name": "Caserne de Choulex - CP 23",
+   "operator": "",
+   "street": "Route des Jurets 25",
+   "lon": 6.22614,
+   "lat": 46.22031,
+   "commune": "Choulex",
+   "tags": {
+    "name": "Caserne de Choulex - CP 23"
+   }
+  },
+  {
+   "osm": "n4232939952",
+   "kind": "feu",
+   "name": "Caserne de Cologny CP26",
+   "operator": "",
+   "street": "Chemin du Tirage 9",
+   "lon": 6.18649,
+   "lat": 46.21342,
+   "commune": "Cologny",
+   "tags": {
+    "name": "Caserne de Cologny CP26"
+   }
+  },
+  {
+   "osm": "n707366291",
+   "kind": "feu",
+   "name": "Caserne de Frontenex",
+   "operator": "",
+   "street": "Route de Frontenex 68",
+   "lon": 6.16806,
+   "lat": 46.20325,
+   "commune": "Genève",
+   "tags": {
+    "name": "Caserne de Frontenex"
+   }
+  },
+  {
+   "osm": "n707059754",
+   "kind": "feu",
+   "name": "Caserne de Thônex",
+   "operator": "",
+   "street": "Avenue de Thônex 40",
+   "lon": 6.19582,
+   "lat": 46.18695,
+   "commune": "Thônex",
+   "tags": {
+    "name": "Caserne de Thônex"
+   }
+  },
+  {
+   "osm": "n429658550",
+   "kind": "feu",
+   "name": "Caserne des Asters",
+   "operator": "",
+   "street": "Rue des Asters 3",
+   "lon": 6.13078,
+   "lat": 46.21403,
+   "commune": "Genève",
+   "tags": {
+    "name": "Caserne des Asters"
+   }
+  },
+  {
+   "osm": "n36174874",
+   "kind": "feu",
+   "name": "Caserne du Vieux-Billard",
+   "operator": "",
+   "street": "Rue du Vieux-Billard 11",
+   "lon": 6.1371,
+   "lat": 46.20031,
+   "commune": "Genève",
+   "tags": {
+    "name": "Caserne du Vieux-Billard"
+   }
+  },
+  {
+   "osm": "n9009478838",
+   "kind": "feu",
+   "name": "Centre Régional d'Intervention CRI 201",
+   "operator": "",
+   "street": "",
+   "lon": 6.08079,
+   "lat": 46.18155,
+   "commune": "Bernex",
+   "tags": {
+    "name": "Centre Régional d'Intervention CRI 201"
+   }
+  },
+  {
+   "osm": "n989420384",
+   "kind": "feu",
+   "name": "Hangar CP 38",
+   "operator": "",
+   "street": "",
+   "lon": 6.10331,
+   "lat": 46.1873,
+   "commune": "Onex",
+   "tags": {
+    "name": "Hangar CP 38"
+   }
+  },
+  {
+   "osm": "n8465058083",
+   "kind": "feu",
+   "name": "Pompiers Céligny",
+   "operator": "",
+   "street": "Route des Coudres",
+   "lon": 6.19083,
+   "lat": 46.35223,
+   "commune": "Céligny",
+   "tags": {
+    "name": "Pompiers Céligny"
+   }
+  },
+  {
+   "osm": "n6587363464",
+   "kind": "feu",
+   "name": "SAG Secours Ambulances SA",
+   "operator": "",
+   "street": "Rue Plaisance 9",
+   "lon": 6.13296,
+   "lat": 46.17755,
+   "commune": "Carouge",
+   "tags": {
+    "name": "SAG Secours Ambulances SA"
+   }
+  },
+  {
+   "osm": "n4723906973",
+   "kind": "feu",
+   "name": "Sapeurs Pompiers d'Avusy",
+   "operator": "",
+   "street": "",
+   "lon": 6.00386,
+   "lat": 46.15527,
+   "commune": "Avusy",
+   "tags": {
+    "name": "Sapeurs Pompiers d'Avusy"
+   }
+  },
+  {
+   "osm": "n5008413467",
+   "kind": "feu",
+   "name": "Sapeurs Pompiers de Collex-Bossy",
+   "operator": "",
+   "street": "",
+   "lon": 6.12475,
+   "lat": 46.27223,
+   "commune": "Collex-Bossy",
+   "tags": {
+    "name": "Sapeurs Pompiers de Collex-Bossy"
+   }
+  },
+  {
+   "osm": "n4723906979",
+   "kind": "feu",
+   "name": "Sapeurs Pompiers de Satigny",
+   "operator": "",
+   "street": "",
+   "lon": 6.03534,
+   "lat": 46.21057,
+   "commune": "Satigny",
+   "tags": {
+    "name": "Sapeurs Pompiers de Satigny"
+   }
+  },
+  {
+   "osm": "n4723906976",
+   "kind": "feu",
+   "name": "Sapeurs-pompiers de Chancy",
+   "operator": "",
+   "street": "",
+   "lon": 5.97473,
+   "lat": 46.15107,
+   "commune": "Chancy",
+   "tags": {
+    "name": "Sapeurs-pompiers de Chancy"
+   }
+  },
+  {
+   "osm": "n5225935948",
+   "kind": "feu",
+   "name": "Sapeurs-Pompiers de Chêne-Bougeries",
+   "operator": "",
+   "street": "Chemin Louis-Segond",
+   "lon": 6.18862,
+   "lat": 46.19849,
+   "commune": "Chêne-Bougeries",
+   "tags": {
+    "name": "Sapeurs-Pompiers de Chêne-Bougeries"
+   }
+  },
+  {
+   "osm": "n628810764",
+   "kind": "feu",
+   "name": "Sapeurs-Pompiers de Lancy Cp.35",
+   "operator": "",
+   "street": "",
+   "lon": 6.11579,
+   "lat": 46.18751,
+   "commune": "Lancy",
+   "tags": {
+    "name": "Sapeurs-Pompiers de Lancy Cp.35"
+   }
+  },
+  {
+   "osm": "n7166380903",
+   "kind": "feu",
+   "name": "Sapeurs-Pompiers de Plan-les-Ouates",
+   "operator": "",
+   "street": "Chemin du Pré-Fleuri 5",
+   "lon": 6.10723,
+   "lat": 46.16739,
+   "commune": "Plan-les-Ouates",
+   "tags": {
+    "name": "Sapeurs-Pompiers de Plan-les-Ouates"
+   }
+  },
+  {
+   "osm": "w171838290",
+   "kind": "feu",
+   "name": "Sapeurs-Pompiers de Versoix",
+   "operator": "",
+   "street": "Route de Saint-Loup 14",
+   "lon": 6.16172,
+   "lat": 46.2805,
+   "commune": "Versoix",
+   "tags": {
+    "name": "Sapeurs-Pompiers de Versoix"
+   }
+  },
+  {
+   "osm": "n2486265583",
+   "kind": "feu",
+   "name": "Service du Feu",
+   "operator": "",
+   "street": "",
+   "lon": 6.18161,
+   "lat": 46.16596,
+   "commune": "Veyrier",
+   "tags": {
+    "name": "Service du Feu"
+   }
+  },
+  {
+   "osm": "n9009478836",
+   "kind": "feu",
+   "name": "Service du Feu CP 1 D 20",
+   "operator": "",
+   "street": "",
+   "lon": 6.14857,
+   "lat": 46.21439,
+   "commune": "Genève",
+   "tags": {
+    "name": "Service du Feu CP 1 D 20"
+   }
+  },
+  {
+   "osm": "n2266023822",
+   "kind": "feu",
+   "name": "Service du Feu CP 1 D 40",
+   "operator": "",
+   "street": "",
+   "lon": 6.12346,
+   "lat": 46.20618,
+   "commune": "Genève",
+   "tags": {
+    "name": "Service du Feu CP 1 D 40"
+   }
+  },
+  {
+   "osm": "n9009478835",
+   "kind": "feu",
+   "name": "Service du Feu CP 2 D 30",
+   "operator": "",
+   "street": "",
+   "lon": 6.1345,
+   "lat": 46.20326,
+   "commune": "Genève",
+   "tags": {
+    "name": "Service du Feu CP 2 D 30"
+   }
+  },
+  {
+   "osm": "w479254901",
+   "kind": "feu",
+   "name": "Service du feu de Meyrin",
+   "operator": "",
+   "street": "",
+   "lon": 6.08227,
+   "lat": 46.23131,
+   "commune": "Meyrin",
+   "tags": {
+    "name": "Service du feu de Meyrin"
+   }
+  },
+  {
+   "osm": "w26163625",
+   "kind": "feu",
+   "name": "SSA",
+   "operator": "",
+   "street": "",
+   "lon": 6.11408,
+   "lat": 46.23687,
+   "commune": "Le Grand-Saconnex",
+   "tags": {
+    "name": "SSA"
+   }
+  },
+  {
+   "osm": "n2382805989",
+   "kind": "feu",
+   "name": "Voirie et Service du Feu",
+   "operator": "",
+   "street": "Chemin de Lullin 20",
+   "lon": 6.14573,
+   "lat": 46.1627,
+   "commune": "Troinex",
+   "tags": {
+    "name": "Voirie et Service du Feu"
+   }
+  },
+  {
+   "osm": "n3668461953",
+   "kind": "hopital",
+   "name": "Centre d'hémodialyse d'Onex",
+   "operator": "",
+   "street": "Route de Chancy 126",
+   "lon": 6.09939,
+   "lat": 46.18316,
+   "commune": "Onex",
+   "tags": {
+    "emergency": "no",
+    "healthcare": "hospital",
+    "healthcare:speciality": "dialysis;nephrology",
+    "name": "Centre d'hémodialyse d'Onex"
+   }
+  },
+  {
+   "osm": "n12635826401",
+   "kind": "hopital",
+   "name": "Centre Imagerie Servette",
+   "operator": "",
+   "street": "",
+   "lon": 6.12531,
+   "lat": 46.21295,
+   "commune": "Genève",
+   "tags": {
+    "name": "Centre Imagerie Servette"
+   }
+  },
+  {
+   "osm": "n12064448952",
+   "kind": "hopital",
+   "name": "Centre Médical de Satigny",
+   "operator": "",
+   "street": "Route d'Aire-la-Ville 215",
+   "lon": 6.03296,
+   "lat": 46.2127,
+   "commune": "Satigny",
+   "tags": {
+    "healthcare": "hospital",
+    "healthcare:speciality": "general",
+    "name": "Centre Médical de Satigny"
+   }
+  },
+  {
+   "osm": "n12901984496",
+   "kind": "hopital",
+   "name": "Centre Médico - Chirurgical",
+   "operator": "Mediclinic",
+   "street": "",
+   "lon": 6.14352,
+   "lat": 46.20838,
+   "commune": "Genève",
+   "tags": {
+    "healthcare": "hospital",
+    "name": "Centre Médico - Chirurgical",
+    "operator": "Mediclinic",
+    "operator:type": "private",
+    "operator:wikidata": "Q1916123"
+   }
+  },
+  {
+   "osm": "w254602359",
+   "kind": "hopital",
+   "name": "Clinique de Belle-Idée",
+   "operator": "",
+   "street": "Chemin du Petit-Bel-Air 2",
+   "lon": 6.20889,
+   "lat": 46.20635,
+   "commune": "Thônex",
+   "tags": {
+    "healthcare": "hospital",
+    "name": "Clinique de Belle-Idée"
+   }
+  },
+  {
+   "osm": "w183372504",
+   "kind": "hopital",
+   "name": "Clinique de Carouge",
+   "operator": "",
+   "street": "",
+   "lon": 6.14297,
+   "lat": 46.18659,
+   "commune": "Carouge",
+   "tags": {
+    "name": "Clinique de Carouge"
+   }
+  },
+  {
+   "osm": "w675455028",
+   "kind": "hopital",
+   "name": "Clinique de Jolimont",
+   "operator": "",
+   "street": "Avenue Trembley 45",
+   "lon": 6.11756,
+   "lat": 46.22106,
+   "commune": "Genève",
+   "tags": {
+    "healthcare": "hospital",
+    "name": "Clinique de Jolimont"
+   }
+  },
+  {
+   "osm": "w79815232",
+   "kind": "hopital",
+   "name": "Clinique de la Colline",
+   "operator": "",
+   "street": "",
+   "lon": 6.14984,
+   "lat": 46.19148,
+   "commune": "Genève",
+   "tags": {
+    "healthcare": "hospital",
+    "name": "Clinique de la Colline"
+   }
+  },
+  {
+   "osm": "w45746847",
+   "kind": "hopital",
+   "name": "Clinique des Grangettes",
+   "operator": "",
+   "street": "",
+   "lon": 6.182,
+   "lat": 46.19982,
+   "commune": "Chêne-Bougeries",
+   "tags": {
+    "healthcare": "hospital",
+    "name": "Clinique des Grangettes"
+   }
+  },
+  {
+   "osm": "w182701720",
+   "kind": "hopital",
+   "name": "Clinique Générale Beaulieu",
+   "operator": "",
+   "street": "",
+   "lon": 6.16191,
+   "lat": 46.18871,
+   "commune": "Genève",
+   "tags": {
+    "name": "Clinique Générale Beaulieu"
+   }
+  },
+  {
+   "osm": "w675946657",
+   "kind": "hopital",
+   "name": "Clinique Vert-Pré",
+   "operator": "",
+   "street": "Chemin de la Colombe 15",
+   "lon": 6.1774,
+   "lat": 46.18755,
+   "commune": "Chêne-Bougeries",
+   "tags": {
+    "name": "Clinique Vert-Pré"
+   }
+  },
+  {
+   "osm": "w183498573",
+   "kind": "hopital",
+   "name": "EMS",
+   "operator": "",
+   "street": "",
+   "lon": 6.10153,
+   "lat": 46.18035,
+   "commune": "Onex",
+   "tags": {
+    "healthcare": "hospital",
+    "name": "EMS"
+   }
+  },
+  {
+   "osm": "w218586146",
+   "kind": "hopital",
+   "name": "EMS le foyer Bethel",
+   "operator": "",
+   "street": "",
+   "lon": 6.10568,
+   "lat": 46.18515,
+   "commune": "Onex",
+   "tags": {
+    "emergency": "no",
+    "healthcare": "hospital",
+    "name": "EMS le foyer Bethel"
+   }
+  },
+  {
+   "osm": "w88183052",
+   "kind": "hopital",
+   "name": "EMS Le Nouveau Prieuré",
+   "operator": "",
+   "street": "",
+   "lon": 6.18309,
+   "lat": 46.2037,
+   "commune": "Chêne-Bougeries",
+   "tags": {
+    "name": "EMS Le Nouveau Prieuré"
+   }
+  },
+  {
+   "osm": "w187085864",
+   "kind": "hopital",
+   "name": "EMS Les Marronniers",
+   "operator": "",
+   "street": "",
+   "lon": 6.18923,
+   "lat": 46.19612,
+   "commune": "Chêne-Bougeries",
+   "tags": {
+    "emergency": "no",
+    "name": "EMS Les Marronniers"
+   }
+  },
+  {
+   "osm": "w211971876",
+   "kind": "hopital",
+   "name": "EMS Maison de Vessy",
+   "operator": "",
+   "street": "",
+   "lon": 6.16102,
+   "lat": 46.17819,
+   "commune": "Veyrier",
+   "tags": {
+    "healthcare": "hospital",
+    "name": "EMS Maison de Vessy"
+   }
+  },
+  {
+   "osm": "w207727237",
+   "kind": "hopital",
+   "name": "Foyer des Aveugles",
+   "operator": "",
+   "street": "",
+   "lon": 6.18537,
+   "lat": 46.19572,
+   "commune": "Chêne-Bougeries",
+   "tags": {
+    "name": "Foyer des Aveugles"
+   }
+  },
+  {
+   "osm": "w88183205",
+   "kind": "hopital",
+   "name": "Foyer Eynard Fatio",
+   "operator": "",
+   "street": "",
+   "lon": 6.18318,
+   "lat": 46.20469,
+   "commune": "Chêne-Bougeries",
+   "tags": {
+    "name": "Foyer Eynard Fatio"
+   }
+  },
+  {
+   "osm": "w84246024",
+   "kind": "hopital",
+   "name": "Home de Val-Fleuri",
+   "operator": "",
+   "street": "",
+   "lon": 6.1573,
+   "lat": 46.1828,
+   "commune": "Genève",
+   "tags": {
+    "healthcare": "hospital",
+    "name": "Home de Val-Fleuri"
+   }
+  },
+  {
+   "osm": "w134877023",
+   "kind": "hopital",
+   "name": "Hôpital Beau-Séjour (HUG)",
+   "operator": "",
+   "street": "",
+   "lon": 6.14995,
+   "lat": 46.18814,
+   "commune": "Genève",
+   "tags": {
+    "healthcare": "hospital",
+    "name": "Hôpital Beau-Séjour (HUG)"
+   }
+  },
+  {
+   "osm": "w134877024",
+   "kind": "hopital",
+   "name": "Hôpital de Bellerive (HUG)",
+   "operator": "HUG Hopitaux Universitaires Genève",
+   "street": "Chemin de la Savonnière 11",
+   "lon": 6.20596,
+   "lat": 46.25856,
+   "commune": "Collonge-Bellerive",
+   "tags": {
+    "healthcare": "rehabilitation",
+    "name": "Hôpital de Bellerive (HUG)",
+    "operator": "HUG Hopitaux Universitaires Genève"
+   }
+  },
+  {
+   "osm": "w675949166",
+   "kind": "hopital",
+   "name": "Hôpital de jour Clairival",
+   "operator": "",
+   "street": "Chemin de l'Ecorcherie 14",
+   "lon": 6.19947,
+   "lat": 46.22243,
+   "commune": "Vandœuvres",
+   "tags": {
+    "name": "Hôpital de jour Clairival"
+   }
+  },
+  {
+   "osm": "w484499934",
+   "kind": "hopital",
+   "name": "Hôpital de la Tour",
+   "operator": "",
+   "street": "Avenue Jacob-Daniel-Maillard 5",
+   "lon": 6.06732,
+   "lat": 46.22862,
+   "commune": "Meyrin",
+   "tags": {
+    "healthcare": "hospital",
+    "name": "Hôpital de la Tour"
+   }
+  },
+  {
+   "osm": "w84837122",
+   "kind": "hopital",
+   "name": "Hôpital de Loëx",
+   "operator": "HUG",
+   "street": "Route de Loëx 151",
+   "lon": 6.08481,
+   "lat": 46.19867,
+   "commune": "Bernex",
+   "tags": {
+    "healthcare": "hospital",
+    "name": "Hôpital de Loëx",
+    "operator": "HUG",
+    "operator:type": "university"
+   }
+  },
+  {
+   "osm": "w87504249",
+   "kind": "hopital",
+   "name": "Hôpital des Trois-Chêne",
+   "operator": "",
+   "street": "Chemin du Pont-Bochet 3",
+   "lon": 6.21567,
+   "lat": 46.20844,
+   "commune": "Thônex",
+   "tags": {
+    "description": "Gériatrie",
+    "healthcare": "hospital",
+    "name": "Hôpital des Trois-Chêne"
+   }
+  },
+  {
+   "osm": "w49711247",
+   "kind": "hopital",
+   "name": "Hôpitaux universitaires de Genève",
+   "operator": "Hôpitaux universitaires de Genève (HUG)",
+   "street": "",
+   "lon": 6.1481,
+   "lat": 46.192,
+   "commune": "Genève",
+   "tags": {
+    "emergency": "yes",
+    "healthcare": "hospital",
+    "name": "Hôpitaux universitaires de Genève",
+    "operator": "Hôpitaux universitaires de Genève (HUG)",
+    "operator:type": "public"
+   }
+  },
+  {
+   "osm": "w177576628",
+   "kind": "hopital",
+   "name": "Hospice général - Foyer d'Anières",
+   "operator": "",
+   "street": "",
+   "lon": 6.23079,
+   "lat": 46.27022,
+   "commune": "Anières",
+   "tags": {
+    "name": "Hospice général - Foyer d'Anières"
+   }
+  },
+  {
+   "osm": "w675185547",
+   "kind": "hopital",
+   "name": "Permanence d'Onex",
+   "operator": "",
+   "street": "Route de Loëx 3",
+   "lon": 6.09917,
+   "lat": 46.18331,
+   "commune": "Onex",
+   "tags": {
+    "emergency": "no",
+    "healthcare": "hospital",
+    "name": "Permanence d'Onex",
+    "name:fr": "Groupe Médical d'Onex (GMO)"
+   }
+  },
+  {
+   "osm": "n9853341103",
+   "kind": "hopital",
+   "name": "Pôle Positif",
+   "operator": "",
+   "street": "Route de Frontenex 100",
+   "lon": 6.1727,
+   "lat": 46.20418,
+   "commune": "Genève",
+   "tags": {
+    "emergency": "no",
+    "healthcare": "hospital",
+    "healthcare:speciality": "psychiatry",
+    "name": "Pôle Positif"
+   }
+  },
+  {
+   "osm": "n13250224073",
+   "kind": "hopital",
+   "name": "Urgences Pédiatriques de l'Hopital de la Tour",
+   "operator": "",
+   "street": "Avenue Jacob-Daniel-Maillard 3",
+   "lon": 6.06741,
+   "lat": 46.22886,
+   "commune": "Meyrin",
+   "tags": {
+    "emergency": "emergency_ward_entrance",
+    "healthcare": "hospital",
+    "name": "Urgences Pédiatriques de l'Hopital de la Tour"
+   }
+  },
+  {
+   "osm": "n927298428",
+   "kind": "police",
+   "name": "",
+   "operator": "",
+   "street": "",
+   "lon": 6.15665,
+   "lat": 46.19943,
+   "commune": "Genève",
+   "tags": {}
+  },
+  {
+   "osm": "w176238985",
+   "kind": "police",
+   "name": "",
+   "operator": "",
+   "street": "Route de La-Capite 249",
+   "lon": 6.21505,
+   "lat": 46.24666,
+   "commune": "Collonge-Bellerive",
+   "tags": {}
+  },
+  {
+   "osm": "n1473459253",
+   "kind": "police",
+   "name": "Brigade de Sécurité Routière",
+   "operator": "",
+   "street": "Chemin Le-Sapay 7",
+   "lon": 6.13015,
+   "lat": 46.17091,
+   "commune": "Lancy",
+   "tags": {
+    "name": "Brigade de Sécurité Routière"
+   }
+  },
+  {
+   "osm": "n1467034190",
+   "kind": "police",
+   "name": "Centre de formation de la police",
+   "operator": "",
+   "street": "Rue de la Fontenette 16",
+   "lon": 6.14541,
+   "lat": 46.18412,
+   "commune": "Carouge",
+   "tags": {
+    "name": "Centre de formation de la police"
+   }
+  },
+  {
+   "osm": "n707366299",
+   "kind": "police",
+   "name": "Hôtel de Police Carl-Vogt",
+   "operator": "",
+   "street": "Boulevard Carl-Vogt 17",
+   "lon": 6.13239,
+   "lat": 46.20012,
+   "commune": "Genève",
+   "tags": {
+    "name": "Hôtel de Police Carl-Vogt"
+   }
+  },
+  {
+   "osm": "n4952023390",
+   "kind": "police",
+   "name": "Municipal Police Station",
+   "operator": "",
+   "street": "Rue de Bernex 288",
+   "lon": 6.07256,
+   "lat": 46.17498,
+   "commune": "Bernex",
+   "tags": {
+    "name": "Municipal Police Station"
+   }
+  },
+  {
+   "osm": "n1420179793",
+   "kind": "police",
+   "name": "Nouvel Hôtel de Police",
+   "operator": "",
+   "street": "Chemin de la Gravière 5",
+   "lon": 6.1292,
+   "lat": 46.1969,
+   "commune": "Genève",
+   "tags": {
+    "name": "Nouvel Hôtel de Police",
+    "name:fr": "Nouvel Hôtel de Police"
+   }
+  },
+  {
+   "osm": "n6887071317",
+   "kind": "police",
+   "name": "Police Cantonale de Genève",
+   "operator": "Police Cantonale de Genève",
+   "street": "Place de Cornavin 5",
+   "lon": 6.14177,
+   "lat": 46.20991,
+   "commune": "Genève",
+   "tags": {
+    "name": "Police Cantonale de Genève",
+    "operator": "Police Cantonale de Genève"
+   }
+  },
+  {
+   "osm": "n944657510",
+   "kind": "police",
+   "name": "Police de la Navigation",
+   "operator": "Police Cantonale de Genève",
+   "street": "Quai Gustave-Ador 11",
+   "lon": 6.15647,
+   "lat": 46.20542,
+   "commune": "Genève",
+   "tags": {
+    "name": "Police de la Navigation",
+    "operator": "Police Cantonale de Genève"
+   }
+  },
+  {
+   "osm": "n1635090506",
+   "kind": "police",
+   "name": "Police des Pâquis",
+   "operator": "",
+   "street": "Rue de Berne 6",
+   "lon": 6.14506,
+   "lat": 46.209,
+   "commune": "Genève",
+   "tags": {
+    "name": "Police des Pâquis",
+    "name:fr": "police cantonal Pâquis"
+   }
+  },
+  {
+   "osm": "n2440334032",
+   "kind": "police",
+   "name": "Police municipale",
+   "operator": "",
+   "street": "Rue Julia-Chamorel 1",
+   "lon": 6.13849,
+   "lat": 46.21094,
+   "commune": "Genève",
+   "tags": {
+    "name": "Police municipale"
+   }
+  },
+  {
+   "osm": "n4025872957",
+   "kind": "police",
+   "name": "Police municipale",
+   "operator": "",
+   "street": "",
+   "lon": 6.13282,
+   "lat": 46.21958,
+   "commune": "Genève",
+   "tags": {
+    "name": "Police municipale"
+   }
+  },
+  {
+   "osm": "n12850275802",
+   "kind": "police",
+   "name": "Police municipale",
+   "operator": "",
+   "street": "Avenue du Cimetière 2a",
+   "lon": 6.11676,
+   "lat": 46.19706,
+   "commune": "Lancy",
+   "tags": {
+    "name": "Police municipale"
+   }
+  },
+  {
+   "osm": "n11649594480",
+   "kind": "police",
+   "name": "Police Municipale",
+   "operator": "",
+   "street": "",
+   "lon": 6.14927,
+   "lat": 46.21462,
+   "commune": "Genève",
+   "tags": {
+    "name": "Police Municipale"
+   }
+  },
+  {
+   "osm": "n12944461948",
+   "kind": "police",
+   "name": "Police Municipale",
+   "operator": "",
+   "street": "Chemin du Vieux-Vésenaz 35",
+   "lon": 6.19768,
+   "lat": 46.23905,
+   "commune": "Collonge-Bellerive",
+   "tags": {
+    "name": "Police Municipale"
+   }
+  },
+  {
+   "osm": "n631092291",
+   "kind": "police",
+   "name": "Police Municipale d'Onex",
+   "operator": "",
+   "street": "Rue des Bossons 11",
+   "lon": 6.1038,
+   "lat": 46.18717,
+   "commune": "Onex",
+   "tags": {
+    "name": "Police Municipale d'Onex"
+   }
+  },
+  {
+   "osm": "n13061349717",
+   "kind": "police",
+   "name": "Police municipale de Meyrin",
+   "operator": "",
+   "street": "Avenue de Vaudagne 13",
+   "lon": 6.07306,
+   "lat": 46.23071,
+   "commune": "Meyrin",
+   "tags": {
+    "name": "Police municipale de Meyrin"
+   }
+  },
+  {
+   "osm": "n919097930",
+   "kind": "police",
+   "name": "Poste de Blandonnet",
+   "operator": "",
+   "street": "Chemin de Blandonnet 2",
+   "lon": 6.09724,
+   "lat": 46.22032,
+   "commune": "Vernier",
+   "tags": {
+    "name": "Poste de Blandonnet"
+   }
+  },
+  {
+   "osm": "n3666858905",
+   "kind": "police",
+   "name": "Poste de police",
+   "operator": "Police cantonale",
+   "street": "Route du Pont-Butin 55",
+   "lon": 6.11341,
+   "lat": 46.18942,
+   "commune": "Lancy",
+   "tags": {
+    "name": "Poste de police",
+    "operator": "Police cantonale"
+   }
+  },
+  {
+   "osm": "n1067893581",
+   "kind": "police",
+   "name": "Poste de Police",
+   "operator": "",
+   "street": "Place du Bourg-de-Four 3",
+   "lon": 6.1494,
+   "lat": 46.20037,
+   "commune": "Genève",
+   "tags": {
+    "name": "Poste de Police"
+   }
+  },
+  {
+   "osm": "n707061536",
+   "kind": "police",
+   "name": "Poste de police de Chêne",
+   "operator": "",
+   "street": "",
+   "lon": 6.19984,
+   "lat": 46.19361,
+   "commune": "Thônex",
+   "tags": {
+    "name": "Poste de police de Chêne"
+   }
+  },
+  {
+   "osm": "n795794073",
+   "kind": "police",
+   "name": "Poste de police de la Servette",
+   "operator": "",
+   "street": "Route de Meyrin 24a",
+   "lon": 6.12473,
+   "lat": 46.21533,
+   "commune": "Genève",
+   "tags": {
+    "name": "Poste de police de la Servette"
+   }
+  },
+  {
+   "osm": "n1866418830",
+   "kind": "police",
+   "name": "Poste de police de Plainpalais",
+   "operator": "",
+   "street": "Rue de Carouge 51",
+   "lon": 6.1439,
+   "lat": 46.19353,
+   "commune": "Genève",
+   "tags": {
+    "name": "Poste de police de Plainpalais"
+   }
+  },
+  {
+   "osm": "n5353410923",
+   "kind": "police",
+   "name": "Poste de Police de Rive",
+   "operator": "",
+   "street": "Rue Adrien-Lachenal 17",
+   "lon": 6.15691,
+   "lat": 46.19936,
+   "commune": "Genève",
+   "tags": {
+    "name": "Poste de Police de Rive"
+   }
+  },
+  {
+   "osm": "n1829197450",
+   "kind": "police",
+   "name": "Poste de Police de Versoix",
+   "operator": "",
+   "street": "Place Charles-David 5",
+   "lon": 6.1677,
+   "lat": 46.27902,
+   "commune": "Versoix",
+   "tags": {
+    "name": "Poste de Police de Versoix"
+   }
+  },
+  {
+   "osm": "n6617550727",
+   "kind": "police",
+   "name": "Poste de police municipale de Carouge",
+   "operator": "",
+   "street": "Route de Saint-Julien 5b",
+   "lon": 6.1358,
+   "lat": 46.17791,
+   "commune": "Carouge",
+   "tags": {
+    "name": "Poste de police municipale de Carouge"
+   }
+  },
+  {
+   "osm": "n6351906285",
+   "kind": "police",
+   "name": "Poste de police municipale de Plan-les-Ouates",
+   "operator": "",
+   "street": "Chemin des Vuattes 1",
+   "lon": 6.12177,
+   "lat": 46.16922,
+   "commune": "Plan-les-Ouates",
+   "tags": {
+    "name": "Poste de police municipale de Plan-les-Ouates"
+   }
+  },
+  {
+   "osm": "n10302656516",
+   "kind": "police",
+   "name": "Poste de police municipale des Acacias",
+   "operator": "Ville de Genève",
+   "street": "Route des Acacias 36",
+   "lon": 6.13413,
+   "lat": 46.19039,
+   "commune": "Carouge",
+   "tags": {
+    "name": "Poste de police municipale des Acacias",
+    "operator": "Ville de Genève"
+   }
+  }
+ ]
+}
