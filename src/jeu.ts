@@ -1,5 +1,5 @@
 // Moteur du jeu : appels, engagements, déplacements, interventions, score.
-import { POSTES, TY, MOT, SCEN, NAME, PN, fits, isNul, MINOR, QS, type Poste, type Partenaire, type Scenario } from './data/regles';
+import { POSTES, TY, MOT, SCEN, NAME, PN, fits, isNul, MINOR, QS, ACCUEIL, IMPATIENCE, APRES_ENGAGEMENT, ATTENTE_FIN, type Poste, type Partenaire, type Scenario } from './data/regles';
 import { G, adresseAuHasard, fmtA, type Adresse, type Base, type LngLat } from './data/lieux';
 
 export const rnd = (a: number, b: number) => a + Math.random() * (b - a);
@@ -16,32 +16,35 @@ export interface Unite {
   id: string; t: string; b: Base; po: Poste; k: number; pos: LngLat; st: Etat;
   I?: number | null; from?: LngLat; to?: LngLat; tDep?: number; tArr?: number;
 }
-export interface Ligne { w: 'c' | 'o'; t: string }
+export interface Ligne { w: 'c' | 'o' | 'i'; t: string }
 export interface Appel {
   id: number; p: Poste; tpl: Scenario; addr: Adresse; ring: number; pick?: number; log: Ligne[];
-  asked: Set<string>; addrSel: Adresse | null; adrTxt?: string; motif: string; sel: Set<string>; selKey: string;
+  asked: Set<string>; addrSel: Adresse | null; adrTxt?: string; motTxt?: string; motif: string; sel: Set<string>; selKey: string;
   parts: Set<Partenaire>; pitch: number; rate: number; open: string;
+  vague: boolean; engaged?: number; calme: number; nag: number; added: string[];
 }
 export interface Inter {
   id: number; p: Poste; c: Appel; target: LngLat; ch: Adresse; units: string[]; parts: Partenaire[];
-  t0: number; pen: { addr?: number; miss?: number; part?: number; nul?: number }; st: 'run' | 'fini'; arr?: boolean; tw?: number;
+  t0: number; pen: { addr?: number; miss?: number; part?: number; nul?: number }; st: 'run' | 'fini'; arr?: boolean; tw?: number; chef?: string;
 }
 export interface Bilan { l: string; a: string; s: number; why: string[]; p: Poste }
-export interface MsgRadio { t: number; m: string; k?: 'ok' | 'warn' }
+export interface MsgRadio { t: number; m: string; k?: 'ok' | 'warn'; de: string; p: Poste }
 
 export const U: Record<string, Unite> = {};
 export const UL: Unite[] = [];
 export let BASES: Base[] = [];
 
 export const S = {
-  now: 8 * 3600, sp: 12, poste: '118' as Poste, run: false, pause: false, voice: true, multi: false, score: 0, seq: 1,
+  now: 8 * 3600, real: 0, sp: 5, poste: '118' as Poste, run: false, pause: false, voice: true, multi: false, score: 0, seq: 1,
   done: [] as Bilan[],
   Q: { '118': [], '144': [], '117': [] } as Record<Poste, Appel[]>,
   A: { '118': null, '144': null, '117': null } as Record<Poste, Appel | null>,
   inters: [] as Inter[],
   radio: { '118': [], '144': [], '117': [] } as Record<Poste, MsgRadio[]>,
   next: { '118': 0, '144': 0, '117': 0 } as Record<Poste, number>,
-  reinf: null as null | { I: Inter; sel: Set<string>; parts: Set<Partenaire> },
+  reinf: null as null | { I: Inter; sel: Set<string>; parts: Set<Partenaire>; added: string[] },
+  /** Fenêtre d'appel réduite pour voir la carte. */
+  reduit: false,
 };
 
 /** Le rendu s'abonne ici pour être prévenu des changements. */
@@ -76,6 +79,7 @@ export function newCall(p: Poste, tpl?: Scenario, addr?: Adresse, vague?: boolea
   const c: Appel = {
     id: S.seq++, p, tpl, addr, ring: S.now, log: [], asked: new Set(), addrSel: null, motif: '', sel: new Set(), selKey: '',
     parts: new Set(), pitch: rnd(0.85, 1.25), rate: rnd(1, 1.15), open: tpl.o(L),
+    vague, calme: 0, nag: 0, added: [],
   };
   S.Q[p].push(c);
   ev.sonnerie(p);
@@ -93,18 +97,43 @@ export function pickCall(id: number) {
   const p = S.poste; if (S.A[p]) return;
   const i = S.Q[p].findIndex((c) => c.id === id); if (i < 0) return;
   const c = S.Q[p].splice(i, 1)[0];
-  c.pick = S.now; c.log.push({ w: 'c', t: c.open }); S.A[p] = c; S.reinf = null;
+  c.pick = S.now; c.log.push({ w: 'o', t: ACCUEIL[p] }, { w: 'c', t: c.open }); S.A[p] = c; S.reinf = null; S.reduit = false; c.calme = 0;
   ev.voix(c.open, c); ev.tout();
 }
+/** Questions à proposer maintenant : elles s'enchaînent selon l'appel. */
+export function questionsDispo(c: Appel): [string, string][] {
+  return QS[c.p].filter(([q]) => {
+    if (c.asked.has(q)) return false;
+    if (q === 'ou') return c.vague;
+    if (c.tpl.xf) return q === 'quoi';
+    if (q === 'quoi') return true;
+    return c.asked.has('quoi');
+  });
+}
+/** L'opérateur a agi : l'appelant se calme. */
+export const agir = (c: Appel | null | undefined) => { if (c) { c.calme = 0; } };
 export function ask(q: string) {
   const c = S.A[S.poste]; if (!c || c.asked.has(q)) return;
-  c.asked.add(q);
+  c.asked.add(q); agir(c); c.nag = 0;
   c.log.push({ w: 'o', t: QS[S.poste].find((x) => x[0] === q)![1] });
   const ans = q === 'ou'
     ? (c.addr.hw ? `Je suis sur l'autoroute, vers la jonction de ${c.addr.rue.replace(/^.*jonction de /, '')}.` : `C'est ${c.addr.rue} ${c.addr.num}, à ${c.addr.commune}.`)
     : q === 'tel' ? `C'est le 07${Math.floor(rnd(6, 10))} ${Math.floor(rnd(100, 999))} ${Math.floor(rnd(10, 99))} ${Math.floor(rnd(10, 99))}.`
     : c.tpl.a[q] || pick1(["Je ne sais pas, venez vite s'il vous plaît !", 'Aucune idée… faites vite !']);
-  c.log.push({ w: 'c', t: ans }); ev.voix(ans, c); ev.tout();
+  c.log.push({ w: 'c', t: ans });
+  if (q === 'ou') c.vague = false;
+  if (!questionsDispo(c).length && !c.engaged) c.log.push({ w: 'i', t: 'Vous avez les informations utiles : choisissez le motif et engagez.' });
+  ev.voix(ans, c); ev.tout();
+}
+/** Temps réel qui passe pendant l'appel (pas le temps du jeu) : l'appelant s'impatiente. */
+export function tickAppel(dt: number) {
+  const c = S.A[S.poste]; if (!c) return;
+  c.calme += dt;
+  const seuils = c.engaged ? [25] : [15, 30, 50, 75];
+  if (c.nag < seuils.length && c.calme >= seuils[c.nag]) {
+    const t = c.engaged ? ATTENTE_FIN : IMPATIENCE[c.nag];
+    c.nag++; c.log.push({ w: 'c', t }); ev.voix(t, c); ev.tout();
+  }
 }
 export function propose(need: Record<string, number>, to: LngLat, p: Poste) {
   const out: Unite[] = [], av = UL.filter((u) => u.po === p && u.st === 'dispo');
@@ -120,7 +149,7 @@ function reroute(u: Unite, to: LngLat) { const t = eta(u, to) - TY[u.t][2]; u.fr
 function goHome(u: Unite) { const t = eta(u, u.b.p) - TY[u.t][2]; u.st = 'retour'; u.I = null; u.from = [...u.pos] as LngLat; u.to = u.b.p; u.tDep = S.now; u.tArr = S.now + t * 60; }
 export function notify(I: Inter, q: Partenaire) {
   if (I.parts.includes(q)) return;
-  I.parts.push(q); radio(I.p, `${PN[q]} avisé.`);
+  I.parts.push(q); radio(I.p, `${PN[q]} avisé.`, undefined, 'CTA');
   const mx = I.c.tpl.x && I.c.tpl.x[q];
   if (mx && q !== 'SIG') xfer(q, I.p, mx, I.c.addr);
 }
@@ -130,15 +159,24 @@ export function engage() {
   const I: Inter = { id: c.id, p, c, target: a.p, ch: a, units: [], parts: [], t0: S.now, pen: {}, st: 'run' };
   S.inters.push(I);
   [...c.sel].forEach((id) => send(U[id], I));
-  radio(p, `Engagement « ${MOT[c.motif].l} » : ${[...c.sel].join(', ')}. ${fmtA(a)}.`);
+  radio(p, `Départ engagé « ${MOT[c.motif].l} » : ${[...c.sel].join(', ')}. ${fmtA(a)}.`, undefined, 'CTA');
   [...c.parts].forEach((q) => notify(I, q));
-  S.A[p] = null; ev.silence(); ev.tout();
+  c.engaged = I.id; c.calme = 0; c.nag = 0;
+  const t = pick1(APRES_ENGAGEMENT);
+  c.log.push({ w: 'o', t: 'Les secours sont en route.' }, { w: 'c', t });
+  ev.voix(t, c); ev.tout();
+}
+/** Raccrocher : si rien n'a été engagé, l'appel est clôturé sans suite. */
+export function raccrocher() {
+  const c = S.A[S.poste]; if (!c) return;
+  if (!c.engaged) { closeNo(); return; }
+  S.A[S.poste] = null; ev.silence(); ev.tout();
 }
 export function renfort() {
   const R = S.reinf; if (!R) return;
   const I = R.I;
   [...R.sel].forEach((id) => send(U[id], I));
-  if (R.sel.size) radio(S.poste, `Renfort engagé : ${[...R.sel].join(', ')}.`);
+  if (R.sel.size) radio(S.poste, `Renfort engagé : ${[...R.sel].join(', ')}.`, undefined, 'CTA');
   [...R.parts].forEach((q) => notify(I, q));
   S.reinf = null; ev.tout();
 }
@@ -153,10 +191,10 @@ export function closeNo() {
   let s = pickPen(c, 100, why);
   if (!isNul(c.tpl.m)) { s = 0; why.push('appel urgent clôturé sans engagement'); } else why.push('appel non fondé bien identifié');
   S.score += s; S.done.push({ l: MOT[c.tpl.m].l, a: fmtA(c.addr), s, why, p });
-  radio(p, `Appel clôturé sans engagement (${s} pts).`, s ? 'ok' : 'warn');
+  radio(p, `Appel clôturé sans suite (${s} pts).`, s ? 'ok' : 'warn', 'CTA');
   S.A[p] = null; ev.silence(); ev.tout();
 }
-function missing(need: Record<string, number>, us: Unite[]) {
+export function missing(need: Record<string, number>, us: Unite[]) {
   const r = { ...need };
   for (const u of us) { const k = Object.keys(r).find((k) => r[k] > 0 && fits(k, u.t)); if (k) r[k]--; }
   return Object.entries(r).filter(([, n]) => n > 0);
@@ -168,19 +206,20 @@ function upInter(I: Inter) {
   if (!on.length) return;
   if (km(I.target, I.c.addr.p) > 0.05) {
     I.pen.addr = 1;
-    radio(I.p, `${on[0].id} : personne à cette adresse. L'appelant se trouve ${fmtA(I.c.addr)}. On s'y rend.`, 'warn');
+    radio(I.p, `Personne à cette adresse. L'appelant se trouve ${fmtA(I.c.addr)}, on s'y rend.`, 'warn', on[0].id);
     I.target = I.c.addr.p; I.ch = I.c.addr; us.forEach((u) => reroute(u, I.target)); return;
   }
   const m = MOT[I.c.tpl.m];
   if (!I.arr) {
-    I.arr = true; radio(I.p, `${on[0].id} sur place.`);
-    if (isNul(m.id)) { I.pen.nul = 1; radio(I.p, 'Rien à signaler sur place : appel non fondé.', 'warn'); close(I); return; }
+    const chef = on[0].id; I.chef = chef;
+    I.arr = true; radio(I.p, `Sur place, ${fmtA(I.ch)}.`, undefined, chef);
+    if (isNul(m.id)) { I.pen.nul = 1; radio(I.p, 'Rien à signaler sur place, appel non fondé. On rentre.', 'warn', chef); close(I); return; }
     const mi = missing(m.need, us);
-    if (mi.length) { I.pen.miss = mi.reduce((s, [, n]) => s + n, 0); radio(I.p, `Demande de renfort : ${mi.map(([k, n]) => n + ' × ' + TY[k][0]).join(', ')}.`, 'warn'); }
+    if (mi.length) { I.pen.miss = mi.reduce((s, [, n]) => s + n, 0); radio(I.p, `Demande de renfort : ${mi.map(([k, n]) => n + ' × ' + TY[k][0]).join(', ')}.`, 'warn', chef); }
     const pm = (I.c.tpl.pa || []).filter((q) => !I.parts.includes(q));
-    if (pm.length) { I.pen.part = pm.length; radio(I.p, `Le chef d'intervention demande : ${pm.map((q) => PN[q]).join(', ')}. Non avisé, faites-le via « Renforcer ».`, 'warn'); }
+    if (pm.length) { I.pen.part = pm.length; radio(I.p, `Demandons ${pm.map((q) => PN[q]).join(', ')} sur place. Faites-le via « Renforcer ».`, 'warn', chef); }
   }
-  if (!I.tw) { if (!missing(m.need, on).length) { I.tw = S.now; radio(I.p, 'Moyens au complet sur place, intervention en cours.'); } }
+  if (!I.tw) { if (!missing(m.need, on).length) { I.tw = S.now; radio(I.p, 'Moyens au complet, intervention en cours.', undefined, I.chef || on[0].id); } }
   else if (S.now - I.tw >= m.d * 60) close(I);
 }
 function scoreOf(I: Inter) {
@@ -204,10 +243,10 @@ function close(I: Inter) {
   I.units.forEach((id) => { const u = U[id]; if (u.I === I.id) goHome(u); });
   const r = scoreOf(I); S.score += r.s;
   S.done.push({ l: MOT[I.c.tpl.m].l, a: fmtA(I.c.addr), s: r.s, why: r.why, p: I.p });
-  radio(I.p, `Fin d'intervention « ${MOT[I.c.tpl.m].l} », ${fmtA(I.c.addr)} : ${r.s} pts.`, 'ok');
+  radio(I.p, `Fin d'intervention « ${MOT[I.c.tpl.m].l} », on rentre. (${r.s} pts)`, 'ok', I.chef || I.units[0] || 'CTA');
 }
-export function radio(p: Poste, m: string, k?: 'ok' | 'warn') {
-  S.radio[p].unshift({ t: S.now, m, k });
+export function radio(p: Poste, m: string, k?: 'ok' | 'warn', de = 'CTA') {
+  S.radio[p].unshift({ t: S.now, m, k, de, p });
   S.radio[p].length = Math.min(S.radio[p].length, 60);
   ev.radio(p);
 }
@@ -232,7 +271,7 @@ export function step() {
 export function demarrer(multi: boolean) {
   S.multi = multi; S.run = true;
   S.next = { '118': S.now + 20, '144': S.now + (multi ? 120 : 20), '117': S.now + (multi ? 200 : 20) };
-  radio('118', 'Prise de service. Bonne garde !', 'ok');
+  radio('118', 'Prise de service. Bonne garde !', 'ok', 'CTA');
   ev.tout();
 }
 export function changerPoste(p: Poste) {

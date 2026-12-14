@@ -24,7 +24,7 @@ export const TY: Record<string, [string, number, number, boolean?]> = {
 export const EQ: Record<string, string[]> = { TP: ['TP', 'VOL'] };
 export const fits = (k: string, t: string) => k === t || (EQ[k] || []).includes(t);
 
-export interface Motif { id: string; l: string; need: Record<string, number>; d: number; p: Poste }
+export interface Motif { id: string; l: string; need: Record<string, number>; d: number; p: Poste; kw: string }
 const MOT_SRC: Record<Poste, [string, string, Record<string, number>, number][]> = {
   '118': [
     ['f_app', "Feu d'appartement", { TP: 2, ECH: 1, PR: 1 }, 20],
@@ -62,7 +62,37 @@ const MOT_SRC: Record<Poste, [string, string, Record<string, number>, number][]>
 };
 export const MOT: Record<string, Motif> = {};
 export const MOTL = {} as Record<Poste, Motif[]>;
-for (const p of POSTES) MOTL[p] = MOT_SRC[p].map(([id, l, need, d]) => (MOT[id] = { id, l, need, d, p }));
+/** Mots-clés pour retrouver un motif en tapant. */
+const KW: Record<string, string> = {
+  f_app: 'feu incendie appartement immeuble fumee logement maison',
+  f_veh: 'feu incendie voiture vehicule auto moto camion parking',
+  f_pou: 'feu incendie poubelle container benne dechets',
+  inc: 'accident route voiture incarceree coince desincarceration avp collision',
+  inond: 'inondation eau cave fuite conduite degat',
+  asc: 'ascenseur bloque coince personne',
+  gaz: 'gaz odeur fuite',
+  brous: 'feu incendie champ broussailles foret herbe',
+  anim: 'animal chien chat sauvetage canal',
+  n118: 'non fonde faux appel renseignement rien',
+  acr: 'arret cardiaque respiratoire inconscient reanimation acr massage',
+  thor: 'douleur poitrine thoracique coeur infarctus',
+  chute: 'chute tombe personne agee hanche',
+  avp: 'accident route blesse scooter voiture moto avp',
+  mal: 'malaise evanoui perte connaissance',
+  resp: 'respiration asthme essouffle detresse respiratoire',
+  heli: 'helicoptere ravin acces difficile randonneur montagne',
+  n144: 'non fonde conseil medecin rendez vous faux appel',
+  camb: 'cambriolage vol effraction voleur',
+  accm: 'accident degats materiels constat accrochage',
+  bag: 'bagarre rixe coups violence',
+  tap: 'tapage bruit musique voisins fete',
+  disp: 'disparition personne disparue alzheimer enfant',
+  arme: 'arme couteau pistolet menace',
+  ctr: 'contresens autoroute circulation',
+  secu: 'securisation perimetre bouclage',
+  n117: 'non fonde faux appel cles renseignement',
+};
+for (const p of POSTES) MOTL[p] = MOT_SRC[p].map(([id, l, need, d]) => (MOT[id] = { id, l, need, d, p, kw: KW[id] || '' }));
 export const isNul = (id: string) => !!id && !Object.keys(MOT[id].need).length;
 /** Petits sinistres où les volontaires suffisent (bonus). */
 export const MINOR = ['f_pou', 'inond', 'f_veh', 'brous'];
@@ -73,6 +103,18 @@ export const QS: Record<Poste, [string, string][]> = {
   '117': [['ou', 'Où êtes-vous exactement ?'], ['quoi', 'Que se passe-t-il ?'], ['arme', 'Voyez-vous une arme ?'], ['desc', 'Pouvez-vous décrire les personnes ?'], ['tel', 'Votre numéro de rappel ?']],
 };
 export type Partenaire = Poste | 'SIG';
+/** Phrase d'accueil de l'opérateur. */
+export const ACCUEIL: Record<Poste, string> = { '118': "118 pompiers, j'écoute ?", '144': "144 urgences sanitaires, j'écoute ?", '117': "Police, 117, j'écoute ?" };
+/** Ce que dit l'appelant quand on ne fait rien. */
+export const IMPATIENCE = [
+  'Allô ? Vous êtes toujours là ?',
+  "Vous m'entendez ? Il faut venir vite !",
+  "Mais qu'est-ce que vous faites ? Envoyez quelqu'un, s'il vous plaît !",
+  "Bon, je raccroche si personne ne m'écoute…",
+];
+export const APRES_ENGAGEMENT = ["D'accord, merci, je les attends.", 'Merci ! Ils arrivent bientôt ?', 'Très bien, je reste sur place.'];
+export const ATTENTE_FIN = 'Euh… je peux raccrocher, maintenant ?';
+
 export const PARTS: Record<Poste, Partenaire[]> = { '118': ['144', '117', 'SIG'], '144': ['118', '117'], '117': ['118', '144'] };
 export const PN: Record<Partenaire, string> = { '118': 'Pompiers 118', '144': 'Sanitaire 144', '117': 'Police 117', SIG: 'SIG, gaz et eau' };
 export const NAME: Record<Poste, string> = { '118': 'Pompiers', '144': 'Sanitaire', '117': 'Police' };

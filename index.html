@@ -14,19 +14,21 @@
   <nav id="tabs" aria-label="Postes"></nav>
   <div class="hud">
     <span id="clk">08:00:00</span><span id="sc">0 pts</span>
-    <button id="pause">Pause</button><button id="spd">Vitesse ×12</button><button id="voice">Voix : oui</button><button id="end">Fin de service</button>
+    <div id="vit" class="seg" role="group" aria-label="Vitesse du temps"></div>
+    <button id="pause">Pause</button><button id="voice">Voix : oui</button><button id="end">Fin de service</button>
   </div>
 </header>
 <main>
-  <aside id="left"></aside>
+  <aside id="left">
+    <section><h2>Appels entrants</h2><div id="queue"></div></section>
+    <section><h2>Interventions en cours</h2><div id="inters"></div></section>
+  </aside>
   <div id="mapw">
     <div id="map"></div>
     <button id="canton">Tout le canton</button>
+    <div id="win"></div>
   </div>
-  <aside id="right">
-    <section><h2>Interventions en cours</h2><div id="inters"></div></section>
-    <section class="rad"><h2>Radio</h2><div id="radio"></div></section>
-  </aside>
+  <section id="radiow"><h2>Radio</h2><div id="radio"></div></section>
 </main>
 <div id="ov" class="on"><div class="card"><h1>dispat<i>CH</i></h1><p id="load">Chargement de la carte et des adresses de Genève…</p></div></div>
 <script type="module" src="/src/main.ts"></script>
