@@ -1274,5 +1274,189 @@
     "operator": "Ville de Genève"
    }
   }
+ ],
+ "jonctions": [
+  {
+   "name": "Vernier / Meyrin",
+   "ref": "4;5",
+   "lon": 6.09365,
+   "lat": 46.21489,
+   "commune": "Vernier"
+  },
+  {
+   "name": "Genève - lac",
+   "ref": "2",
+   "lon": 6.13688,
+   "lat": 46.25545,
+   "commune": "Bellevue"
+  },
+  {
+   "name": "Etoile",
+   "ref": "4",
+   "lon": 6.12866,
+   "lat": 46.18323,
+   "commune": "Carouge"
+  },
+  {
+   "name": "Perly",
+   "ref": "1",
+   "lon": 6.10087,
+   "lat": 46.16344,
+   "commune": "Plan-les-Ouates"
+  },
+  {
+   "name": "Perly",
+   "ref": "1",
+   "lon": 6.09675,
+   "lat": 46.16707,
+   "commune": "Confignon"
+  },
+  {
+   "name": "Versoix",
+   "ref": "8",
+   "lon": 6.13496,
+   "lat": 46.24872,
+   "commune": "Bellevue"
+  },
+  {
+   "name": "Meyrin",
+   "ref": "5",
+   "lon": 6.1014,
+   "lat": 46.22334,
+   "commune": "Meyrin"
+  },
+  {
+   "name": "Perly",
+   "ref": "1",
+   "lon": 6.10056,
+   "lat": 46.1563,
+   "commune": "Bardonnex"
+  },
+  {
+   "name": "Vernier",
+   "ref": "4",
+   "lon": 6.09942,
+   "lat": 46.21851,
+   "commune": "Vernier"
+  },
+  {
+   "name": "La Praille / Carouge",
+   "ref": "3",
+   "lon": 6.12908,
+   "lat": 46.17524,
+   "commune": "Lancy"
+  },
+  {
+   "name": "Genève Aéroport",
+   "ref": "6",
+   "lon": 6.11664,
+   "lat": 46.23578,
+   "commune": "Le Grand-Saconnex"
+  },
+  {
+   "name": "Bernex",
+   "ref": "3",
+   "lon": 6.08263,
+   "lat": 46.18519,
+   "commune": "Bernex"
+  },
+  {
+   "name": "Genève Aéroport",
+   "ref": "6",
+   "lon": 6.10343,
+   "lat": 46.22667,
+   "commune": "Meyrin"
+  },
+  {
+   "name": "Echangeur du Vengeron",
+   "ref": "9",
+   "lon": 6.13683,
+   "lat": 46.25543,
+   "commune": "Bellevue"
+  },
+  {
+   "name": "Vernier / Meyrin",
+   "ref": "4;5",
+   "lon": 6.1017,
+   "lat": 46.22408,
+   "commune": "Meyrin"
+  },
+  {
+   "name": "Perly",
+   "ref": "2",
+   "lon": 6.10183,
+   "lat": 46.1592,
+   "commune": "Plan-les-Ouates"
+  },
+  {
+   "name": "Lancy Sud / Carouge",
+   "ref": "2",
+   "lon": 6.12758,
+   "lat": 46.16651,
+   "commune": "Plan-les-Ouates"
+  },
+  {
+   "name": "Aéroport",
+   "ref": "6",
+   "lon": 6.11935,
+   "lat": 46.23814,
+   "commune": "Le Grand-Saconnex"
+  },
+  {
+   "name": "Bernex",
+   "ref": "3",
+   "lon": 6.07942,
+   "lat": 46.18968,
+   "commune": "Bernex"
+  },
+  {
+   "name": "Vernier",
+   "ref": "4",
+   "lon": 6.09602,
+   "lat": 46.21557,
+   "commune": "Vernier"
+  },
+  {
+   "name": "Le Grand-Saconnex / Ferney",
+   "ref": "7",
+   "lon": 6.12857,
+   "lat": 46.24567,
+   "commune": "Bellevue"
+  },
+  {
+   "name": "Perly",
+   "ref": "1",
+   "lon": 6.10488,
+   "lat": 46.16295,
+   "commune": "Plan-les-Ouates"
+  },
+  {
+   "name": "Perly",
+   "ref": "2",
+   "lon": 6.09805,
+   "lat": 46.16574,
+   "commune": "Plan-les-Ouates"
+  },
+  {
+   "name": "Meyrin",
+   "ref": "5",
+   "lon": 6.1004,
+   "lat": 46.21912,
+   "commune": "Vernier"
+  },
+  {
+   "name": "Meyrin",
+   "ref": "5",
+   "lon": 6.10056,
+   "lat": 46.22084,
+   "commune": "Vernier"
+  },
+  {
+   "name": "Le Grand-Saconnex / Ferney",
+   "ref": "7",
+   "lon": 6.11925,
+   "lat": 46.23789,
+   "commune": "Le Grand-Saconnex"
+  }
  ]
 }
