@@ -115,7 +115,12 @@ for (const e of ad) {
 }
 console.log('adresses', addr.length, 'rues', strList.length, 'communes', comList.length);
 
+// 4. Jonctions d'autoroute (lieux d'appels sur l'autoroute)
+const jn = await q('node["highway"="motorway_junction"]["name"](area.ge);out;');
+const jonctions = jn.map((e) => ({ name: e.tags.name, ref: e.tags.ref || '', lon: r5(e.lon), lat: r5(e.lat), commune: communeOf(e.lon, e.lat) }));
+console.log('jonctions', jonctions.length);
+
 mkdirSync('public/data', { recursive: true });
 const meta = { source: '© contributeurs OpenStreetMap (ODbL)', date: new Date().toISOString().slice(0, 10) };
-writeFileSync('public/data/stations.json', JSON.stringify({ meta, stations }, null, 1));
+writeFileSync('public/data/stations.json', JSON.stringify({ meta, stations, jonctions }, null, 1));
 writeFileSync('public/data/adresses.json', JSON.stringify({ meta, communes: comList, streets: strList, addr }));

@@ -1,0 +1,90 @@
+// Carte réelle de Genève : MapLibre + tuiles OpenFreeMap (données OpenStreetMap).
+import * as maplibregl from 'maplibre-gl';
+import 'maplibre-gl/dist/maplibre-gl.css';
+import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
+import { S, UL, BASES, type Unite } from './jeu';
+import { TY } from './data/regles';
+import type { LngLat } from './data/lieux';
+
+let map: maplibregl.Map;
+const CANTON: [LngLat, LngLat] = [[5.95, 46.125], [6.31, 46.37]];
+
+/** Crée l'élément d'un marqueur. On stylise un enfant, car MapLibre gère les classes du parent. */
+const el = (cls: string, html: string, title?: string) => {
+  const w = document.createElement('div');
+  const d = document.createElement('div');
+  d.className = cls; d.innerHTML = html;
+  if (title) d.title = title;
+  w.appendChild(d);
+  return w;
+};
+const inner = (m: maplibregl.Marker) => m.getElement().firstElementChild as HTMLElement;
+
+const unitMk = new Map<string, { m: maplibregl.Marker; e: HTMLElement; c: string; o: string }>();
+const baseMk: { m: maplibregl.Marker; e: HTMLElement; po: string }[] = [];
+const interMk = new Map<number, maplibregl.Marker>();
+let pin: maplibregl.Marker | null = null;
+
+export function creerCarte(conteneur: HTMLElement) {
+  maplibregl.setWorkerUrl(new URL(workerUrl, location.href).href);
+  map = new maplibregl.Map({
+    container: conteneur,
+    style: 'https://tiles.openfreemap.org/styles/dark',
+    bounds: CANTON,
+    fitBoundsOptions: { padding: 20 },
+    maxBounds: [[5.6, 45.95], [6.7, 46.55]],
+    attributionControl: { compact: false },
+    dragRotate: false,
+    pitchWithRotate: false,
+  });
+  map.touchZoomRotate.disableRotation();
+  map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+  const zoomCls = () => conteneur.classList.toggle('proche', map.getZoom() >= 12.5);
+  map.on('zoom', zoomCls); zoomCls();
+
+  for (const b of BASES) {
+    const m = new maplibregl.Marker({ element: el(`base p${b.po}`, b.lettre, b.name) }).setLngLat(b.p).addTo(map);
+    baseMk.push({ m, e: inner(m), po: b.po });
+  }
+  for (const u of UL) {
+    const m = new maplibregl.Marker({ element: el(`u p${u.po}`, u.id, `${u.id}, ${TY[u.t][0]}, ${u.b.name}`) }).setLngLat(u.pos).addTo(map);
+    unitMk.set(u.id, { m, e: inner(m), c: '', o: '' });
+  }
+}
+
+export function centrerSur(p: LngLat) { map.flyTo({ center: p, zoom: Math.max(map.getZoom(), 14), speed: 1.6 }); }
+export function vueCanton() { map.fitBounds(CANTON, { padding: 20 }); }
+
+const offs = (u: Unite) => `${((u.k % 3) - 1) * 40},${22 + Math.floor(u.k / 3) * 18}`;
+
+/** Appelé à chaque image : déplace les véhicules. */
+export function dessinerUnites() {
+  for (const u of UL) {
+    const k = unitMk.get(u.id)!;
+    k.m.setLngLat(u.pos);
+    const o = u.st === 'dispo' ? offs(u) : '0,0';
+    if (o !== k.o) { k.m.setOffset(o.split(',').map(Number) as [number, number]); k.o = o; }
+    const c = `u p${u.po} s-${u.st}${u.po === S.poste ? '' : ' dim'}`;
+    if (c !== k.c) { k.e.className = c; k.c = c; }
+  }
+}
+
+/** Interventions en cours et adresse en cours de saisie. */
+export function dessinerMarques() {
+  const vus = new Set<number>();
+  for (const I of S.inters) {
+    if (I.st !== 'run') continue;
+    vus.add(I.id);
+    let m = interMk.get(I.id);
+    if (!m) { m = new maplibregl.Marker({ element: el('im', '<i class="pulse"></i><b></b>') }).setLngLat(I.target).addTo(map); interMk.set(I.id, m); }
+    m.setLngLat(I.target);
+    inner(m).className = `im p${I.p}${I.p === S.poste ? '' : ' dim'}`;
+  }
+  for (const [id, m] of interMk) if (!vus.has(id)) { m.remove(); interMk.delete(id); }
+  const c = S.A[S.poste];
+  if (c && c.addrSel) {
+    if (!pin) pin = new maplibregl.Marker({ element: el('pin', '') }).setLngLat(c.addrSel.p).addTo(map);
+    pin.setLngLat(c.addrSel.p);
+  } else if (pin) { pin.remove(); pin = null; }
+  for (const b of baseMk) b.e.classList.toggle('dim', b.po !== S.poste);
+}

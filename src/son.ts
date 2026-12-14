@@ -1,0 +1,35 @@
+// Sonnerie (Web Audio) et voix des appelants (synthèse vocale du navigateur).
+import type { Poste } from './data/regles';
+
+let ac: AudioContext | null = null;
+let voices: SpeechSynthesisVoice[] = [];
+const lv = () => { try { voices = speechSynthesis.getVoices().filter((v) => /^fr/i.test(v.lang)); } catch { /* pas de voix */ } };
+try { lv(); speechSynthesis.onvoiceschanged = lv; } catch { /* pas de synthèse */ }
+
+export function initSon() { try { ac = new AudioContext(); } catch { /* pas de son */ } }
+export function couperVoix() { try { speechSynthesis.cancel(); } catch { /* rien */ } }
+export function dire(t: string, pitch: number, rate: number) {
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(t.replace(/^\(.*?\)\s*/, ''));
+    u.lang = 'fr-CH';
+    const v = voices.find((v) => v.lang === 'fr-CH') || voices.find((v) => v.lang === 'fr-FR') || voices[0];
+    if (v) u.voice = v;
+    u.pitch = pitch; u.rate = rate;
+    speechSynthesis.speak(u);
+  } catch { /* rien */ }
+}
+export function bip(p: Poste) {
+  if (!ac) return;
+  try {
+    const t = ac.currentTime;
+    [0, 0.28].forEach((d) => {
+      const o = ac!.createOscillator(), g = ac!.createGain();
+      o.type = 'square'; o.frequency.value = p === '144' ? 988 : p === '117' ? 784 : 880;
+      g.gain.setValueAtTime(0.0001, t + d);
+      g.gain.exponentialRampToValueAtTime(0.05, t + d + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.2);
+      o.connect(g).connect(ac!.destination); o.start(t + d); o.stop(t + d + 0.22);
+    });
+  } catch { /* rien */ }
+}

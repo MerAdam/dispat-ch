@@ -1,0 +1,7 @@
+import { defineConfig } from 'vite';
+
+// Chemins relatifs : le jeu marche aussi bien à la racine du site que dans /preview/.
+export default defineConfig({
+  base: './',
+  build: { target: 'es2022', chunkSizeWarningLimit: 1500 },
+});

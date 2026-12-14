@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>dispatCH, centrale d'appels d'urgence à Genève</title>
+<meta name="description" content="Jeu gratuit de simulation de centrale d'appels d'urgence sur la vraie carte du canton de Genève : pompiers 118, sanitaire 144, police 117.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="p118">
+<header id="top">
+  <div class="brand"><b>dispat<i>CH</i></b><span>version de développement</span></div>
+  <nav id="tabs" aria-label="Postes"></nav>
+  <div class="hud">
+    <span id="clk">08:00:00</span><span id="sc">0 pts</span>
+    <button id="pause">Pause</button><button id="spd">Vitesse ×12</button><button id="voice">Voix : oui</button><button id="end">Fin de service</button>
+  </div>
+</header>
+<main>
+  <aside id="left"></aside>
+  <div id="mapw">
+    <div id="map"></div>
+    <button id="canton">Tout le canton</button>
+  </div>
+  <aside id="right">
+    <section><h2>Interventions en cours</h2><div id="inters"></div></section>
+    <section class="rad"><h2>Radio</h2><div id="radio"></div></section>
+  </aside>
+</main>
+<div id="ov" class="on"><div class="card"><h1>dispat<i>CH</i></h1><p id="load">Chargement de la carte et des adresses de Genève…</p></div></div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
