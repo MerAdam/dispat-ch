@@ -3,6 +3,10 @@
 // Données © contributeurs OpenStreetMap, licence ODbL.
 import { writeFileSync, mkdirSync } from 'node:fs';
 
+// Journal enregistré avec les données, pour comprendre un échec sans accès aux logs
+const LOG = [];
+const journal = (m) => { const l = new Date().toISOString().slice(11, 19) + ' ' + m; LOG.push(l); console.log(l); mkdirSync('public/data', { recursive: true }); writeFileSync('public/data/journal.txt', LOG.join('\n') + '\n'); };
+
 const OVERPASS = [
   'https://overpass-api.de/api/interpreter',
   'https://overpass.kumi.systems/api/interpreter',
@@ -17,13 +21,16 @@ async function q(body) {
       const r = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'dispatch-game-data-script' },
-        body: 'data=' + encodeURIComponent(`[out:json][timeout:300];${AREA}${body}`),
+        body: 'data=' + encodeURIComponent(`[out:json][timeout:900][maxsize:2000000000];${AREA}${body}`),
       });
       if (!r.ok) throw new Error(url + ' HTTP ' + r.status);
-      return (await r.json()).elements;
+      const d = await r.json();
+      if (d.remark && /error|timed out|out of memory/i.test(d.remark)) throw new Error(url + ' ' + d.remark);
+      journal(`ok ${url} ${d.elements.length} éléments`);
+      return d.elements;
     } catch (e) {
       last = e;
-      console.warn('retry', attempt, e.message);
+      journal(`échec ${attempt} : ${e.message}`);
       await new Promise((s) => setTimeout(s, 15000 * (attempt + 1)));
     }
   }
@@ -136,7 +143,7 @@ function proche(g, lon, lat, rayon) {
   return best;
 }
 // Eau : rivières, canaux et rive du lac (points tous les ~30 m)
-const eauWays = await q('way["waterway"~"^(river|canal)$"](area.ge);out geom tags;');
+const eauWays = await q('way["waterway"~"^(river|canal)$"](area.ge);out geom tags;').catch(() => []);
 const lac = await q('rel["natural"="water"]["name"~"Léman"];way(r)(area.ge);out geom;').catch(() => []);
 const eauNoms = [];
 const eauPts = [];
@@ -159,7 +166,7 @@ const pois = await q(`(
   node["railway"="tram_stop"](area.ge);
   node["highway"="bus_stop"](area.ge);
   nwr["amenity"="parking"](area.ge);
-);out center tags;`);
+);out center tags;`).catch(() => []);
 const P = { bar: [], shop: [], arret: [], parking: [] };
 for (const e of pois) {
   const p = pos(e); if (!p) continue;
@@ -192,7 +199,7 @@ const jonctions = jn.map((e) => ({ name: e.tags.name, ref: e.tags.ref || '', lon
 console.log('jonctions', jonctions.length);
 
 // 5. Limite du canton (lignes simplifiées, pour l'afficher sur la carte)
-const ct = await q('rel["ISO3166-2"="CH-GE"]["admin_level"="4"];out geom;');
+const ct = await q('rel["ISO3166-2"="CH-GE"]["admin_level"="4"];out geom;').catch(() => []);
 function simplify(pts, tol) {
   if (pts.length < 3) return pts;
   const [a, b] = [pts[0], pts[pts.length - 1]];
@@ -214,7 +221,7 @@ for (const r of ct) for (const m of r.members || []) {
 console.log('limite canton', lignes.length, 'segments', lignes.reduce((s, l) => s + l.length, 0), 'points');
 
 // 6. Réseau routier (graphe pour que les véhicules suivent les rues)
-const routes = await q('way["highway"~"^(motorway|motorway_link|trunk|trunk_link|primary|primary_link|secondary|secondary_link|tertiary|tertiary_link|unclassified|residential|living_street|service|pedestrian)$"]["access"!~"^(private|no)$"]["area"!="yes"](area.ge);out body geom;');
+const routes = await q('way["highway"~"^(motorway|motorway_link|trunk|trunk_link|primary|primary_link|secondary|secondary_link|tertiary|tertiary_link|unclassified|residential|living_street)$"]["access"!~"^(private|no)$"](area.ge);out body geom;').catch((e) => { journal('réseau routier abandonné : ' + e.message); return []; });
 const CLS = { motorway: 0, motorway_link: 1, trunk: 1, trunk_link: 2, primary: 2, primary_link: 3, secondary: 3, secondary_link: 3, tertiary: 4, tertiary_link: 4, unclassified: 5, residential: 5, living_street: 6, service: 7, pedestrian: 7 };
 const usage = new Map();
 for (const w of routes) w.nodes.forEach((n, i) => usage.set(n, (usage.get(n) || 0) + (i === 0 || i === w.nodes.length - 1 ? 2 : 1)));
@@ -253,8 +260,9 @@ edges = edges.filter(([a]) => comp[a] === bestC).map(([a, b, l, c, pts]) => [rem
 console.log('réseau', vOut.length / 2, 'sommets', edges.length, 'tronçons');
 
 mkdirSync('public/data', { recursive: true });
-writeFileSync('public/data/routes.json', JSON.stringify({ meta, v: vOut, e: edges }));
-writeFileSync('public/data/canton.json', JSON.stringify({ type: 'Feature', properties: { source: '© contributeurs OpenStreetMap (ODbL)' }, geometry: { type: 'MultiLineString', coordinates: lignes } }));
+if (edges.length) writeFileSync('public/data/routes.json', JSON.stringify({ meta, v: vOut, e: edges }));
+journal('terminé');
+if (lignes.length) writeFileSync('public/data/canton.json', JSON.stringify({ type: 'Feature', properties: { source: '© contributeurs OpenStreetMap (ODbL)' }, geometry: { type: 'MultiLineString', coordinates: lignes } }));
 const meta = { source: '© contributeurs OpenStreetMap (ODbL)', date: new Date().toISOString().slice(0, 10) };
 writeFileSync('public/data/stations.json', JSON.stringify({ meta, stations, jonctions }, null, 1));
 writeFileSync('public/data/adresses.json', JSON.stringify({ meta, communes: comList, streets: strList, eaux: eauNoms, addr }));
