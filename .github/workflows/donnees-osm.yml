@@ -24,7 +24,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node scripts/fetch-osm.mjs
+      - name: Télécharger l'extrait Suisse (Geofabrik) et garder Genève
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool
+          curl -fsSL -o ch.osm.pbf https://download.geofabrik.de/europe/switzerland-latest.osm.pbf
+          osmium extract -s smart -S types=multipolygon,boundary -b 5.90,46.10,6.36,46.40 ch.osm.pbf -o ge.osm.pbf --overwrite
+          osmium add-locations-to-ways ge.osm.pbf -o gel.osm.pbf --overwrite
+          osmium cat gel.osm.pbf -f opl,add_metadata=false -o ge.opl --overwrite
+          ls -lh ch.osm.pbf ge.osm.pbf ge.opl
+      - run: node --max-old-space-size=6000 scripts/fetch-osm.mjs ge.opl
         continue-on-error: true
       - name: Enregistrer les données
         if: always()

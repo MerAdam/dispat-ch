@@ -1,4 +1,4 @@
-// Télécharge les données OpenStreetMap du canton de Genève (via Overpass)
+// Prépare les données OpenStreetMap du canton de Genève (extrait Geofabrik)
 // et les compacte dans public/data/. Lancé par GitHub Actions, pas dans le navigateur.
 // Données © contributeurs OpenStreetMap, licence ODbL.
 import { writeFileSync, mkdirSync } from 'node:fs';
@@ -7,43 +7,92 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 const LOG = [];
 const journal = (m) => { const l = new Date().toISOString().slice(11, 19) + ' ' + m; LOG.push(l); console.log(l); mkdirSync('public/data', { recursive: true }); writeFileSync('public/data/journal.txt', LOG.join('\n') + '\n'); };
 
-const OVERPASS = [
-  'https://overpass-api.de/api/interpreter',
-  'https://overpass.private.coffee/api/interpreter',
-  'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
-  'https://overpass.kumi.systems/api/interpreter',
-];
-const AREA = 'area["ISO3166-2"="CH-GE"]["admin_level"="4"]->.ge;';
+// Source : extrait Suisse de Geofabrik, découpé autour de Genève et converti en texte OPL
+// par osmium (voir le workflow). Les serveurs Overpass publics sont trop souvent saturés.
+import { createReadStream } from 'node:fs';
+import { createInterface } from 'node:readline';
 
-async function q(body) {
-  let last;
-  for (let attempt = 0; attempt < 12; attempt++) {
-    const url = OVERPASS[attempt % OVERPASS.length];
-    try {
-      const r = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'dispatch-game-data-script' },
-        body: 'data=' + encodeURIComponent(`[out:json][timeout:900][maxsize:2000000000];${AREA}${body}`),
-      });
-      if (!r.ok) throw new Error(url + ' HTTP ' + r.status);
-      const d = await r.json();
-      if (d.remark && /error|timed out|out of memory/i.test(d.remark)) throw new Error(url + ' ' + d.remark);
-      journal(`ok ${url} ${d.elements.length} éléments`);
-      return d.elements;
-    } catch (e) {
-      last = e;
-      journal(`échec ${attempt} : ${e.message}`);
-      await new Promise((s) => setTimeout(s, 10000 + 5000 * attempt));
+const OPL = process.argv[2] || 'ge.opl';
+const dec = (v) => v.replace(/%([0-9a-fA-F]+)%/g, (_, h) => String.fromCodePoint(parseInt(h, 16)));
+function tagsOf(t) {
+  const o = {};
+  if (!t) return o;
+  for (const kv of t.split(',')) { if (!kv) continue; const i = kv.indexOf('='); o[dec(kv.slice(0, i))] = dec(kv.slice(i + 1)); }
+  return o;
+}
+const N = [], W = new Map(), R = [];
+{
+  const rl = createInterface({ input: createReadStream(OPL), crlfDelay: Infinity });
+  for await (const line of rl) {
+    const f = line.split(' ');
+    const k = f[0][0], id = +f[0].slice(1);
+    const get = (c) => { const x = f.find((y) => y[0] === c); return x ? x.slice(1) : ''; };
+    if (k === 'n') {
+      const t = get('T'); if (!t) continue;
+      N.push({ type: 'node', id, tags: tagsOf(t), lon: +get('x'), lat: +get('y') });
+    } else if (k === 'w') {
+      const nodes = [], geometry = [];
+      for (const r of get('N').split(',')) {
+        if (!r) continue;
+        const m = r.match(/^n(\d+)x([-\d.]*)y([-\d.]*)$/); if (!m || !m[2]) continue;
+        nodes.push(+m[1]); geometry.push({ lon: +m[2], lat: +m[3] });
+      }
+      W.set(id, { type: 'way', id, tags: tagsOf(get('T')), nodes, geometry });
+    } else if (k === 'r') {
+      const members = get('M').split(',').filter(Boolean).map((m) => { const at = m.indexOf('@'); return { type: m[0] === 'w' ? 'way' : m[0] === 'n' ? 'node' : 'relation', ref: +m.slice(1, at), role: dec(m.slice(at + 1)) }; });
+      R.push({ type: 'relation', id, tags: tagsOf(get('T')), members });
     }
   }
-  throw last;
+  journal(`OPL lu : ${N.length} nœuds étiquetés, ${W.size} chemins, ${R.length} relations`);
 }
+for (const w of W.values()) if (w.geometry.length) {
+  const g = w.geometry; let x = 0, y = 0; for (const p of g) { x += p.lon; y += p.lat; }
+  w.center = { lon: x / g.length, lat: y / g.length };
+}
+/** Relation avec la géométrie de ses chemins, comme « out geom » d'Overpass. */
+const avecGeom = (r) => ({ ...r, members: r.members.map((m) => (m.type === 'way' && W.has(m.ref) ? { ...m, geometry: W.get(m.ref).geometry } : m)) });
+function segsOf(r) {
+  const segs = []; let box = [180, 90, -180, -90];
+  for (const m of r.members) {
+    if (!m.geometry) continue;
+    for (let i = 1; i < m.geometry.length; i++) {
+      const a = m.geometry[i - 1], b = m.geometry[i];
+      segs.push([a.lon, a.lat, b.lon, b.lat]);
+      box = [Math.min(box[0], a.lon), Math.min(box[1], a.lat), Math.max(box[2], a.lon), Math.max(box[3], a.lat)];
+    }
+  }
+  return { segs, box };
+}
+function dedans(P, lon, lat) {
+  const [x0, y0, x1, y1] = P.box;
+  if (lon < x0 || lon > x1 || lat < y0 || lat > y1) return false;
+  let inside = false;
+  for (const [ax, ay, bx, by] of P.segs) if ((ay > lat) !== (by > lat) && lon < ((bx - ax) * (lat - ay)) / (by - ay) + ax) inside = !inside;
+  return inside;
+}
+const relCanton = R.find((r) => r.tags['ISO3166-2'] === 'CH-GE' && r.tags.admin_level === '4');
+if (!relCanton) throw new Error('Relation du canton introuvable');
+const CANTON = segsOf(avecGeom(relCanton));
+const enGE = (lon, lat) => dedans(CANTON, lon, lat);
+const centre = (e) => (e.type === 'node' ? [e.lon, e.lat] : e.center ? [e.center.lon, e.center.lat] : null);
+const elGE = (e) => { const p = centre(e); return p && enGE(p[0], p[1]); };
+/** Point à coup sûr à l'intérieur d'un polygone (pour savoir si une commune est genevoise). */
+function pointInterieur(P) {
+  const [x0, y0, x1, y1] = P.box;
+  for (let i = 1; i < 30; i++) for (let j = 1; j < 30; j++) {
+    const x = x0 + ((x1 - x0) * i) / 30, y = y0 + ((y1 - y0) * j) / 30;
+    if (dedans(P, x, y)) return [x, y];
+  }
+  return null;
+}
+const nwr = () => [...N, ...W.values()];
 
 const pos = (e) => (e.type === 'node' ? [e.lon, e.lat] : e.center ? [e.center.lon, e.center.lat] : null);
 const r5 = (v) => Math.round(v * 1e5) / 1e5;
 
 // 1. Communes (polygones, pour savoir dans quelle commune tombe une adresse)
-const comRel = await q('rel["boundary"="administrative"]["admin_level"="8"](area.ge);out geom;');
+const comRel = R.filter((r) => r.tags.boundary === 'administrative' && r.tags.admin_level === '8').map(avecGeom)
+  .filter((r) => { const pi = pointInterieur(segsOf(r)); return pi && enGE(pi[0], pi[1]); });
 const communes = comRel
   .filter((r) => r.tags && r.tags.name)
   .map((r) => {
@@ -74,12 +123,7 @@ function communeOf(lon, lat) {
 }
 
 // 2. Services d'urgence
-const svc = await q(`(
-  nwr["amenity"="fire_station"](area.ge);
-  nwr["emergency"="ambulance_station"](area.ge);
-  nwr["amenity"="police"](area.ge);
-  nwr["amenity"="hospital"](area.ge);
-);out center tags;`);
+const svc = nwr().filter((e) => { const t = e.tags; return (t.amenity === 'fire_station' || t.emergency === 'ambulance_station' || t.amenity === 'police' || t.amenity === 'hospital') && elGE(e); });
 const stations = svc
   .map((e) => {
     const p = pos(e);
@@ -103,7 +147,8 @@ const stations = svc
 console.log('stations', stations.length);
 
 // 3. Adresses
-const ad = await q('nwr["addr:housenumber"]["addr:street"](area.ge);out center tags qt;');
+const ad = nwr().filter((e) => e.tags['addr:housenumber'] && e.tags['addr:street'] && elGE(e));
+journal(`adresses brutes : ${ad.length}`);
 const comList = [], comIdx = new Map();
 const strList = [], strIdx = new Map();
 const seen = new Set();
@@ -145,8 +190,9 @@ function proche(g, lon, lat, rayon) {
   return best;
 }
 // Eau : rivières, canaux et rive du lac (points tous les ~30 m)
-const eauWays = await q('way["waterway"~"^(river|canal)$"](area.ge);out geom tags;').catch(() => []);
-const lac = await q('rel["natural"="water"]["name"~"Léman"];way(r)(area.ge);out geom;').catch(() => []);
+const eauWays = [...W.values()].filter((w) => /^(river|canal)$/.test(w.tags.waterway || '') && w.geometry.some((g) => enGE(g.lon, g.lat)));
+const lacRel = R.find((r) => r.tags.natural === 'water' && /Léman/.test(r.tags.name || ''));
+const lac = lacRel ? lacRel.members.filter((m) => m.type === 'way' && W.has(m.ref)).map((m) => W.get(m.ref)).filter((w) => w.geometry.some((g) => enGE(g.lon, g.lat))) : [];
 const eauNoms = [];
 const eauPts = [];
 function densifier(geom, nom) {
@@ -162,13 +208,8 @@ for (const w of lac) if (w.geometry) densifier(w.geometry, 'le lac');
 const gEau = grille(eauPts);
 console.log('eau', eauPts.length, 'points', eauNoms.length, 'noms');
 
-const pois = await q(`(
-  nwr["amenity"~"^(bar|pub|nightclub)$"](area.ge);
-  nwr["shop"~"^(supermarket|convenience|bakery|clothes|kiosk|department_store|butcher|chemist|electronics|mall)$"](area.ge);
-  node["railway"="tram_stop"](area.ge);
-  node["highway"="bus_stop"](area.ge);
-  nwr["amenity"="parking"](area.ge);
-);out center tags;`).catch(() => []);
+const SHOPS = /^(supermarket|convenience|bakery|clothes|kiosk|department_store|butcher|chemist|electronics|mall)$/;
+const pois = nwr().filter((e) => { const t = e.tags; return (/^(bar|pub|nightclub|parking)$/.test(t.amenity || '') || SHOPS.test(t.shop || '') || (e.type === 'node' && (t.railway === 'tram_stop' || t.highway === 'bus_stop'))) && elGE(e); });
 const P = { bar: [], shop: [], arret: [], parking: [] };
 for (const e of pois) {
   const p = pos(e); if (!p) continue;
@@ -196,12 +237,12 @@ for (const a of addr) {
 
 
 // 4. Jonctions d'autoroute (lieux d'appels sur l'autoroute)
-const jn = await q('node["highway"="motorway_junction"]["name"](area.ge);out;');
+const jn = N.filter((e) => e.tags.highway === 'motorway_junction' && e.tags.name && enGE(e.lon, e.lat));
 const jonctions = jn.map((e) => ({ name: e.tags.name, ref: e.tags.ref || '', lon: r5(e.lon), lat: r5(e.lat), commune: communeOf(e.lon, e.lat) }));
 console.log('jonctions', jonctions.length);
 
 // 5. Limite du canton (lignes simplifiées, pour l'afficher sur la carte)
-const ct = await q('rel["ISO3166-2"="CH-GE"]["admin_level"="4"];out geom;').catch(() => []);
+const ct = [avecGeom(relCanton)];
 function simplify(pts, tol) {
   if (pts.length < 3) return pts;
   const [a, b] = [pts[0], pts[pts.length - 1]];
@@ -223,7 +264,8 @@ for (const r of ct) for (const m of r.members || []) {
 console.log('limite canton', lignes.length, 'segments', lignes.reduce((s, l) => s + l.length, 0), 'points');
 
 // 6. Réseau routier (graphe pour que les véhicules suivent les rues)
-const routes = await q('way["highway"~"^(motorway|motorway_link|trunk|trunk_link|primary|primary_link|secondary|secondary_link|tertiary|tertiary_link|unclassified|residential|living_street)$"]["access"!~"^(private|no)$"](area.ge);out body geom;').catch((e) => { journal('réseau routier abandonné : ' + e.message); return []; });
+const HW = /^(motorway|motorway_link|trunk|trunk_link|primary|primary_link|secondary|secondary_link|tertiary|tertiary_link|unclassified|residential|living_street)$/;
+const routes = [...W.values()].filter((w) => HW.test(w.tags.highway || '') && !/^(private|no)$/.test(w.tags.access || '') && w.geometry.length === w.nodes.length && w.geometry.some((g) => enGE(g.lon, g.lat)));
 const CLS = { motorway: 0, motorway_link: 1, trunk: 1, trunk_link: 2, primary: 2, primary_link: 3, secondary: 3, secondary_link: 3, tertiary: 4, tertiary_link: 4, unclassified: 5, residential: 5, living_street: 6, service: 7, pedestrian: 7 };
 const usage = new Map();
 for (const w of routes) w.nodes.forEach((n, i) => usage.set(n, (usage.get(n) || 0) + (i === 0 || i === w.nodes.length - 1 ? 2 : 1)));
