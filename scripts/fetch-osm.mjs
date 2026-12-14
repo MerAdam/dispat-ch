@@ -120,7 +120,30 @@ const jn = await q('node["highway"="motorway_junction"]["name"](area.ge);out;');
 const jonctions = jn.map((e) => ({ name: e.tags.name, ref: e.tags.ref || '', lon: r5(e.lon), lat: r5(e.lat), commune: communeOf(e.lon, e.lat) }));
 console.log('jonctions', jonctions.length);
 
+// 5. Limite du canton (lignes simplifiées, pour l'afficher sur la carte)
+const ct = await q('rel["ISO3166-2"="CH-GE"]["admin_level"="4"];out geom;');
+function simplify(pts, tol) {
+  if (pts.length < 3) return pts;
+  const [a, b] = [pts[0], pts[pts.length - 1]];
+  let idx = -1, dmax = 0;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const p = pts[i];
+    const dx = b[0] - a[0], dy = b[1] - a[1];
+    const d = Math.abs(dy * p[0] - dx * p[1] + b[0] * a[1] - b[1] * a[0]) / (Math.hypot(dx, dy) || 1e-12);
+    if (d > dmax) { dmax = d; idx = i; }
+  }
+  if (dmax <= tol) return [a, b];
+  return [...simplify(pts.slice(0, idx + 1), tol).slice(0, -1), ...simplify(pts.slice(idx), tol)];
+}
+const lignes = [];
+for (const r of ct) for (const m of r.members || []) {
+  if (m.type !== 'way' || !m.geometry || (m.role && m.role !== 'outer')) continue;
+  lignes.push(simplify(m.geometry.map((g) => [g.lon, g.lat]), 0.00005).map(([x, y]) => [r5(x), r5(y)]));
+}
+console.log('limite canton', lignes.length, 'segments', lignes.reduce((s, l) => s + l.length, 0), 'points');
+
 mkdirSync('public/data', { recursive: true });
+writeFileSync('public/data/canton.json', JSON.stringify({ type: 'Feature', properties: { source: '© contributeurs OpenStreetMap (ODbL)' }, geometry: { type: 'MultiLineString', coordinates: lignes } }));
 const meta = { source: '© contributeurs OpenStreetMap (ODbL)', date: new Date().toISOString().slice(0, 10) };
 writeFileSync('public/data/stations.json', JSON.stringify({ meta, stations, jonctions }, null, 1));
 writeFileSync('public/data/adresses.json', JSON.stringify({ meta, communes: comList, streets: strList, addr }));
