@@ -68,7 +68,7 @@ function unePhrase(texte: string): Promise<number[]> {
     try { mod.callMain(['-l', cfg.espeak.voice, '--input', JSON.stringify([{ text: texte }]), '--espeak_data', '/espeak-ng-data']); } catch (e) { sortie = null; ko(e); }
   }));
 }
-function phonemes(texte: string): Promise<number[]> {
+export function phonemes(texte: string): Promise<number[]> {
   // Une phrase à la fois ; en cas de plantage, un phonémiseur neuf et on réessaie une fois
   const r = file.then(() => unePhrase(texte).catch(() => { phon = null; return unePhrase(texte); }));
   file = r.catch(() => {});

@@ -1,0 +1,35 @@
+name: Vérif voix
+on:
+  push:
+    paths:
+      - scripts/verif-voix.cjs
+      - scripts/ref-voix.py
+      - .github/workflows/verif-voix.yml
+permissions:
+  contents: read
+jobs:
+  verif:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci && npm run build
+      - run: npm i --no-save playwright && npx playwright install --with-deps chromium
+      - name: Piper officiel
+        run: |
+          pip install piper-tts numpy
+          curl -sL -o mls.onnx https://huggingface.co/rhasspy/piper-voices/resolve/main/fr/fr_FR/mls/medium/fr_FR-mls-medium.onnx
+          curl -sL -o mls.onnx.json https://huggingface.co/rhasspy/piper-voices/resolve/main/fr/fr_FR/mls/medium/fr_FR-mls-medium.onnx.json
+          pip show piper-tts | head -2
+          python scripts/ref-voix.py mls.onnx
+      - name: Comparaison
+        run: |
+          npx vite preview --port 4173 &
+          sleep 3
+          node scripts/verif-voix.cjs
