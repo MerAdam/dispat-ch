@@ -3,6 +3,10 @@ name: Voix Piper
 # Teste la voix Piper dans un vrai navigateur et classe les 125 locuteurs (voix graves / aiguës).
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - scripts/analyse-voix.cjs
+      - .github/workflows/voix-piper.yml
 
 permissions:
   contents: write
