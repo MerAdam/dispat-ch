@@ -334,9 +334,9 @@ edges = edges.filter(([a]) => comp[a] === bestC).map(([a, b, l, c, pts]) => [rem
 console.log('réseau', vOut.length / 2, 'sommets', edges.length, 'tronçons');
 
 mkdirSync('public/data', { recursive: true });
-if (edges.length) writeFileSync('public/data/routes.json', JSON.stringify({ meta, v: vOut, e: edges }));
-journal('terminé');
-if (lignes.length) writeFileSync('public/data/canton.json', JSON.stringify({ type: 'Feature', properties: { source: '© contributeurs OpenStreetMap (ODbL)' }, geometry: { type: 'MultiLineString', coordinates: lignes } }));
 const meta = { source: '© contributeurs OpenStreetMap (ODbL)', date: new Date().toISOString().slice(0, 10) };
+if (edges.length) writeFileSync('public/data/routes.json', JSON.stringify({ meta, v: vOut, e: edges }));
+if (lignes.length) writeFileSync('public/data/canton.json', JSON.stringify({ type: 'Feature', properties: { source: '© contributeurs OpenStreetMap (ODbL)' }, geometry: { type: 'MultiLineString', coordinates: lignes } }));
 writeFileSync('public/data/stations.json', JSON.stringify({ meta, stations, jonctions, arrets }, null, 1));
 writeFileSync('public/data/adresses.json', JSON.stringify({ meta, communes: comList, streets: strList, eaux: eauNoms, addr }));
+journal(`terminé : ${addr.length} adresses, ${arrets.length} arrêts, ${edges.length} tronçons de route`);
