@@ -89,12 +89,11 @@ export async function chargerLieux(base: string) {
     const r: Rue = { i: G.rues.length, nom: ad.rue, commune: ad.commune, key: norm(ad.rue + ' ' + ad.commune), adr: [ad] };
     G.rues.push(r);
   }
-  // Arrêts TPG nommés : on peut les chercher comme une adresse (« arrêt cornavin »)
+  // Arrêts TPG nommés : pas cherchables comme adresse ; on garde l'adresse réelle la plus proche
+  // (l'appelant donne le nom de l'arrêt, le régulateur doit demander l'adresse exacte)
   for (const ar of s.arrets || []) {
-    const ad: Adresse = { i: G.adresses.length, rue: `Arrêt ${ar.name}`, num: '', commune: ar.commune || 'Genève', p: [ar.lon, ar.lat], rural: false, f: 8 | 32 };
-    G.adresses.push(ad);
-    G.arrets.push({ nom: ar.name, tram: !!ar.tram, addr: ad });
-    G.rues.push({ i: G.rues.length, nom: ad.rue, commune: ad.commune, key: norm(ad.rue + ' ' + ad.commune), adr: [ad] });
+    const ad = adressePlusProche([ar.lon, ar.lat]);
+    if (ad) G.arrets.push({ nom: ar.name, tram: !!ar.tram, addr: ad });
   }
   G.source = a.meta?.date || '';
 }
@@ -124,6 +123,25 @@ export function arretAuHasard(tram = false): { nom: string; tram: boolean; addr:
   if (G.arrets.length) return G.arrets[Math.floor(Math.random() * G.arrets.length)];
   const a = adresseAuHasard('u', 'arret');
   return { nom: a.rue, tram: false, addr: a };
+}
+/** L'adresse numérotée la plus proche d'un point (à moins de 250 m). */
+function adressePlusProche(p: LngLat): Adresse | null {
+  const cos = Math.cos((p[1] * Math.PI) / 180);
+  let best: Adresse | null = null, bd = 250;
+  for (const a of G.adresses) {
+    if (a.hw || !a.num) continue;
+    const dx = Math.abs(a.p[0] - p[0]) * cos * 111200; if (dx > bd) continue;
+    const d = Math.hypot(dx, (a.p[1] - p[1]) * 111200);
+    if (d < bd) { bd = d; best = a; }
+  }
+  return best;
+}
+/** L'arrêt TPG le plus proche d'un point (à moins de `m` mètres), pour un appelant qui se repère à l'arrêt. */
+export function arretProche(p: LngLat, m = 200): string | null {
+  const cos = Math.cos((p[1] * Math.PI) / 180);
+  let best: string | null = null, bd = m;
+  for (const a of G.arrets) { const d = Math.hypot((a.addr.p[0] - p[0]) * cos, a.addr.p[1] - p[1]) * 111200; if (d < bd) { bd = d; best = a.nom; } }
+  return best;
 }
 /** Une autre adresse à moins de `m` mètres (pour un deuxième appelant). */
 export function adresseProche(p: LngLat, m: number, sauf?: Adresse, min = 60): Adresse | null {

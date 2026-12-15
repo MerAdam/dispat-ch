@@ -112,7 +112,7 @@ export const QV: Record<string, string[]> = {
 };
 /** Entre partenaires (TPG, 144, 118, 117), on se tutoie. */
 export const QTU: Record<string, string[]> = {
-  ou: ["C'est à quel arrêt exactement ?", "Tu me confirmes l'arrêt ?"],
+  ou: ["C'est quelle adresse exactement, à la hauteur de l'arrêt ?", "Tu me donnes l'adresse exacte ?"],
   quoi: ["Qu'est-ce qui se passe ?", 'Dis-moi ce que tu as.'],
   tel: ['Tu me donnes un numéro pour te rappeler ?', 'Je te rappelle sur quel numéro ?'],
   vict: ['Il y a des blessés ou des gens bloqués ?', 'Des passagers blessés ?'],
@@ -121,6 +121,18 @@ export const QTU: Record<string, string[]> = {
   age: ['Elle a quel âge, à peu près ?'],
   arme: ['Tu vois une arme ?', 'Ils sont armés ?'],
   desc: ['Tu peux me les décrire ?', "Tu as un signalement de l'auteur ?"],
+};
+/** Conducteurs TPG : professionnels mais pas partenaires, on les vouvoie. */
+export const QVO: Record<string, string[]> = {
+  ou: ["Vous êtes à quel arrêt exactement ? Il me faut l'adresse.", "C'est quelle adresse, à la hauteur de l'arrêt ?"],
+  quoi: ["Qu'est-ce qui se passe dans le véhicule ?", 'Décrivez-moi la situation.'],
+  tel: ['Vous avez un numéro pour vous rappeler ?', 'Je vous rappelle sur quel numéro ?'],
+  vict: ['Il y a des blessés parmi les passagers ?', 'Des passagers blessés ?'],
+  det: ['Vous pouvez me décrire ce que vous voyez ?', 'Ça évolue comment ?'],
+  cons: ['La personne est consciente ? Elle respire ?', 'Elle vous répond ? Elle respire bien ?'],
+  age: ['Elle a quel âge, à peu près ?'],
+  arme: ['Vous voyez une arme ?', 'Ils sont armés ?'],
+  desc: ['Vous pouvez me les décrire ?', "Vous avez un signalement de l'auteur ?"],
 };
 /** Quand l'appelant parle de lui-même : on lui dit « vous ». */
 export const QMOI: Record<string, string[]> = {

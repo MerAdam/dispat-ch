@@ -3,9 +3,9 @@ import { POSTES, MOTL, MOT, PARTS, PN, NAME, TY, PREC, isNul, fits, type Poste, 
 import { fmtA, chercher, norm, G, type LngLat } from './data/lieux';
 import {
   S, U, UL, eta, dur, mins, clock, pickCall, ask, propose, engage, closeNo, renfort, raccrocher, demarrer,
-  encaisser, demanderIndice, questionsDispo, agir, missing, besoin, aviser, aPrevenir, couverts, libre, libreDans, annulerMoyen, mettreEnAttente, acheter, ACHATS, ev, rattacher, intersProches, appelerPartenaire, rappelerAppelant, annulerMission, repondrePartenaire, finLigne, type Inter, type Appel, type Demande,
+  encaisser, demanderIndice, questionsDispo, agir, missing, besoin, aviser, aPrevenir, couverts, libre, libreDans, annulerMoyen, mettreEnAttente, acheter, ACHATS, ev, rattacher, intersProches, appelerPartenaire, rappelerAppelant, annulerMission, repondrePartenaire, finLigne, etapeLigne, type Ligne2, type Inter, type Appel, type Demande,
 } from './jeu';
-import { LIGNE } from './data/regles';
+import { LIGNE, DEMANDES_PART } from './data/regles';
 import { centrerSur, dessinerMarques, vueCanton, suivre, onArretSuivi } from './carte';
 import { dire, bip, initSon, couperVoix } from './son';
 import { SAVE, PERMANENTS, acheterPermanent } from './sauvegarde';
@@ -183,14 +183,39 @@ function ligneHTML() {
   const L = S.ligne!, sonne = !L.log.length;
   return `<header class="wh"><b>☎ ${L.appelant ? "Rappel de l'appelant" : esc(LIGNE[L.q])}</b><span class="${sonne ? 'sonne' : 'com'}">${sonne ? 'Ça sonne…' : L.fini ? 'Terminé, vous pouvez raccrocher' : 'En communication'}${S.aAppeler.length ? ` · ${S.aAppeler.length} autre${S.aAppeler.length > 1 ? 's' : ''} à appeler` : ''}</span></header>
   <div class="lb"><p class="mute">Pour : ${esc(MOT[L.I.c.motif].l)}, ${esc(L.I.ch.commune)}</p><div class="chat" id="lchat">${L.log.map((l) => `<p class="${l.w}">${esc(l.t)}</p>`).join('')}</div>
-  <div class="qs">${L.opts.map((o) => `<button data-rep="${esc(o)}">${L.etape === 0 && !L.appelant ? 'Donner l\'adresse : ' : ''}${esc(o)}</button>`).join('')}</div>
+  ${saisieLigne(L)}
+  <div class="qs">${L.opts.map((o) => `<button data-rep="${esc(o)}">${esc(o)}</button>`).join('')}</div>
   <button class="racc" id="lfin">Raccrocher</button></div>`;
+}
+/** Le partenaire attend qu'on lui dicte les données : on les retape (avec suggestions comme dans la fiche). */
+function saisieLigne(L: Ligne2) {
+  const et = etapeLigne(L); if (!et) return '';
+  const t = L.txt || '';
+  if (et === 'vehicule') return `<div class="lsaisie lveh"><label>Ligne<input id="lln" inputmode="numeric" autocomplete="off" value="${esc(t)}"></label><label>Véhicule<input id="lveh" inputmode="numeric" autocomplete="off" value="${esc(L.txt2 || '')}"></label><button id="ldon" ${t.trim() && (L.txt2 || '').trim() ? '' : 'disabled'}>Donner</button></div>`;
+  let sug = '';
+  if (et === 'adresse') {
+    const r = chercher(t);
+    sug = r.adresses.length ? r.adresses.slice(0, 6).map((a) => `<li data-lrep="${esc(fmtA(a))}">${esc(fmtA(a))}</li>`).join('')
+      : r.rues.slice(0, 5).map((u) => `<li data-lrue="${esc(u.nom)}">${esc(u.nom)} <small>${esc(u.commune)}, ajoute le numéro</small></li>`).join('');
+  } else {
+    const toks = norm(t).split(/[\s,.]+/).filter(Boolean);
+    sug = toks.length && norm(t).trim().length >= 2 ? DEMANDES_PART[L.q].filter((o) => { const w = norm(o).split(/[\s,.]+/); return toks.every((k) => w.some((x) => x.startsWith(k))); })
+      .map((o) => `<li data-lrep="${esc(o)}">${esc(o)}</li>`).join('') : '';
+  }
+  return `<div class="lsaisie"><label for="ltxt">${et === 'adresse' ? "Dicte l'adresse" : 'Dis ce dont tu as besoin'}</label><input id="ltxt" autocomplete="off" placeholder="${et === 'adresse' ? 'ex. rte de chêne 10' : 'ex. blessé, coupure gaz, dévier…'}" value="${esc(t)}">${sug ? `<ul class="lsug">${sug}</ul>` : ''}</div>`;
 }
 function renderLigne() {
   const e = $('#ligne');
   if (!S.ligne) { e.className = ''; memo(e, ''); return; }
   e.className = 'on';
+  const act = document.activeElement as HTMLInputElement | null, id = act && e.contains(act) ? act.id : '', pos = act?.selectionStart;
+  const avant = (e as HTMLElement & { _h?: string })._h;
   memo(e, ligneHTML());
+  if ((e as HTMLElement & { _h?: string })._h !== avant) {
+    const f = (id && e.querySelector<HTMLInputElement>('#' + id)) || null;
+    if (f) { f.focus(); if (pos != null) f.setSelectionRange(pos, pos); }
+    else if (!act || act === document.body || e.contains(act) || !act.matches('input,textarea,select')) e.querySelector<HTMLInputElement>('#ltxt,#lln')?.focus();
+  }
   const ch = $('#lchat'); if (ch) ch.scrollTop = ch.scrollHeight;
 }
 const PREV: Record<string, string> = { '117': 'Prévenir la police', '144': 'Prévenir le 144', '118': 'Prévenir les pompiers', SIG: 'Prévenir les SIG', TPG: 'Prévenir les TPG', PRESSE: 'Prévenir le porte-parole' };
@@ -323,7 +348,9 @@ export function brancherUI() {
     const mo = t.closest<HTMLElement>('[data-mot]');
     if (mo && c) { c.motif = mo.dataset.mot!; c.motTxt = ''; c.prec = undefined; agir(c); renderWin(); if (!c.motif) $('#mtxt')?.focus(); return; }
     const bid = t.closest('button')?.id || '';
-    const rp = t.closest<HTMLElement>('[data-rep]'); if (rp) { repondrePartenaire(rp.dataset.rep!); return; }
+    const rp = t.closest<HTMLElement>('[data-rep],[data-lrep]'); if (rp) { repondrePartenaire(rp.dataset.rep ?? rp.dataset.lrep!); return; }
+    const lr = t.closest<HTMLElement>('[data-lrue]'); if (lr && S.ligne) { S.ligne.txt = lr.dataset.lrue + ' '; renderLigne(); const i = $<HTMLInputElement>('#ltxt'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); return; }
+    if (bid === 'ldon' && S.ligne) { repondrePartenaire(`Ligne ${(S.ligne.txt || '').trim()}, véhicule ${(S.ligne.txt2 || '').trim()}`); return; }
     if (bid === 'lfin') { finLigne(); return; }
     const ra = t.closest<HTMLElement>('[data-ratt]'); if (ra) { rattacher(+ra.dataset.ratt!); return; }
     const rm = t.closest<HTMLElement>('[data-rm]');
@@ -352,6 +379,19 @@ export function brancherUI() {
     if (t.id === 'mot' && c) { c.motif = t.value; c.motTxt = ''; c.prec = undefined; agir(c); renderWin(); }
   };
   for (const el of [w, $('#detw'), $('#ligne')]) { el.addEventListener('click', clic); el.addEventListener('change', change); rendreDeplacable(el); }
+  $('#ligne').addEventListener('input', (e) => {
+    const t = e.target as HTMLInputElement, L = S.ligne; if (!L) return;
+    if (t.id === 'ltxt' || t.id === 'lln') L.txt = t.value;
+    if (t.id === 'lveh') L.txt2 = t.value;
+    renderLigne();
+  });
+  $('#ligne').addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' || !S.ligne) return;
+    const t = e.target as HTMLElement;
+    if (t.id === 'ltxt') { const li = $('#ligne').querySelector<HTMLElement>('.lsug li'); if (li) li.click(); }
+    if (t.id === 'lln') $<HTMLInputElement>('#lveh').focus();
+    if (t.id === 'lveh') $<HTMLButtonElement>('#ldon').click();
+  });
   w.addEventListener('input', (e) => {
     const t = e.target as HTMLInputElement, c = S.A[S.poste]; if (!c) return;
     if (t.id === 'adr') { c.adrTxt = t.value; agir(c); suggestions(t.value); }
