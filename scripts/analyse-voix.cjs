@@ -42,3 +42,4 @@ const fs = require('fs');
   console.log(`${graves.length} voix graves, ${aigues.length} voix aiguës`);
   await b.close();
 })();
+// relance
