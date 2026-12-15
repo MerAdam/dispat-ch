@@ -49,10 +49,13 @@ export function creerCarte(conteneur: HTMLElement) {
     const m = new maplibregl.Marker({ element: el(`base p${b.po}`, b.lettre, b.name) }).setLngLat(b.p).addTo(map);
     baseMk.push({ m, e: inner(m), po: b.po });
   }
-  for (const u of UL) {
-    const m = new maplibregl.Marker({ element: el(`u p${u.po}`, u.id, `${u.id}, ${TY[u.t][0]}, ${u.b.name}`) }).setLngLat(u.pos).addTo(map);
-    unitMk.set(u.id, { m, e: inner(m), c: '', o: '' });
-  }
+  for (const u of UL) marqueUnite(u);
+}
+function marqueUnite(u: (typeof UL)[number]) {
+  const m = new maplibregl.Marker({ element: el(`u p${u.po}`, u.id, `${u.id}, ${TY[u.t][0]}, ${u.b.name}`) }).setLngLat(u.pos).addTo(map);
+  const k = { m, e: inner(m), c: '', o: '' };
+  unitMk.set(u.id, k);
+  return k;
 }
 
 /** Limite du canton, en pointillés. */
@@ -78,7 +81,8 @@ const offs = (u: Unite) => `${((u.k % 3) - 1) * 40},${22 + Math.floor(u.k / 3) *
 export function dessinerUnites() {
   if (S.suivi && !map.isMoving()) { const u = UL.find((u) => u.id === S.suivi); if (u) map.setCenter(u.pos); }
   for (const u of UL) {
-    const k = unitMk.get(u.id)!;
+    // Les moyens achetés en cours de partie reçoivent leur marqueur ici
+    const k = unitMk.get(u.id) || marqueUnite(u);
     k.m.setLngLat(u.pos);
     const o = u.st === 'dispo' ? offs(u) : '0,0';
     if (o !== k.o) { k.m.setOffset(o.split(',').map(Number) as [number, number]); k.o = o; }

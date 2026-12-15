@@ -1,9 +1,9 @@
 // Interface : postes, appels entrants, fenêtre d'appel, interventions, radio, écrans.
-import { POSTES, MOTL, MOT, PARTS, PN, NAME, TY, PREC, isNul, type Poste, type Partenaire } from './data/regles';
+import { POSTES, MOTL, MOT, PARTS, PN, NAME, TY, PREC, isNul, fits, type Poste, type Partenaire } from './data/regles';
 import { fmtA, chercher, norm, G, type LngLat } from './data/lieux';
 import {
   S, U, UL, eta, dur, mins, clock, pickCall, ask, propose, engage, closeNo, renfort, raccrocher, demarrer, changerPoste,
-  questionsDispo, agir, missing, besoin, ev, rattacher, intersProches, appelerPartenaire, repondrePartenaire, finLigne, type Inter, type Appel,
+  questionsDispo, agir, missing, besoin, couverts, libre, libreDans, annulerMoyen, mettreEnAttente, acheter, ACHATS, ev, rattacher, intersProches, appelerPartenaire, repondrePartenaire, finLigne, type Inter, type Appel,
 } from './jeu';
 import { LIGNE } from './data/regles';
 import { centrerSur, dessinerMarques, vueCanton, suivre, onArretSuivi } from './carte';
@@ -56,8 +56,12 @@ function renderRes() {
   const bases = new Map<string, typeof UL>();
   for (const u of UL) if (u.po === p) { const k = u.b.name; if (!bases.has(k)) bases.set(k, []); bases.get(k)!.push(u); }
   const n = UL.filter((u) => u.po === p && u.st === 'dispo').length, tot = UL.filter((u) => u.po === p).length;
-  memo($('#res'), `<p class="mute">${n} disponible${n > 1 ? 's' : ''} sur ${tot}</p>` + [...bases].map(([nom, us]) => `<div class="rb"><b>${esc(nom)}</b><div>${us.map((u) => `<em class="ru s-${u.st}${S.suivi === u.id ? ' suivi' : ''}" data-u-go="${u.id}" title="${u.id}, ${TY[u.t][0]} : ${ETAT[u.st]}">${u.id}</em>`).join('')}</div></div>`).join(''));
+  const shop = achatOuvert
+    ? `<div class="shop"><b>Acheter un moyen</b><small>Payé avec les points de la partie (${S.score} pts).</small>${ACHATS[p].map(([t, c]) => `<button data-buy="${t}" ${S.score < c ? 'disabled' : ''}><span>${esc(TY[t][0])}</span><em>${c} pts</em></button>`).join('')}<button class="mini" id="shopx">Fermer</button></div>`
+    : `<button class="mini shopb" id="shop">＋ Acheter des moyens</button>`;
+  memo($('#res'), `<p class="mute">${n} disponible${n > 1 ? 's' : ''} sur ${tot}</p>${shop}` + [...bases].map(([nom, us]) => `<div class="rb"><b>${esc(nom)}</b><div>${us.map((u) => `<em class="ru s-${u.st}${S.suivi === u.id ? ' suivi' : ''}" data-u-go="${u.id}" title="${u.id}, ${TY[u.t][0]} : ${ETAT[u.st]}">${u.id}</em>`).join('')}</div></div>`).join(''));
 }
+let achatOuvert = false;
 function renderSuivi() {
   const e = $('#suivi');
   e.innerHTML = S.suivi ? `Suivi de <b>${S.suivi}</b> <button class="mini" id="stopsuivi">Arrêter</button>` : '';
@@ -78,7 +82,7 @@ function ligneMoyen(id: string, to: LngLat, retirer: boolean) {
   return `<div class="mv"><span class="tag p${u.po}">${u.t}</span><span>${u.id} <small>${esc(u.b.name)}${u.t === 'VOL' ? ', volontaires' : ''}</small></span><i>${mmss(eta(u, to))}</i>${retirer ? `<button class="x" data-rm="${id}" title="Retirer">×</button>` : ''}</div>`;
 }
 function ajoutMoyen(sel: Set<string>, to: LngLat, p: Poste) {
-  const L = UL.filter((u) => u.po === p && u.st === 'dispo' && !sel.has(u.id)).sort((a, b) => eta(a, to) - eta(b, to));
+  const L = UL.filter((u) => u.po === p && libre(u) && !sel.has(u.id)).sort((a, b) => eta(a, to) - eta(b, to));
   return `<select id="add"><option value="">+ Ajouter un moyen au départ…</option>${L.map((u) => `<option value="${u.id}">${u.id}, ${TY[u.t][0]}, ${esc(u.b.name)} (${mmss(eta(u, to))})</option>`).join('')}</select>`;
 }
 const partsHTML = (p: Poste, on: (q: Partenaire) => string) => `<div class="parts"><span>Aviser :</span>${PARTS[p].map((q) => `<label><input type="checkbox" data-part="${q}" ${on(q)}> ${PN[q]}</label>`).join('')}</div>`;
@@ -128,20 +132,29 @@ function ficheHTML(c: Appel) {
     <button class="sans" id="nul">✕ Clore sans suite <small>(faux appel, erreur, simple renseignement…)</small></button>`;
 }
 
+/** Types réclamés sans aucun moyen libre : le prochain qui se libère, à réserver. */
+function attenteHTML(I: Inter, manque: [string, number][], sel: Set<string>) {
+  const libres = UL.filter((u) => u.po === I.p && libre(u) && !sel.has(u.id));
+  return manque.filter(([k]) => !libres.some((u) => fits(k, u.t))).map(([k]) => {
+    const L = UL.filter((u) => u.po === I.p && fits(k, u.t) && !libre(u) && u.apres == null && u.I !== I.id).sort((a, b) => libreDans(a) - libreDans(b));
+    const u = L[0];
+    return `<div class="attbox"><b>Aucun ${esc(TY[k][0].toLowerCase())} disponible.</b>${u ? `<span>Prochain libre : ${u.id} (${esc(u.b.name)}) dans ${dyn('lib' + u.id, mins(libreDans(u)))} environ.</span><button class="mini" data-att="${u.id}">Le mettre en attente pour cette inter</button>` : '<span>Aucun moyen de ce type au poste.</span>'}</div>`;
+  }).join('');
+}
 function renfortHTML() {
   const R = S.reinf!, I = R.I, p = I.p;
-  const us = I.units.map((id) => U[id]).filter((u) => u.I === I.id);
-  const manque = missing(besoin(I), [...us, ...[...R.sel].map((id) => U[id])]);
-  const demande = missing(besoin(I), us);
+  const manque = missing(besoin(I), [...couverts(I), ...[...R.sel].map((id) => U[id])]);
+  const demande = missing(besoin(I), couverts(I));
   const recoIds = new Set(propose(Object.fromEntries(manque), I.target, p).filter((id) => !R.sel.has(id)));
   const reco = (u: { id: string }) => recoIds.has(u.id);
-  const L = UL.filter((u) => u.po === p && u.st === 'dispo' && !R.sel.has(u.id))
+  const L = UL.filter((u) => u.po === p && libre(u) && !R.sel.has(u.id))
     .sort((a, b) => +reco(b) - +reco(a) || eta(a, I.target) - eta(b, I.target)).slice(0, 14);
   return `<header class="wh"><b>Renfort</b><span>${esc(MOT[I.c.motif].l)}, ${esc(fmtA(I.ch))}</span><button class="mini" id="rfx">Fermer</button></header>
   <div class="wb one"><div class="fiche">
     ${demande.length ? `<p class="recobox">Demandé sur place : ${demande.map(([k, n]) => `${n} × ${esc(TY[k][0])}`).join(', ')}</p>` : '<p class="mute">Aucun moyen demandé par le chef d\'intervention.</p>'}
     <h3>À envoyer</h3>
     <div class="mvs">${[...R.sel].map((id) => ligneMoyen(id, I.target, true)).join('') || '<p class="mute">Cliquez sur un moyen ci-dessous pour l\'ajouter.</p>'}</div>
+    ${attenteHTML(I, manque, R.sel)}
     <h3>Disponibles</h3>
     <div class="mvs">${L.map((u) => `<div class="mv add${reco(u) ? ' reco' : ''}" data-addu="${u.id}" title="Ajouter"><span class="tag p${u.po}">${u.t}</span><span>${u.id} <small>${esc(u.b.name)}${reco(u) ? ', recommandé' : ''}</small></span><i>${mmss(eta(u, I.target))}</i><b class="plus">+</b></div>`).join('') || '<p class="mute">Plus aucun moyen disponible.</p>'}</div>
     ${partsHTML(p, (q) => (I.parts.includes(q) ? 'checked disabled' : R.parts.has(q) ? 'checked' : ''))}
@@ -151,7 +164,7 @@ function renfortHTML() {
 
 function ligneHTML() {
   const L = S.ligne!, sonne = !L.log.length;
-  return `<header class="wh"><b>☎ ${esc(LIGNE[L.q])}</b><span class="${sonne ? 'sonne' : 'com'}">${sonne ? 'Ça sonne…' : L.fini ? 'Terminé, vous pouvez raccrocher' : 'En communication'}</span></header>
+  return `<header class="wh"><b>☎ ${esc(LIGNE[L.q])}</b><span class="${sonne ? 'sonne' : 'com'}">${sonne ? 'Ça sonne…' : L.fini ? 'Terminé, vous pouvez raccrocher' : 'En communication'}${S.aAppeler.length ? ` · ${S.aAppeler.length} autre${S.aAppeler.length > 1 ? 's' : ''} à appeler` : ''}</span></header>
   <div class="lb"><p class="mute">Pour : ${esc(MOT[L.I.c.motif].l)}, ${esc(L.I.ch.commune)}</p><div class="chat" id="lchat">${L.log.map((l) => `<p class="${l.w}">${esc(l.t)}</p>`).join('')}</div>
   <div class="qs">${L.opts.map((o) => `<button data-rep="${esc(o)}">${L.etape === 0 ? 'Donner l\'adresse : ' : ''}${esc(o)}</button>`).join('')}</div>
   <button class="racc" id="lfin">Raccrocher</button></div>`;
@@ -182,7 +195,8 @@ function detailHTML(I: Inter) {
   return `<header class="wh"><b>Intervention</b><span>${esc(MOT[c.motif].l)}</span><button class="mini" id="detx">Fermer</button></header>
     <div class="wb one"><div class="fiche"><h3>Fiche d'appel</h3><dl><dt>Adresse</dt><dd class="ok">${esc(fmtA(I.ch))}</dd><dt>Motif</dt><dd>${esc(MOT[c.motif].l)}${c.prec ? ', ' + esc(c.prec) : ''}</dd>${infosHTML(c)}
       <dt>Avisés</dt><dd>${I.parts.map((q) => PN[q]).join(', ') || '—'}</dd><dt>État</dt><dd>${dyn('st' + I.id, I.st === 'run' ? status(I) : 'Terminée')}</dd></dl>
-      <h3>Moyens engagés</h3><div class="mvs">${I.units.map((id) => { const u = U[id]; return `<div class="mv det"><span class="tag p${u.po}">${u.t}</span><span>${u.id} <small>${esc(u.b.name)}</small></span><i>${dyn('m' + u.id, etatMoyen(u, I))}</i><button class="mini" data-suivre="${u.id}">${S.suivi === u.id ? 'Suivi' : 'Suivre'}</button></div>`; }).join('')}</div>
+      <h3>Moyens engagés</h3><div class="mvs">${I.units.map((id) => { const u = U[id]; return `<div class="mv det"><span class="tag p${u.po}">${u.t}</span><span>${u.id} <small>${esc(u.b.name)}</small></span><i>${dyn('m' + u.id, etatMoyen(u, I))}</i><button class="mini" data-suivre="${u.id}">${S.suivi === u.id ? 'Suivi' : 'Suivre'}</button>${u.I === I.id && u.st === 'route' ? `<button class="mini annul" data-annul="${u.id}" title="Annuler (−5 pts)">Annuler</button>` : ''}</div>`; }).join('')}
+      ${UL.filter((u) => u.apres === I.id).map((u) => `<div class="mv det"><span class="tag p${u.po}">${u.t}</span><span>${u.id} <small>en attente, fin de mission en cours</small></span><i>${dyn('lib' + u.id, '~' + mins(libreDans(u)))}</i><button class="mini annul" data-annul="${u.id}">Retirer</button></div>`).join('')}</div>
       ${I.st === 'run' ? `<button class="go" data-rf="${I.id}">Renforcer</button>` : ''}</div></div>`;
 }
 
@@ -247,6 +261,13 @@ export function brancherUI() {
   ev.sonnerie = (p) => bip(p);
   ev.voix = (t, c) => { if (S.voice) dire(t, c.pitch, c.rate, c.voix); };
   ev.silence = couperVoix;
+  ev.voixLigne = (t, q) => { if (S.voice) dire(t, 1, 1.08, { '117': 0.15, '144': 0.35, '118': 0.55, SIG: 0.75, TPG: 0.9 }[q]); };
+  $('#res').addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    const b = t.closest<HTMLElement>('[data-buy]'); if (b) { acheter(b.dataset.buy!); return; }
+    const id = t.closest('button')?.id;
+    if (id === 'shop' || id === 'shopx') { achatOuvert = id === 'shop'; renderRes(); }
+  });
 
   $('#tabs').addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-tab]'); if (b) changerPoste(b.dataset.tab as Poste); });
   $('#vit').addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-sp]'); if (b) { S.sp = +b.dataset.sp!; renderVitesse(); } });
@@ -291,6 +312,8 @@ export function brancherUI() {
     if (bid === 'detx') { S.det = null; renderAll(); }
     const rfw = t.closest<HTMLElement>('[data-rf]'); if (rfw) { ouvrirRenfort(+rfw.dataset.rf!); return; }
     if (bid === 'rfgo') renfort();
+    const an = t.closest<HTMLElement>('[data-annul]'); if (an) { annulerMoyen(an.dataset.annul!); return; }
+    const at = t.closest<HTMLElement>('[data-att]'); if (at && S.reinf) { mettreEnAttente(at.dataset.att!, S.reinf.I); renderDet(); return; }
     const au = t.closest<HTMLElement>('[data-addu]'); if (au && S.reinf) { S.reinf.sel.add(au.dataset.addu!); renderDet(); return; }
     const pr = t.closest<HTMLElement>('[data-prec]'); if (pr && c) { c.prec = c.prec === pr.dataset.prec ? undefined : pr.dataset.prec; agir(c); renderWin(); }
   };
@@ -318,7 +341,7 @@ export function brancherUI() {
     const dp = t.closest<HTMLElement>('[data-dpart]');
     if (dp) {
       const d = S.demandes.find((d) => d.id === +dp.dataset.dpart!);
-      if (d && !S.ligne) appelerPartenaire(d);
+      if (d) appelerPartenaire(d);
       return;
     }
     const rf = t.closest<HTMLElement>('[data-rf]'); if (rf) { ouvrirRenfort(+rf.dataset.rf!); return; }
@@ -360,7 +383,7 @@ function rendreDeplacable(el: HTMLElement) {
     const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); };
     window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
   });
-  el.addEventListener('pointerdown', () => { for (const o of document.querySelectorAll<HTMLElement>('#win, #detw, #ligne')) o.style.zIndex = o === el ? '5' : '3'; });
+  el.addEventListener('pointerdown', () => { for (const o of document.querySelectorAll<HTMLElement>('#win, #detw')) o.style.zIndex = o === el ? '5' : '3'; });
 }
 
 /** Poignée pour changer la hauteur de la radio. */

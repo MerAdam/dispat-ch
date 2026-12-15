@@ -16,7 +16,7 @@ export const mins = (s: number) => Math.max(1, Math.ceil(s / 60)) + ' min';
 export type Etat = 'dispo' | 'route' | 'place' | 'retour';
 export interface Unite {
   id: string; t: string; b: Base; po: Poste; k: number; pos: LngLat; st: Etat;
-  I?: number | null; from?: LngLat; to?: LngLat; tDep?: number; tArr?: number; traj?: Trajet;
+  I?: number | null; /** Intervention où aller dès la fin de la mission en cours. */ apres?: number; achete?: boolean; from?: LngLat; to?: LngLat; tDep?: number; tArr?: number; traj?: Trajet;
 }
 export interface Ligne { w: 'c' | 'o' | 'i'; t: string }
 export interface Appel {
@@ -41,12 +41,12 @@ export interface Appel {
 }
 export interface Inter {
   id: number; p: Poste; c: Appel; target: LngLat; ch: Adresse; units: string[]; parts: Partenaire[];
-  t0: number; pen: { addr?: number; miss?: number; part?: number; nul?: number; rappel?: number; ligne?: number; conf?: number }; rappele?: boolean; confA?: number; pa: Partenaire[]; st: 'run' | 'fini'; arr?: boolean; tw?: number; chef?: string; extra?: Record<string, number>; rappelA?: number;
+  t0: number; pen: { addr?: number; miss?: number; part?: number; nul?: number; rappel?: number; ligne?: number; conf?: number; annul?: number }; rappele?: boolean; confA?: number; pa: Partenaire[]; st: 'run' | 'fini'; arr?: boolean; tw?: number; chef?: string; extra?: Record<string, number>; rappelA?: number;
 }
 /** Demande d'un chef d'intervention (fenêtre « Renforts »). */
 export interface Demande { id: number; I: Inter; type: 'moyens' | 'part'; q?: Partenaire; texte: string; t: number }
 /** Appel sortant vers un partenaire : il pose des questions, on répond. */
-export interface Ligne2 { I: Inter; q: Partenaire; d: Demande; etape: number; log: Ligne[]; opts: string[]; err: number; /** Heure réelle (ms) où le partenaire décroche. */ dec: number; fini?: boolean }
+export interface Ligne2 { I: Inter; q: Partenaire; etape: number; log: Ligne[]; opts: string[]; err: number; /** Heure réelle (ms) où le partenaire décroche. */ dec: number; fini?: boolean }
 export interface Bilan { l: string; a: string; s: number; why: string[]; p: Poste }
 export interface MsgRadio { t: number; m: string; k?: 'ok' | 'warn'; de: string; p: Poste }
 
@@ -65,6 +65,8 @@ export const S = {
   demandes: [] as Demande[],
   /** Appel sortant vers un partenaire (CECAL, 144…). */
   ligne: null as null | Ligne2,
+  /** Partenaires à appeler ensuite (cases « Aviser » cochées). */
+  aAppeler: [] as { I: Inter; q: Partenaire }[],
   reinf: null as null | { I: Inter; sel: Set<string>; parts: Set<Partenaire>; added: string[] },
   /** Fenêtre d'appel réduite pour voir la carte. */
   reduit: false,
@@ -81,6 +83,7 @@ export const ev = {
   tout: () => {},
   sonnerie: (_p: Poste) => {},
   voix: (_t: string, _c: Appel) => {},
+  voixLigne: (_t: string, _q: Partenaire) => {},
   silence: () => {},
 };
 
@@ -246,8 +249,10 @@ export function tickAppel(dt: number) {
     c.nag++; c.log.push({ w: 'c', t }); ev.voix(t, c); ev.tout();
   }
 }
+/** Engageable tout de suite : en caserne ou en train d'y rentrer. */
+export const libre = (u: Unite) => (u.st === 'dispo' || u.st === 'retour') && u.apres == null;
 export function propose(need: Record<string, number>, to: LngLat, p: Poste) {
-  const out: Unite[] = [], av = UL.filter((u) => u.po === p && u.st === 'dispo');
+  const out: Unite[] = [], av = UL.filter((u) => u.po === p && libre(u));
   for (const k in need) av.filter((u) => fits(k, u.t) && !out.includes(u)).sort((a, b) => eta(a, to) - eta(b, to)).slice(0, need[k]).forEach((u) => out.push(u));
   return out.map((u) => u.id);
 }
@@ -271,7 +276,7 @@ export function engage() {
   S.inters.push(I);
   [...c.sel].forEach((id) => send(U[id], I));
   radio(p, `Départ engagé « ${MOT[c.motif].l} » : ${[...c.sel].join(', ')}. ${fmtA(a)}.`, undefined, 'CTA');
-  [...c.parts].forEach((q) => notify(I, q));
+  [...c.parts].forEach((q) => aviser(I, q));
   c.engaged = I.id; c.calme = 0; c.nag = 0;
   ev.tout();
 }
@@ -316,15 +321,23 @@ function demande(I: Inter, type: Demande['type'], texte: string, q?: Partenaire)
   if (S.demandes.some((d) => d.I === I && d.type === type && d.q === q)) return;
   S.demandes.push({ id: seqD++, I, type, q, texte, t: S.now });
 }
-export function appelerPartenaire(d: Demande) {
-  const I = d.I, q = d.q!;
-  S.ligne = { I, q, d, etape: 0, log: [], opts: [], err: 0, dec: performance.now() + rnd(1500, 3500) };
+/** Aviser un partenaire = l'appeler : la ligne s'ouvre tout de suite, ou après celle en cours. */
+export function aviser(I: Inter, q: Partenaire) {
+  if (I.parts.includes(q) || (S.ligne && S.ligne.I === I && S.ligne.q === q) || S.aAppeler.some((x) => x.I === I && x.q === q)) return;
+  S.aAppeler.push({ I, q });
+  if (!S.ligne) ligneSuivante();
   ev.tout();
 }
+function ligneSuivante() {
+  const x = S.aAppeler.shift(); if (!x) return;
+  S.ligne = { I: x.I, q: x.q, etape: 0, log: [], opts: [], err: 0, dec: performance.now() + rnd(1500, 3500) };
+}
+export function appelerPartenaire(d: Demande) { aviser(d.I, d.q!); }
+const ditPart = (L: Ligne2, t: string) => { L.log.push({ w: 'c', t }); ev.voixLigne(t, L.q); };
 /** Appelé à chaque image : le partenaire décroche après quelques sonneries. */
 export function tickLigne() {
   const L = S.ligne; if (!L || L.log.length || performance.now() < L.dec) return;
-  L.log.push({ w: 'c', t: `${LIGNE[L.q]}, j'écoute.` });
+  ditPart(L, `${LIGNE[L.q]}, j'écoute.`);
   questionPartenaire();
   ev.tout();
 }
@@ -333,12 +346,12 @@ function bonBesoin(L: Ligne2) { return BESOIN_PART[L.I.c.tpl.m]?.[L.q] || DEMAND
 function questionPartenaire() {
   const L = S.ligne!; const I = L.I;
   if (L.etape === 0) {
-    L.log.push({ w: 'c', t: "C'est pour quelle adresse ?" });
+    ditPart(L, pick1(["C'est pour quelle adresse ?", 'Oui, quelle adresse ?', "Je vous écoute, c'est où ?"]));
     const autres = S.inters.filter((J) => J !== I && J.st === 'run').map((J) => fmtA(J.ch));
     while (autres.length < 2) autres.push(fmtA(adresseAuHasard('*')));
     L.opts = shuffle([bonneAdresse(L), ...shuffle(autres).slice(0, 2)]);
   } else if (L.etape === 1) {
-    L.log.push({ w: 'c', t: "D'accord. Et vous avez besoin de nous pour quoi ?" });
+    ditPart(L, pick1(["D'accord. Et vous avez besoin de nous pour quoi ?", 'Noté. Il vous faut quoi de notre part ?', "Ok, et c'est pour quoi exactement ?"]));
     const b = bonBesoin(L);
     L.opts = shuffle([b, ...shuffle(DEMANDES_PART[L.q].filter((x) => x !== b)).slice(0, 2)]);
   } else {
@@ -352,27 +365,73 @@ export function repondrePartenaire(rep: string) {
   if (rep !== bon) {
     L.err++; L.I.pen.ligne = (L.I.pen.ligne || 0) + 1;
     L.opts = L.opts.filter((o) => o !== rep);
-    L.log.push({ w: 'c', t: L.etape === 0 ? "Vous êtes sûr ? Je n'ai rien qui correspond à ça de mon côté…" : "Hmm, ça ne colle pas avec ce que vous m'avez dit. Vous pouvez vérifier ?" });
+    ditPart(L, L.etape === 0 ? "Vous êtes sûr ? Je n'ai rien qui correspond à ça de mon côté…" : "Hmm, ça ne colle pas avec ce que vous m'avez dit. Vous pouvez vérifier ?");
     ev.tout(); return;
   }
   L.etape++;
   if (L.etape >= 2) {
-    L.log.push({ w: 'c', t: pick1(["C'est noté, on s'en occupe. Merci !", "Bien reçu, on envoie quelqu'un.", "D'accord, c'est pris en compte. Bonne fin d'intervention.", 'Ok, on gère de notre côté. Merci pour l\'info.']) });
+    ditPart(L, pick1(["C'est noté, on s'en occupe. Merci !", "Bien reçu, on envoie quelqu'un.", "D'accord, c'est pris en compte. Bonne fin d'intervention.", 'Ok, on gère de notre côté. Merci pour l\'info.']));
     L.opts = []; L.fini = true;
     notify(L.I, L.q);
   } else questionPartenaire();
   ev.tout();
 }
-export function finLigne() { S.ligne = null; ev.tout(); }
+export function finLigne() { S.ligne = null; ev.silence(); ligneSuivante(); ev.tout(); }
+
+/* ---------- Annuler, mettre en attente, acheter des moyens ---------- */
+/** Moyens qui comptent pour une intervention : engagés, plus ceux réservés pour après leur mission. */
+export const couverts = (I: Inter) => UL.filter((u) => u.I === I.id || u.apres === I.id);
+/** Annuler un moyen en route : il rentre, et ça coûte des points. */
+export function annulerMoyen(id: string) {
+  const u = U[id];
+  if (u.apres != null) { u.apres = undefined; ev.tout(); return; }
+  const I = S.inters.find((I) => I.id === u.I); if (!I || u.st !== 'route') return;
+  goHome(u); I.units = I.units.filter((x) => x !== id);
+  I.pen.annul = (I.pen.annul || 0) + 1;
+  radio(I.p, `${id}, ordre annulé, on rentre.`, 'warn', id);
+  ev.tout();
+}
+/** Dans combien de secondes un moyen sera libre (estimation). */
+export function libreDans(u: Unite): number {
+  if (u.st === 'dispo' || u.st === 'retour') return 0;
+  const J = S.inters.find((I) => I.id === u.I); if (!J) return 0;
+  const d = MOT[J.c.tpl.m].d * 60;
+  if (J.tw) return Math.max(30, d - (S.now - J.tw));
+  return Math.max(0, (u.tArr || S.now) - S.now) + d + 120;
+}
+/** Réserver un moyen occupé : il part sur cette intervention dès qu'il a fini. */
+export function mettreEnAttente(id: string, I: Inter) {
+  const u = U[id]; if (u.apres != null || u.I === I.id) return;
+  u.apres = I.id;
+  radio(I.p, `${id} engagé sur « ${MOT[I.c.motif].l} » dès la fin de sa mission en cours.`, undefined, 'CTA');
+  if (!missing(besoin(I), couverts(I)).length) S.demandes = S.demandes.filter((d) => d.I !== I || d.type !== 'moyens');
+  ev.tout();
+}
+/** Moyens supplémentaires qu'on peut acheter avec les points de la partie. */
+export const ACHATS: Record<Poste, [string, number][]> = {
+  '118': [['VOL', 80], ['TP', 150], ['ECH', 200], ['DES', 200]],
+  '144': [['AMB', 150], ['SMUR', 250]],
+  '117': [['MOTO', 80], ['PAT', 100], ['CHIEN', 150], ['BRI', 200]],
+};
+export function acheter(t: string) {
+  const p = S.poste, x = ACHATS[p].find(([k]) => k === t); if (!x || S.score < x[1]) return;
+  const b = BASES.find((b) => b.po === p && b.ts.includes(t)) || BASES.find((b) => b.po === p)!;
+  let n = 1; while (U[t + n]) n++;
+  const u: Unite = { id: t + n, t, b, po: p, k: b.ts.length, pos: [...b.p] as LngLat, st: 'dispo', achete: true };
+  U[u.id] = u; UL.push(u);
+  S.score -= x[1];
+  S.done.push({ l: `Achat : ${TY[t][0]}`, a: b.name, s: -x[1], why: ['moyen supplémentaire'], p });
+  radio(p, `Nouveau moyen en service : ${u.id} (${TY[t][0]}), ${b.name}.`, 'ok', 'CTA');
+  ev.tout();
+}
 function shuffle<T>(a: T[]) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 export function renfort() {
   const R = S.reinf; if (!R) return;
   const I = R.I;
   [...R.sel].forEach((id) => send(U[id], I));
   if (R.sel.size) radio(S.poste, `Renfort engagé : ${[...R.sel].join(', ')}.`, undefined, 'CTA');
-  [...R.parts].forEach((q) => notify(I, q));
-  const us = I.units.map((id) => U[id]).filter((u) => u.I === I.id);
-  if (!missing(besoin(I), us).length) S.demandes = S.demandes.filter((d) => d.I !== I || d.type !== 'moyens');
+  [...R.parts].forEach((q) => aviser(I, q));
+  if (!missing(besoin(I), couverts(I)).length) S.demandes = S.demandes.filter((d) => d.I !== I || d.type !== 'moyens');
   S.reinf = null; ev.tout();
 }
 const pickPen = (c: Appel, s: number, why: string[]) => {
@@ -437,7 +496,7 @@ function upInter(I: Inter) {
     }
   }
   // Les demandes de moyens disparaissent quand les moyens sont engagés
-  S.demandes = S.demandes.filter((d) => d.I !== I || d.type !== 'moyens' || missing(besoin(I), I.units.map((id) => U[id]).filter((u) => u.I === I.id)).length > 0);
+  S.demandes = S.demandes.filter((d) => d.I !== I || d.type !== 'moyens' || missing(besoin(I), couverts(I)).length > 0);
   if (!I.tw) { if (!missing(besoin(I), on).length) { I.tw = S.now; radio(I.p, 'Moyens au complet, intervention en cours.', undefined, I.chef || on[0].id); } }
   else if (S.now - I.tw >= m.d * 60) close(I);
 }
@@ -454,6 +513,7 @@ function scoreOf(I: Inter) {
     if (!c.prec) { s -= 5; why.push('précision du motif non renseignée (−5)'); }
     else if (c.prec !== c.tpl.prec) { s -= 10; why.push(`précision « ${c.prec} » au lieu de « ${c.tpl.prec} » (−10)`); }
   }
+  if (I.pen.annul) { s -= 5 * I.pen.annul; why.push(`${I.pen.annul} moyen(s) annulé(s) en route (−${5 * I.pen.annul})`); }
   if (I.pen.conf) { s -= 10; why.push("secours non confirmés à l'appelant (−10)"); }
   if (nonAvises) { s -= 15 * nonAvises; why.push(`partenaire non avisé (−${15 * nonAvises})`); }
   if (I.pen.ligne) { s -= 10 * I.pen.ligne; why.push(`mauvaise info donnée au partenaire (−${10 * I.pen.ligne})`); }
@@ -469,7 +529,14 @@ function scoreOf(I: Inter) {
 function close(I: Inter) {
   I.st = 'fini';
   S.demandes = S.demandes.filter((d) => d.I !== I);
-  I.units.forEach((id) => { const u = U[id]; if (u.I === I.id) goHome(u); });
+  I.units.forEach((id) => {
+    const u = U[id]; if (u.I !== I.id) return;
+    const J = u.apres != null ? S.inters.find((J) => J.id === u.apres && J.st === 'run') : null;
+    u.apres = undefined;
+    if (J) { send(u, J); radio(J.p, `${u.id} quitte « ${MOT[I.c.motif].l} » et part sur « ${MOT[J.c.motif].l} ».`, undefined, u.id); }
+    else goHome(u);
+  });
+  UL.forEach((u) => { if (u.apres === I.id) u.apres = undefined; });
   const r = scoreOf(I); S.score += r.s;
   S.done.push({ l: MOT[I.c.tpl.m].l, a: fmtA(I.c.addr), s: r.s, why: r.why, p: I.p });
   radio(I.p, `Fin d'intervention « ${MOT[I.c.tpl.m].l} », on rentre. (${r.s} pts)`, 'ok', I.chef || I.units[0] || 'CTA');
