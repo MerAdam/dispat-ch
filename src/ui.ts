@@ -524,7 +524,7 @@ export function showIntro() {
 function boutonVoix() {
   const b = $('#voice');
   b.textContent = !S.voice ? 'Voix : non' : PIPER.etat === 'charge' ? `Voix : ${PIPER.pct} %` : 'Voix : oui';
-  b.title = PIPER.etat === 'charge' ? 'Téléchargement de la voix réaliste (une seule fois, environ 75 Mo). En attendant, voix du navigateur.' : PIPER.etat === 'erreur' ? 'Voix réaliste indisponible, voix du navigateur.' : '';
+  b.title = PIPER.etat === 'charge' ? 'Téléchargement des voix réalistes (une seule fois, environ 75 Mo, puis d'autres en arrière-plan). En attendant, voix du navigateur.' : PIPER.etat === 'erreur' ? 'Voix réaliste indisponible, voix du navigateur.' : '';
 }
 /** Encadré du compte joueur dans le menu (absent tant que Supabase n'est pas configuré). */
 function compteHTML() {

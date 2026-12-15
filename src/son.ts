@@ -14,7 +14,7 @@ export function couperVoix() { taire(); try { speechSynthesis.cancel(); } catch 
 export function dire(t: string, pitch: number, rate: number, choix = 0, piper?: { genre?: 'h' | 'f'; variation?: number }) {
   const texte = lireALaSuisse(t.replace(/^\(.*?\)\s*/, ''));
   // Voix Piper quand elle est chargée : un locuteur par appelant, vitesse selon son état
-  const r: Reglage = { locuteur: locuteur(choix, piper?.genre), vitesse: rate, variation: piper?.variation };
+  const r: Reglage = { ...locuteur(choix, piper?.genre), vitesse: rate, variation: piper?.variation };
   if (direPiper(texte, r)) { try { speechSynthesis.cancel(); } catch { /* rien */ } return; }
   try {
     speechSynthesis.cancel();

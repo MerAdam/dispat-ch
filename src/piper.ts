@@ -11,7 +11,10 @@ export const MODELES: Record<string, { chemin: string; mo: number; locuteurs: nu
   tom: { chemin: 'tom/medium/fr_FR-tom-medium', mo: 63, locuteurs: 1 },
   upmc: { chemin: 'upmc/medium/fr_FR-upmc-medium', mo: 77, locuteurs: 2 },
 };
-const MODELE_JEU = 'mls';
+const MODELE_JEU = 'upmc';
+/** Ordre de chargement dans le jeu : d'abord les voix nettes (homme + femme), puis la variété mls. */
+const ORDRE = ['upmc', 'siwis', 'mls'];
+const PRETS = new Set<string>();
 const CACHE = 'dispatch-voix-v1';
 const BASE = new URL('piper/', document.baseURI).href;
 
@@ -65,8 +68,10 @@ export async function chargerPiper(onChange: () => void = () => {}) {
   PIPER.etat = 'charge'; PIPER.pct = 0; surChange();
   try {
     const m = await chargerModele(MODELE_JEU, (p) => { const x = Math.floor(p * 100); if (x !== PIPER.pct) { PIPER.pct = x; surChange(); } });
-    cfgJeu = m.cfg;
+    cfgJeu = m.cfg; PRETS.add(MODELE_JEU);
     PIPER.etat = 'pret'; PIPER.pct = 100;
+    // Les autres voix se chargent ensuite en arrière-plan, sans bloquer
+    (async () => { for (const n of ORDRE.slice(1)) { try { await chargerModele(n); PRETS.add(n); } catch (e) { console.warn('Voix', n, e); } } })();
   } catch (e) {
     console.warn('Voix Piper indisponible', e);
     PIPER.etat = 'erreur'; PIPER.err = String(e);
@@ -105,12 +110,28 @@ fetch(new URL('data/voix-mls.json', document.baseURI)).then((r) => (r.ok ? r.jso
   const L = Object.entries(j.hz).filter(([, h]) => h > 0);
   POOLS = { graves: L.filter(([, h]) => h < 150).map(([i]) => +i), aigues: L.filter(([, h]) => h > 178).map(([i]) => +i) };
 }).catch(() => {});
-/** Choix stable d'un locuteur (0–124) à partir d'un nombre entre 0 et 1, voix grave (h) ou aiguë (f) si on le sait. */
-export function locuteur(choix: number, genre?: 'h' | 'f') {
+/** Voix solo nettes : [modèle, locuteur, voix grave (h) ou aiguë (f)]. */
+const SOLO: [string, number, 'h' | 'f'][] = [['upmc', 1, 'h'], ['upmc', 0, 'f'], ['siwis', 0, 'f']];
+const attribuees = new Map<number, { modele: string; locuteur: number }>();
+/** Voix d'un appelant, stable pendant tout le service : choix (0–1) tiré au hasard, genre si le texte le dit.
+ *  Environ un appelant sur trois a une voix solo (très nette), les autres une des voix mls (plus de variété). */
+export function locuteur(choix: number, genre?: 'h' | 'f'): { modele: string; locuteur: number } {
+  const deja = attribuees.get(choix); if (deja && PRETS.has(deja.modele)) return deja;
   const g = genre || (choix < 0.5 ? 'h' : 'f');
-  const L = POOLS ? (g === 'h' ? POOLS.graves : POOLS.aigues) : [];
   const k = Math.floor(choix * 9973);
-  return L.length ? L[k % L.length] : k % 125;
+  const solo = SOLO.filter(([m, , x]) => x === g && PRETS.has(m));
+  const mls = PRETS.has('mls') && POOLS ? (g === 'h' ? POOLS.graves : POOLS.aigues) : [];
+  let v: { modele: string; locuteur: number };
+  if (mls.length && (!solo.length || k % 3 !== 0)) v = { modele: 'mls', locuteur: mls[k % mls.length] };
+  else if (solo.length) { const [m, l] = solo[k % solo.length]; v = { modele: m, locuteur: l }; }
+  else v = { modele: MODELE_JEU, locuteur: g === 'h' ? 1 : 0 };
+  attribuees.set(choix, v);
+  return v;
+}
+/** mls déraille sur les interjections courtes (« Allô ? ») : on les adoucit pour cette voix. */
+function preparer(texte: string, modele?: string) {
+  if (modele !== 'mls') return texte;
+  return texte.replace(/\b(allô|allo)\s*[?!]+\s*/gi, 'Allô, ').replace(/^(allô|oui|bonjour|bonsoir)\s*[,.]\s*/i, '');
 }
 export interface Reglage { locuteur: number; vitesse: number; variation?: number; modele?: string }
 let fileSynth: Promise<unknown> = Promise.resolve();
@@ -122,7 +143,7 @@ export function synthese(texte: string, r: Reglage): Promise<{ pcm: Float32Array
 }
 async function synth1(texte: string, r: Reglage): Promise<{ pcm: Float32Array; sr: number }> {
   const { session, cfg } = await chargerModele(r.modele || MODELE_JEU);
-  const ids = await phonemes(texte.trim());
+  const ids = await phonemes(preparer(texte, r.modele).trim() || texte.trim());
   const inf = cfg.inference;
   // vitesse > 1 : parle plus vite (length_scale plus petit) ; variation : intonation plus irrégulière (stress)
   const ls = Math.min(1.5, Math.max(0.6, inf.length_scale / r.vitesse));
@@ -149,7 +170,10 @@ export function direPiper(texte: string, r: Reglage, volume = 1): boolean {
   if (PIPER.etat !== 'pret') return false;
   taire();
   const j = jeton;
-  const phrases = texte.match(/[^.!?…]+[.!?…]*/g)?.map((x) => x.trim()).filter((x) => /\p{L}|\d/u.test(x)) || [texte];
+  // Phrases d'au moins ~30 caractères : les bouts trop courts (« Allô ? ») sonnent mal seuls
+  const brut = texte.match(/[^.!?…]+[.!?…]*/g)?.map((x) => x.trim()).filter((x) => /\p{L}|\d/u.test(x)) || [texte];
+  const phrases: string[] = [];
+  for (const x of brut) { if (phrases.length && phrases[phrases.length - 1].length < 30) phrases[phrases.length - 1] += ' ' + x; else phrases.push(x); }
   ac = ac || new AudioContext();
   let fin = 0;
   const prets = phrases.map((x) => synthese(x, r));
