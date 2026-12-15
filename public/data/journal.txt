@@ -1,21 +1,4 @@
-23:24:58 échec 0 : https://overpass-api.de/api/interpreter HTTP 504
-23:25:09 échec 1 : Unexpected token '<', "<?xml vers"... is not valid JSON
-23:25:50 échec 2 : https://maps.mail.ru/osm/tools/overpass/api/interpreter HTTP 504
-23:26:11 échec 3 : Unexpected token '<', "<?xml vers"... is not valid JSON
-23:27:26 échec 4 : https://overpass-api.de/api/interpreter HTTP 504
-23:27:57 échec 5 : Unexpected token '<', "<?xml vers"... is not valid JSON
-23:28:53 échec 6 : https://maps.mail.ru/osm/tools/overpass/api/interpreter HTTP 504
-23:29:34 échec 7 : Unexpected token '<', "<?xml vers"... is not valid JSON
-23:31:18 ok https://overpass-api.de/api/interpreter 45 éléments
-23:32:09 échec 0 : https://overpass-api.de/api/interpreter HTTP 504
-23:32:20 échec 1 : Unexpected token '<', "<?xml vers"... is not valid JSON
-23:33:00 échec 2 : https://maps.mail.ru/osm/tools/overpass/api/interpreter HTTP 504
-23:33:21 échec 3 : Unexpected token '<', "<?xml vers"... is not valid JSON
-23:34:42 échec 4 : https://overpass-api.de/api/interpreter HTTP 504
-23:35:13 échec 5 : Unexpected token '<', "<?xml vers"... is not valid JSON
-23:35:49 échec 6 : https://maps.mail.ru/osm/tools/overpass/api/interpreter HTTP 504
-23:36:29 échec 7 : Unexpected token '<', "<?xml vers"... is not valid JSON
-23:38:06 échec 8 : https://overpass-api.de/api/interpreter HTTP 504
-23:38:57 échec 9 : Unexpected token '<', "<?xml vers"... is not valid JSON
-23:40:19 échec 10 : https://maps.mail.ru/osm/tools/overpass/api/interpreter HTTP 504
-23:41:19 échec 11 : Unexpected token '<', "<?xml vers"... is not valid JSON
+01:05:20 OPL lu : 1668175 nœuds dont 139776 étiquetés, 244052 chemins, 4849 relations
+01:05:20 exemple de chemin : w4077020 Tcycleway:right=lane,cycleway:right:start_date=2020-06,highway=residential,lanes=3,lanes:backward=1,lanes:forward=2,lit=yes,name=Rue%20%du%20%31-Décembre,sidewalk=both,surface=asphalt Nn22843
+01:05:20 chemins sans géométrie : 0
+01:05:26 adresses brutes : 51602
