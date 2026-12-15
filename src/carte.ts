@@ -66,7 +66,7 @@ function limiteCanton() {
 }
 
 export function centrerSur(p: LngLat) { map.flyTo({ center: p, zoom: Math.max(map.getZoom(), 14), speed: 1.6 }); }
-export function vueCanton() { map.fitBounds(CANTON, { padding: 20 }); }
+export function vueCanton(gauche = 20) { map.resize(); map.fitBounds(CANTON, { padding: { top: 30, bottom: 30, right: 30, left: gauche } }); }
 
 let surArretSuivi = () => {};
 export const onArretSuivi = (f: () => void) => { surArretSuivi = f; };

@@ -17,9 +17,9 @@ export function sauver() { try { localStorage.setItem(CLE, JSON.stringify(SAVE))
 
 /** Moyens permanents : [type, prix en points de banque, nombre maximum]. */
 export const PERMANENTS: Record<Poste, [string, number, number][]> = {
-  '118': [['VOL', 300, 4], ['TP', 600, 3], ['ECH', 800, 2], ['DES', 800, 2], ['CH', 700, 1]],
-  '144': [['AMB', 600, 4], ['SMUR', 1000, 2], ['HELI', 2500, 1]],
-  '117': [['MOTO', 300, 4], ['PAT', 400, 4], ['CHIEN', 600, 2], ['BRI', 800, 2]],
+  '118': [['TP', 900, 5], ['ECH', 1200, 2], ['DES', 800, 2], ['VOL', 400, 4], ['CH', 700, 1]],
+  '144': [['AMB', 600, 8], ['SMUR', 900, 3], ['HELI', 2500, 1]],
+  '117': [['PAT', 500, 10], ['CHIEN', 600, 3], ['MOTO', 400, 4], ['BRI', 1500, 1]],
 };
 export function acheterPermanent(p: Poste, t: string): boolean {
   const x = PERMANENTS[p].find(([k]) => k === t); if (!x) return false;

@@ -361,7 +361,7 @@ export function brancherUI() {
   $('#pause').onclick = () => { S.pause = !S.pause; $('#pause').textContent = S.pause ? 'Reprendre' : 'Pause'; };
   $('#voice').onclick = () => { S.voice = !S.voice; $('#voice').textContent = 'Voix : ' + (S.voice ? 'oui' : 'non'); if (!S.voice) couperVoix(); };
   $('#end').onclick = () => { S.pause = true; $('#pause').textContent = 'Reprendre'; showEnd(); };
-  $('#canton').onclick = vueCanton;
+  $('#canton').onclick = () => vueCanton();
 }
 
 function ouvrirRenfort(id: number) {
@@ -407,26 +407,43 @@ function rendreRadioAjustable() {
 
 /* ---------- Écrans ---------- */
 let choixPoste: Poste = (localStorage.getItem('dispatch.poste') as Poste) || '118';
-const DESC: Record<Poste, string> = { '118': 'Pompiers : feux, accidents, inondations, gaz.', '144': 'Sanitaire : malaises, chutes, blessés.', '117': 'Police : cambriolages, bagarres, circulation.' };
-/** Menu de démarrage : poste, banque de points, moyens permanents. */
+const SOUS: Record<Poste, [string, string]> = { '118': ['Pompiers', 'Feu, sauvetage, technique'], '144': ['Ambulances', 'Urgences sanitaires'], '117': ['Police', 'Sécurité, circulation'] };
+const COUL: Record<Poste, string> = { '118': '#e5392e', '144': '#f2c230', '117': '#4a8ef5' };
+const pts = (n: number) => n.toLocaleString('fr-CH') + ' pts';
+/** Menu de démarrage : panneau flottant sur la carte de Genève (poste, banque, moyens permanents). */
 export function showIntro() {
   const ov = $('#ov'), p = choixPoste;
-  // Le décor derrière le menu montre déjà le poste choisi
+  // Le décor derrière le menu montre déjà le poste choisi, carte en plein écran
   S.poste = p; renderAll();
-  const base = UL.filter((u) => u.po === p).length;
-  const achetes = Object.values(SAVE.moyens[p]).reduce((a, b) => a + b, 0);
-  ov.innerHTML = `<div class="card menu"><h1>dispat<i>CH</i></h1><p>Centrale d'alarme du canton de Genève. Choisis ton poste pour ce service.</p>
-  <div class="posts choix">${POSTES.map((q) => `<button data-poste="${q}" class="${q === p ? 'on' : ''} p${q}"><b>${q}</b>${DESC[q]}</button>`).join('')}</div>
-  <div class="banque"><span>Banque</span><b>${SAVE.banque.toLocaleString('fr-CH')} pts</b><small>Les points de chaque service y sont versés à la fin du service.</small></div>
-  <h3>Moyens permanents du ${p} <small>${base + achetes} moyens au total, dont ${achetes} achetés</small></h3>
-  <div class="perm">${PERMANENTS[p].map(([t, prix, max]) => { const n = SAVE.moyens[p][t] || 0; return `<div><span>${esc(TY[t][0])}<small>${n} / ${max} achetés</small></span><button data-perm="${t}" ${n >= max || SAVE.banque < prix ? 'disabled' : ''}>${n >= max ? 'Maximum' : `Acheter ${prix.toLocaleString('fr-CH')} pts`}</button></div>`; }).join('')}</div>
-  <div class="row"><button class="go" id="start">Prendre le service au ${p}</button></div>
-  <details><summary>Comment jouer</summary><ol><li>Décroche : la fenêtre d'appel s'ouvre. Pose les questions, elles s'enchaînent selon les réponses.</li><li>Tape la rue et le numéro (par exemple « lausanne 45 ») et choisis l'adresse.</li><li>Tape un mot pour trouver le motif : le départ-type s'affiche, ajuste les moyens.</li><li>Engage le départ, dis à l'appelant que les secours arrivent, puis raccroche. Un appelant paniqué doit d'abord être calmé.</li><li>Écoute la radio en bas : chaque message dit quel véhicule parle.</li><li>Pour changer de poste, termine le service et reviens à ce menu.</li></ol></details>
-  <p class="small">Version de développement. Carte et adresses réelles (OpenStreetMap, ${G.adresses.length.toLocaleString('fr-CH')} adresses). Moyens et procédures simplifiés et en partie fictifs, sans lien avec les services officiels.</p></div>`;
-  ov.className = 'on';
+  const premier = !document.body.classList.contains('enmenu');
+  document.body.classList.add('enmenu');
+  if (premier) requestAnimationFrame(() => vueCanton(Math.min(560, window.innerWidth * 0.45)));
+  const flotte = UL.filter((u) => u.po === p).length;
+  const nbBases = new Set(UL.filter((u) => u.po === p).map((u) => u.b)).size;
+  ov.innerHTML = `<div class="mpanel" style="--pc:${COUL[p]}">
+    <div class="mtete"><span class="logo">dispat<i>CH</i></span><span class="mbank"><b>${SAVE.banque.toLocaleString('fr-CH')}</b> pts en banque</span></div>
+    <div class="mpostes" role="group" aria-label="Poste">${POSTES.map((q) => `<button data-poste="${q}" class="${q === p ? 'on' : ''}" style="--c:${COUL[q]}" aria-pressed="${q === p}"><b>${q}</b><span>${SOUS[q][0]}</span></button>`).join('')}</div>
+    <div class="msous">${SOUS[p][1]} · flotte de ${flotte} moyens</div>
+    <div class="mperm"><h3>Moyens permanents</h3>
+      ${PERMANENTS[p].map(([t, prix, max]) => {
+        const n = SAVE.moyens[p][t] || 0, plein = n >= max, pauvre = !plein && SAVE.banque < prix;
+        return `<div class="mitem"><div><b>${esc(TY[t][0])}</b><div class="mdots">${Array.from({ length: max }, (_, k) => `<i class="${k < n ? 'on' : ''}"></i>`).join('')}<small>${n} / ${max} achetés · ${pts(prix)}</small></div></div>
+          <button data-perm="${t}" class="${plein || pauvre ? '' : 'ok'}" ${plein || pauvre ? 'disabled' : ''}>${plein ? 'Complet' : pauvre ? 'Pas assez' : 'Acheter'}</button></div>`;
+      }).join('')}
+    </div>
+    <details class="maide"><summary>Comment jouer</summary><ol><li>Décroche : la fenêtre d'appel s'ouvre. Pose les questions, elles s'enchaînent selon les réponses.</li><li>Tape la rue et le numéro (par exemple « lausanne 45 ») et choisis l'adresse.</li><li>Tape un mot pour trouver le motif : le départ-type s'affiche, ajuste les moyens.</li><li>Engage le départ, dis à l'appelant que les secours arrivent, puis raccroche. Un appelant paniqué doit d'abord être calmé.</li><li>« Fin de service » verse tes points à la banque. Pour changer de poste, reviens à ce menu.</li></ol>
+      <p>Version de développement. Carte et adresses réelles (OpenStreetMap). Moyens et procédures simplifiés et en partie fictifs, sans lien avec les services officiels.</p></details>
+    <button class="mgo" id="start">Prendre le service au ${p}</button>
+  </div>
+  <div class="mchips"><span>Genève · ${G.adresses.length.toLocaleString('fr-CH')} adresses</span><span>${nbBases} bases · poste ${p}</span></div>`;
+  ov.className = 'on menu';
   ov.querySelectorAll<HTMLElement>('[data-poste]').forEach((b) => (b.onclick = () => { choixPoste = b.dataset.poste as Poste; localStorage.setItem('dispatch.poste', choixPoste); showIntro(); }));
   ov.querySelectorAll<HTMLElement>('[data-perm]').forEach((b) => (b.onclick = () => { if (acheterPermanent(p, b.dataset.perm!)) showIntro(); }));
-  $('#start').onclick = () => { initSon(); ov.className = ''; demarrer(p); window.addEventListener('pagehide', () => encaisser()); };
+  $('#start').onclick = () => {
+    initSon(); ov.className = ''; document.body.classList.remove('enmenu');
+    demarrer(p); requestAnimationFrame(() => vueCanton());
+    window.addEventListener('pagehide', () => encaisser());
+  };
 }
 function showEnd() {
   const ov = $('#ov');
