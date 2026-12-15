@@ -1,3 +1,21 @@
-00:49:12 OPL lu : 139776 nœuds étiquetés, 244052 chemins, 4849 relations
-00:49:13 adresses brutes : 0
-00:49:13 terminé
+23:24:58 échec 0 : https://overpass-api.de/api/interpreter HTTP 504
+23:25:09 échec 1 : Unexpected token '<', "<?xml vers"... is not valid JSON
+23:25:50 échec 2 : https://maps.mail.ru/osm/tools/overpass/api/interpreter HTTP 504
+23:26:11 échec 3 : Unexpected token '<', "<?xml vers"... is not valid JSON
+23:27:26 échec 4 : https://overpass-api.de/api/interpreter HTTP 504
+23:27:57 échec 5 : Unexpected token '<', "<?xml vers"... is not valid JSON
+23:28:53 échec 6 : https://maps.mail.ru/osm/tools/overpass/api/interpreter HTTP 504
+23:29:34 échec 7 : Unexpected token '<', "<?xml vers"... is not valid JSON
+23:31:18 ok https://overpass-api.de/api/interpreter 45 éléments
+23:32:09 échec 0 : https://overpass-api.de/api/interpreter HTTP 504
+23:32:20 échec 1 : Unexpected token '<', "<?xml vers"... is not valid JSON
+23:33:00 échec 2 : https://maps.mail.ru/osm/tools/overpass/api/interpreter HTTP 504
+23:33:21 échec 3 : Unexpected token '<', "<?xml vers"... is not valid JSON
+23:34:42 échec 4 : https://overpass-api.de/api/interpreter HTTP 504
+23:35:13 échec 5 : Unexpected token '<', "<?xml vers"... is not valid JSON
+23:35:49 échec 6 : https://maps.mail.ru/osm/tools/overpass/api/interpreter HTTP 504
+23:36:29 échec 7 : Unexpected token '<', "<?xml vers"... is not valid JSON
+23:38:06 échec 8 : https://overpass-api.de/api/interpreter HTTP 504
+23:38:57 échec 9 : Unexpected token '<', "<?xml vers"... is not valid JSON
+23:40:19 échec 10 : https://maps.mail.ru/osm/tools/overpass/api/interpreter HTTP 504
+23:41:19 échec 11 : Unexpected token '<', "<?xml vers"... is not valid JSON
