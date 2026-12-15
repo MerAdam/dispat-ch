@@ -10,7 +10,6 @@ export const MODELES: Record<string, { chemin: string; mo: number; locuteurs: nu
   siwis: { chemin: 'siwis/medium/fr_FR-siwis-medium', mo: 63, locuteurs: 1 },
   tom: { chemin: 'tom/medium/fr_FR-tom-medium', mo: 63, locuteurs: 1 },
   upmc: { chemin: 'upmc/medium/fr_FR-upmc-medium', mo: 77, locuteurs: 2 },
-  gilles: { chemin: 'gilles/low/fr_FR-gilles-low', mo: 63, locuteurs: 1 },
 };
 const MODELE_JEU = 'mls';
 const CACHE = 'dispatch-voix-v1';

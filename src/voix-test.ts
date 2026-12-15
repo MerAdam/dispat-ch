@@ -7,7 +7,6 @@ const SOLO: [string, number, string, string][] = [
   ['tom', 0, 'Tom', 'homme'],
   ['upmc', 0, 'UPMC Jessica', 'femme'],
   ['upmc', 1, 'UPMC Pierre', 'homme'],
-  ['gilles', 0, 'Gilles', 'homme · qualité basse'],
 ];
 let ac: AudioContext | null = null, src: AudioBufferSourceNode | null = null;
 async function jouer(b: HTMLElement, modele: string, locuteur: number) {
