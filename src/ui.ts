@@ -32,7 +32,7 @@ export function renderTabs() {
   memo($('#tabs'), `<span class="poste on">${p} ${NAME[p]}${S.Q[p].length ? `<em>${S.Q[p].length}</em>` : ''}</span>`);
 }
 function renderVitesse() {
-  memo($('#vit'), [1, 5, 20].map((v) => `<button data-sp="${v}" class="${S.sp === v ? 'on' : ''}">×${v}</button>`).join(''));
+  memo($('#vit'), [1, 5, 20].map((v) => `<button data-sp="${v}" class="${S.sp === v ? 'on' : ''}" title="Touche ${[1, 5, 20].indexOf(v) + 1}">×${v}</button>`).join(''));
 }
 
 /* ---------- Colonne de gauche : appels entrants et interventions ---------- */
@@ -436,6 +436,15 @@ export function brancherUI() {
     if (go) { const I = S.inters.find((I) => I.id === +go.dataset.go!); if (I) { S.det = I.id; S.reinf = null; S.suivi = null; renderAll(); centrerSur(I.target); } }
   });
   $('#pause').onclick = () => { S.pause = !S.pause; $('#pause').textContent = S.pause ? 'Reprendre' : 'Pause'; };
+  $('#stopap').onclick = () => { S.stopAppels = !S.stopAppels; $('#stopap').textContent = S.stopAppels ? 'Reprendre les appels' : 'Stopper les appels'; $('#stopap').classList.toggle('on', S.stopAppels); };
+  // Raccourcis : Espace = pause, 1/2/3 = vitesse ×1/×5/×20 (pas quand on tape dans un champ)
+  document.addEventListener('keydown', (e) => {
+    const t = e.target as HTMLElement;
+    if (!S.run || e.ctrlKey || e.metaKey || e.altKey || t.closest('input,textarea,select,[contenteditable]') || document.body.classList.contains('enmenu')) return;
+    if (e.code === 'Space') { e.preventDefault(); $('#pause').click(); }
+    const v = { Digit1: 1, Digit2: 5, Digit3: 20, Numpad1: 1, Numpad2: 5, Numpad3: 20 }[e.code];
+    if (v) { e.preventDefault(); S.sp = v; renderVitesse(); }
+  });
   $('#voice').onclick = () => { S.voice = !S.voice; boutonVoix(); if (!S.voice) couperVoix(); else chargerPiper(boutonVoix); };
   $('#end').onclick = () => { S.pause = true; $('#pause').textContent = 'Reprendre'; showEnd(); };
   $('#canton').onclick = () => vueCanton();
@@ -539,7 +548,7 @@ export function showIntro() {
 function boutonVoix() {
   const b = $('#voice');
   b.textContent = !S.voice ? 'Voix : non' : PIPER.etat === 'charge' ? `Voix : ${PIPER.pct} %` : 'Voix : oui';
-  b.title = PIPER.etat === 'charge' ? 'Téléchargement des voix réalistes (une seule fois, environ 75 Mo, puis d’autres en arrière-plan). En attendant, voix du navigateur.' : PIPER.etat === 'erreur' ? 'Voix réaliste indisponible, voix du navigateur.' : '';
+  b.title = PIPER.etat === 'charge' ? 'Téléchargement des voix réalistes (une seule fois, environ 75 Mo, puis une autre voix en arrière-plan). En attendant, voix du navigateur.' : PIPER.etat === 'erreur' ? 'Voix réaliste indisponible, voix du navigateur.' : '';
 }
 /** Encadré du compte joueur dans le menu (absent tant que Supabase n'est pas configuré). */
 function compteHTML() {

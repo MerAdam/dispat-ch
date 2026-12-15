@@ -1,4 +1,4 @@
-// Voix Piper dans le navigateur (gratuit, sans compte) : modèle français « mls » à 125 locuteurs.
+// Voix Piper dans le navigateur (gratuit, sans compte) : Pierre et Jessica (upmc) et Siwis, choisies par Pablo.
 // Le modèle (~75 Mo) vient de Hugging Face et reste en cache ; le moteur et le phonémiseur sont servis avec le jeu.
 // Tant que le modèle n'est pas prêt, le jeu utilise la voix du navigateur.
 import type * as ORT from 'onnxruntime-web';
@@ -12,8 +12,8 @@ export const MODELES: Record<string, { chemin: string; mo: number; locuteurs: nu
   upmc: { chemin: 'upmc/medium/fr_FR-upmc-medium', mo: 77, locuteurs: 2 },
 };
 const MODELE_JEU = 'upmc';
-/** Ordre de chargement dans le jeu : d'abord les voix nettes (homme + femme), puis la variété mls. */
-const ORDRE = ['upmc', 'siwis', 'mls'];
+/** Ordre de chargement dans le jeu : upmc (homme + femme), puis siwis en arrière-plan. */
+const ORDRE = ['upmc', 'siwis'];
 const PRETS = new Set<string>();
 const CACHE = 'dispatch-voix-v1';
 const BASE = new URL('piper/', document.baseURI).href;
@@ -102,31 +102,18 @@ export function phonemes(texte: string): Promise<number[]> {
   return r;
 }
 
-/** Locuteurs classés par hauteur de voix (fichier produit par le workflow « Voix Piper »). */
-let POOLS: { graves: number[]; aigues: number[] } | null = null;
-// On écarte les voix entre deux (150–178 Hz) pour qu'une femme ne parle pas avec une voix d'homme, et inversement
-fetch(new URL('data/voix-mls.json', document.baseURI)).then((r) => (r.ok ? r.json() : null)).then((j: { hz: Record<string, number> } | null) => {
-  if (!j) return;
-  const L = Object.entries(j.hz).filter(([, h]) => h > 0);
-  POOLS = { graves: L.filter(([, h]) => h < 150).map(([i]) => +i), aigues: L.filter(([, h]) => h > 178).map(([i]) => +i) };
-}).catch(() => {});
 /** Voix solo nettes : [modèle, locuteur, voix grave (h) ou aiguë (f)]. */
 const SOLO: [string, number, 'h' | 'f'][] = [['upmc', 1, 'h'], ['upmc', 0, 'f'], ['siwis', 0, 'f']];
-const attribuees = new Map<number, { modele: string; locuteur: number }>();
 /** Voix d'un appelant, stable pendant tout le service : choix (0–1) tiré au hasard, genre si le texte le dit.
- *  Environ un appelant sur trois a une voix solo (très nette), les autres une des voix mls (plus de variété). */
-export function locuteur(choix: number, genre?: 'h' | 'f'): { modele: string; locuteur: number } {
-  const deja = attribuees.get(choix); if (deja && PRETS.has(deja.modele)) return deja;
-  const g = genre || (choix < 0.5 ? 'h' : 'f');
+ *  Chaque appelant a sa propre hauteur de voix (±10 %), pour que deux appelants ne se ressemblent pas. */
+export function locuteur(choix: number, genre?: 'h' | 'f'): { modele: string; locuteur: number; hauteur: number } {
+  // Pablo (15.12) : seulement Pierre, Jessica et Siwis ; la variété vient de la hauteur et du débit propres à chaque appelant
+  const g = genre || (choix < 0.45 ? 'h' : 'f');
   const k = Math.floor(choix * 9973);
   const solo = SOLO.filter(([m, , x]) => x === g && PRETS.has(m));
-  const mls = PRETS.has('mls') && POOLS ? (g === 'h' ? POOLS.graves : POOLS.aigues) : [];
-  let v: { modele: string; locuteur: number };
-  if (mls.length && (!solo.length || k % 3 !== 0)) v = { modele: 'mls', locuteur: mls[k % mls.length] };
-  else if (solo.length) { const [m, l] = solo[k % solo.length]; v = { modele: m, locuteur: l }; }
-  else v = { modele: MODELE_JEU, locuteur: g === 'h' ? 1 : 0 };
-  attribuees.set(choix, v);
-  return v;
+  const [m, l] = solo.length ? solo[k % solo.length] : [MODELE_JEU, g === 'h' ? 1 : 0];
+  const hauteur = 0.9 + ((choix * 7919) % 1) * 0.2;
+  return { modele: m, locuteur: l, hauteur };
 }
 /** mls déraille sur les interjections courtes (« Allô ? ») : on les adoucit pour cette voix. */
 function preparer(texte: string, modele?: string) {
@@ -134,7 +121,7 @@ function preparer(texte: string, modele?: string) {
   // mls parle bizarrement avec les points d'exclamation : on les remplace par des points
   return texte.replace(/\?\s*!+/g, '?').replace(/!+/g, '.').replace(/\b(allô|allo)\s*[?!]+\s*/gi, 'Allô, ').replace(/^(allô|oui|bonjour|bonsoir)\s*[,.]\s*/i, '');
 }
-export interface Reglage { locuteur: number; vitesse: number; variation?: number; modele?: string }
+export interface Reglage { locuteur: number; vitesse: number; variation?: number; modele?: string; /** Hauteur de voix (1 = normale), obtenue en accélérant/ralentissant la lecture. */ hauteur?: number }
 let fileSynth: Promise<unknown> = Promise.resolve();
 /** Synthèse : renvoie l'audio brut (mono) et sa fréquence d'échantillonnage (une phrase à la fois). */
 export function synthese(texte: string, r: Reglage): Promise<{ pcm: Float32Array; sr: number }> {
@@ -177,14 +164,17 @@ export function direPiper(texte: string, r: Reglage, volume = 1): boolean {
   for (const x of brut) { if (phrases.length && phrases[phrases.length - 1].length < 30) phrases[phrases.length - 1] += ' ' + x; else phrases.push(x); }
   ac = ac || new AudioContext();
   let fin = 0;
-  const prets = phrases.map((x) => synthese(x, r));
+  // Hauteur : on lit plus vite (voix plus aiguë) ou plus lentement, et on compense le débit à la synthèse
+  const h = r.hauteur || 1;
+  const prets = phrases.map((x) => synthese(x, { ...r, vitesse: r.vitesse / h }));
   (async () => {
     for (const p of prets) {
       const { pcm, sr } = await p; if (j !== jeton) return;
       const b = ac!.createBuffer(1, pcm.length, sr); b.copyToChannel(pcm as Float32Array<ArrayBuffer>, 0);
       const src = ac!.createBufferSource(), g = ac!.createGain(); g.gain.value = volume;
       src.buffer = b; src.connect(g).connect(ac!.destination);
-      const t = Math.max(ac!.currentTime + 0.02, fin); src.start(t); fin = t + b.duration + 0.08;
+      src.playbackRate.value = h;
+      const t = Math.max(ac!.currentTime + 0.02, fin); src.start(t); fin = t + b.duration / h + 0.08;
       enCours.push(src);
     }
   })().catch((e) => console.warn('Piper', e));

@@ -89,6 +89,7 @@ export const S = {
   temp: 15, vent: 10,
   /** Multiplicateur du nombre d'appels (difficulté). */
   diff: 1,
+  stopAppels: false,
   /** Gros événement en cours, et réglage choisi dans le menu. */
   evt: null as null | (Evenement & { fin: number }),
   evtMode: 'alea' as string,
@@ -709,7 +710,8 @@ export function step() {
   for (const p of POSTES) {
     if (!S.multi && p !== S.poste) continue;
     if (S.now >= S.next[p]) {
-      if (S.Q[p].length < (S.evt ? 5 : 3) && !(Math.random() < 0.25 && doublon(p))) newCall(p);
+      // « Stopper les appels » : le service continue, mais plus aucun nouvel appel n'arrive
+      if (!S.stopAppels && S.Q[p].length < (S.evt ? 5 : 3) && !(Math.random() < 0.25 && doublon(p))) newCall(p);
       const rythme = heureBoost(Math.floor((S.now % 86400) / 3600)).rythme * S.meteo.rythme * (S.evt?.rythme || 1) * S.diff;
       S.next[p] = S.now + rnd(150, 320) / rythme;
     }

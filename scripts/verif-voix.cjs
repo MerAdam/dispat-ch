@@ -5,8 +5,8 @@ const { chromium } = require('playwright');
   p.on('pageerror', (e) => console.log('ERREUR page', e.message));
   p.on('console', (m) => { if (/Voix|Piper/.test(m.text())) console.log('console', m.text().slice(0, 200)); });
   await p.goto('http://localhost:4173/voix.html');
-  await p.waitForSelector('#mls button');
-  for (const sel of ['[data-m=siwis]', '[data-m=upmc][data-l="1"]', '#mls button']) {
+  await p.waitForSelector('#solo button');
+  for (const sel of ['[data-m=siwis]', '[data-m=upmc][data-l="1"]']) {
     await p.click(sel);
     await p.waitForFunction(() => document.querySelector('#etat').textContent === '' || /Erreur/.test(document.querySelector('#etat').textContent), null, { timeout: 240000 });
     console.log(sel, '→', (await p.textContent('#etat')) || 'OK');

@@ -348,3 +348,4 @@ details.mcompte{display:block}.mcompte summary{cursor:pointer;font-weight:600}.m
 .mdiff span{font-size:12px;color:var(--mu);font-weight:600;margin-right:4px}
 .mdiff button{min-height:34px;font-size:14px}.mdiff button.on{border-color:var(--pc);background:#1b2731;font-weight:700}
 body.enmenu #meteo{display:none}
+#stopap.on{border-color:var(--wa);color:var(--wa)}

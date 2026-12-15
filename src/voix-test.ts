@@ -4,7 +4,6 @@ import { chargerModele, synthese, MODELES } from './piper';
 const $ = (s: string) => document.querySelector(s) as HTMLElement;
 const SOLO: [string, number, string, string][] = [
   ['siwis', 0, 'Siwis', 'femme · enregistrée en Suisse romande'],
-  ['tom', 0, 'Tom', 'homme'],
   ['upmc', 0, 'UPMC Jessica', 'femme'],
   ['upmc', 1, 'UPMC Pierre', 'homme'],
 ];
@@ -27,10 +26,6 @@ async function jouer(b: HTMLElement, modele: string, locuteur: number) {
   } catch (e) { etat.textContent = 'Erreur : ' + e; }
 }
 $('#solo').innerHTML = SOLO.map(([m, l, n, d]) => `<button data-m="${m}" data-l="${l}">${n}<small>${d}</small></button>`).join('');
-fetch('data/voix-mls.json').then((r) => r.json()).then((j: { hz: Record<string, number> }) => {
-  const L = Object.entries(j.hz).filter(([, h]) => h > 0).sort((a, b) => a[1] - b[1]);
-  $('#mls').innerHTML = L.map(([i, h]) => `<button data-m="mls" data-l="${i}">Voix ${i}<small>${h < 150 ? 'grave' : h > 178 ? 'aiguë' : 'entre deux'} · ${h} Hz</small></button>`).join('');
-});
 document.addEventListener('click', (e) => {
   const b = (e.target as HTMLElement).closest<HTMLElement>('button[data-m]');
   if (b) jouer(b, b.dataset.m!, +b.dataset.l!);
