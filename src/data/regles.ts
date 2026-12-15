@@ -110,6 +110,18 @@ export const QV: Record<string, string[]> = {
   arme: ['Voyez-vous une arme ?', "Est-ce qu'il y a une arme ou un objet dangereux ?", 'Ils sont armés ?'],
   desc: ['Pouvez-vous décrire les personnes ?', 'À quoi ressemblent-ils ? Vêtements, taille…', 'Vous pouvez me donner un signalement ?'],
 };
+/** Entre partenaires (TPG, 144, 118, 117), on se tutoie. */
+export const QTU: Record<string, string[]> = {
+  ou: ["C'est à quel arrêt exactement ?", "Tu me confirmes l'arrêt ?"],
+  quoi: ["Qu'est-ce qui se passe ?", 'Dis-moi ce que tu as.'],
+  tel: ['Tu me donnes un numéro pour te rappeler ?', 'Je te rappelle sur quel numéro ?'],
+  vict: ['Il y a des blessés ou des gens bloqués ?', 'Des passagers blessés ?'],
+  det: ['Tu peux me décrire ce que tu vois ?', 'Ça évolue comment de ton côté ?'],
+  cons: ['La personne est consciente ? Elle respire ?', 'Elle te répond ? Elle respire bien ?'],
+  age: ['Elle a quel âge, à peu près ?'],
+  arme: ['Tu vois une arme ?', 'Ils sont armés ?'],
+  desc: ['Tu peux me les décrire ?', "Tu as un signalement de l'auteur ?"],
+};
 /** Quand l'appelant parle de lui-même : on lui dit « vous ». */
 export const QMOI: Record<string, string[]> = {
   cons: ['Comment vous sentez-vous ? Vous arrivez à respirer ?', 'Vous respirez normalement ? Vous vous sentez partir ?', 'Vous êtes seul ? Comment ça va, là, tout de suite ?'],

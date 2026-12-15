@@ -1,5 +1,5 @@
 // Moteur du jeu : appels, engagements, déplacements, interventions, score.
-import { POSTES, TY, MOT, SCEN, PN, fits, isNul, MINOR, QS, ACCUEIL, IMPATIENCE, RASSURER, REPONSE_OK, REPONSE_DEGEN, ATTENTE_ENGAGE, ATTENTE_FIN, CALMER, QV, QMOI, QM, QCACHE, REQ, INFO_DEM, CALMES, CALME_OK, CALME_KO, PANIQUE, RAPPEL_CONF, PREC, FERME_ROUTE, type Poste, type Partenaire, type Scenario, type LieuX } from './data/regles';
+import { POSTES, TY, MOT, SCEN, PN, fits, isNul, MINOR, QS, ACCUEIL, IMPATIENCE, RASSURER, REPONSE_OK, REPONSE_DEGEN, ATTENTE_ENGAGE, ATTENTE_FIN, CALMER, QV, QTU, QMOI, QM, QCACHE, REQ, INFO_DEM, CALMES, CALME_OK, CALME_KO, PANIQUE, RAPPEL_CONF, PREC, FERME_ROUTE, type Poste, type Partenaire, type Scenario, type LieuX } from './data/regles';
 import { G, adresseAuHasard, adresseProche, lieuX, fmtA, arretAuHasard, type Adresse, type Base, type LngLat } from './data/lieux';
 import { SAVE, sauver } from './sauvegarde';
 import { METEOS, EVENEMENTS, heureBoost, type Meteo, type Evenement } from './data/ambiance';
@@ -143,14 +143,21 @@ export function newCall(p: Poste, tpl?: Scenario, addr?: Adresse, vague?: boolea
   // Un tram ne roule pas sur une ligne de bus : on corrige la ligne si l'appelant parle de tram
   if (tpl.tpg && /tram/i.test(open) !== TRAMS.includes(X.ligne!)) { Object.assign(X, xTPG(X.arret!, /tram/i.test(open))); open = tpl.o(L, X); }
   // Panique seulement quand la situation le justifie (pas pour une voiture mal garée)
-  const stress = extra?.stress ?? tpl.stress ?? (CALMES.includes(tpl.m) ? 0 : Math.random() < 0.15 ? 1 : 0);
+  // La régulation TPG est un partenaire professionnel : calme et factuelle
+  const regul = /^Régulation/.test(open);
+  const stress = regul ? 0 : extra?.stress ?? tpl.stress ?? (CALMES.includes(tpl.m) ? 0 : Math.random() < 0.15 ? 1 : 0);
   // Petite entrée en matière variable, pour que deux appels ne commencent pas pareil
   if (!tpl.tpg && !extra?.rappel && !/^[(]|^Ici |^Bonjour|^Bonsoir|^Oui|^Allô/.test(open))
     open = pick1(stress >= 2 ? ['', '', 'Allô ?! ', 'Allô, vite ! '] : stress ? ['', 'Allô ? ', 'Allô, oui… '] : ['', '', 'Oui, bonjour. ', 'Bonjour. ', 'Allô, bonjour. ', 'Bonsoir. ']) + open;
   const ql: Record<string, string> = {};
-  for (const [q] of QS[p]) ql[q] = pick1(QM[tpl.m]?.[q] || (tpl.moi && QMOI[q]) || QV[q] || [QS[p].find((x) => x[0] === q)![1]]);
+  // Entre partenaires (TPG, 144, 118, 117) on se tutoie
+  for (const [q] of QS[p]) ql[q] = pick1((tpl.tpg && QTU[q]) || QM[tpl.m]?.[q] || (tpl.moi && QMOI[q]) || QV[q] || [QS[p].find((x) => x[0] === q)![1]]);
   ql.calmer = pick1([CALMER, "Écoutez-moi, je suis là. On respire ensemble, d'accord ?", "Restez avec moi, respirez lentement. Je m'occupe de tout."]);
   ql.rassure = pick1([RASSURER, 'Une équipe arrive, restez où vous êtes.', "J'ai envoyé du monde, ils seront là dans quelques minutes.", "Les secours sont partis, ils arrivent. Ne raccrochez pas si ça change."]);
+  if (tpl.tpg) {
+    ql.calmer = pick1(['Ok, on reste calme. Tu es en sécurité, là ?', "Respire, je suis là. Tu restes dans ta cabine, d'accord ?"]);
+    ql.rassure = pick1(["C'est noté, on t'envoie du monde.", 'Ok, une équipe part, elle arrive vers toi.', "Bien reçu, on engage. Je te tiens au courant."]);
+  }
   const c: Appel = {
     id: S.seq++, p, tpl, addr, ring: S.now, log: [], asked: new Set(), addrSel: null, motif: '', sel: new Set(), selKey: '',
     parts: new Set(), pitch: rnd(0.8, 1.3) + stress * 0.12, rate: rnd(0.95, 1.15) + stress * 0.12, open,
@@ -237,7 +244,7 @@ export function ask(q: string) {
   }
   if (q === 'rassure') {
     c.rassure = true;
-    const t = !CALMES.includes(c.tpl.m) && Math.random() < (c.stress ? 0.3 : 0.1) ? pick1(REPONSE_DEGEN) : pick1(REPONSE_OK);
+    const t = c.tpl.tpg ? pick1(['Ok, bien reçu, merci.', 'Merci, je reste sur place.', 'Parfait, je préviens les passagers.', 'Ok, je les attends.']) : !CALMES.includes(c.tpl.m) && Math.random() < (c.stress ? 0.3 : 0.1) ? pick1(REPONSE_DEGEN) : pick1(REPONSE_OK);
     c.log.push({ w: 'o', t: c.ql.rassure }, { w: 'c', t }); ev.voix(t, c); ev.tout(); return;
   }
   const qt = c.ql[q];
@@ -271,7 +278,9 @@ function reponse(c: Appel, q: string): string | undefined {
 export function tickAppel(dt: number) {
   const c = S.A[S.poste]; if (!c) return;
   c.calme += dt;
-  const L = !c.engaged ? (c.stress ? PANIQUE.slice(0, 4) : IMPATIENCE) : c.rassure ? [ATTENTE_FIN] : ATTENTE_ENGAGE;
+  const L = c.tpl.tpg
+    ? (!c.engaged ? ['Allô, tu es toujours là ?', "Tu m'entends ? J'attends ta réponse.", "Bon, tu nous envoies quelqu'un ?", "Je reste en ligne, dis-moi quand c'est engagé."] : c.rassure ? ['Ok, je peux raccrocher ?'] : ["Tu engages quelqu'un ou pas ?", "Allô ? C'est parti de ton côté ?"])
+    : !c.engaged ? (c.stress ? PANIQUE.slice(0, 4) : IMPATIENCE) : c.rassure ? [ATTENTE_FIN] : ATTENTE_ENGAGE;
   const k = c.stress >= 2 ? 0.45 : c.stress ? 0.7 : 1;
   const seuils = (!c.engaged ? [15, 30, 50, 75] : c.rassure ? [25] : [12, 30]).map((x) => x * k);
   if (c.nag < seuils.length && c.calme >= seuils[c.nag]) {
@@ -389,7 +398,7 @@ export function tickLigne() {
   const L = S.ligne; if (!L || L.log.length || performance.now() < L.dec) return;
   if (L.appelant) {
     const c = L.I.c, q = L.appelant;
-    ditPart(L, pick1(['Allô ?', 'Oui, allô ?', "Allô ? C'est les secours ? Ils arrivent ?", 'Oui ? Vous avez des nouvelles ?']));
+    ditPart(L, c.tpl.tpg ? pick1(['Oui, je t\'écoute.', 'Oui, salut, dis-moi.']) : pick1(['Allô ?', 'Oui, allô ?', "Allô ? C'est les secours ? Ils arrivent ?", 'Oui ? Vous avez des nouvelles ?']));
     const autres = Object.keys(c.ql).filter((k) => k !== q && k !== 'calmer' && k !== 'rassure' && k !== 'ou' && k !== 'tel' && !QCACHE[c.tpl.m]?.includes(k));
     L.opts = shuffle([c.ql[q], ...shuffle(autres).slice(0, 2).map((k) => c.ql[k])]);
     ev.tout(); return;
@@ -412,16 +421,16 @@ const etapes = (L: Ligne2) => (avecVehicule(L) ? 3 : 2);
 function questionPartenaire() {
   const L = S.ligne!; const I = L.I;
   if (L.etape === 0) {
-    ditPart(L, pick1(["C'est pour quelle adresse ?", 'Oui, quelle adresse ?', "Je vous écoute, c'est où ?"]));
+    ditPart(L, pick1(["C'est pour quelle adresse ?", 'Oui, quelle adresse ?', "Je t'écoute, c'est où ?"]));
     const autres = S.inters.filter((J) => J !== I && J.st === 'run').map((J) => fmtA(J.ch));
     while (autres.length < 2) autres.push(fmtA(adresseAuHasard('*')));
     L.opts = shuffle([bonneAdresse(L), ...shuffle(autres).slice(0, 2)]);
   } else if (L.etape === 1) {
-    ditPart(L, pick1(["D'accord. Et vous avez besoin de nous pour quoi ?", 'Noté. Il vous faut quoi de notre part ?', "Ok, et c'est pour quoi exactement ?"]));
+    ditPart(L, pick1(["D'accord. Et tu as besoin de nous pour quoi ?", 'Noté. Il te faut quoi de notre part ?', "Ok, et c'est pour quoi exactement ?"]));
     const b = bonBesoin(L);
     L.opts = shuffle([b, ...shuffle(DEMANDES_PART[L.q].filter((x) => x !== b)).slice(0, 2)]);
   } else if (L.etape === 2 && avecVehicule(L)) {
-    ditPart(L, pick1(['Quelle ligne et quel numéro de véhicule ?', "C'est quel véhicule ? J'ai besoin de la ligne et du numéro.", 'Vous avez le numéro du véhicule ?']));
+    ditPart(L, pick1(['Quelle ligne et quel numéro de véhicule ?', "C'est quel véhicule ? J'ai besoin de la ligne et du numéro.", 'Tu as le numéro du véhicule ?']));
     const X = I.c.X, tram = /^1[2-8]$/.test(X.ligne || '');
     const leurres = [0, 1, 2, 3].map(() => `Ligne ${X.ligne}, véhicule ${tram ? Math.floor(rnd(801, 899)) : Math.floor(rnd(101, 499))}`)
       .concat([`Ligne ${tram ? pick1(['12', '14', '15', '17', '18'].filter((l) => l !== X.ligne)) : pick1(['3', '7', '10', '19', '33'].filter((l) => l !== X.ligne))}, véhicule ${X.vehicule}`]);
@@ -437,7 +446,7 @@ export function repondrePartenaire(rep: string) {
     const I = L.I, c = I.c, q = L.appelant;
     if (rep !== c.ql[q]) {
       L.opts = L.opts.filter((o) => o !== rep);
-      ditPart(L, pick1(["Euh… je vous l'ai déjà dit, non ?", "Mais pourquoi vous me demandez ça ? C'est quoi le problème ?", 'Je… je ne sais pas, ça change quoi ?']));
+      ditPart(L, c.tpl.tpg ? pick1(["Je te l'ai déjà dit, non ?", 'Ça, je ne peux pas te dire.']) : pick1(["Euh… je vous l'ai déjà dit, non ?", "Mais pourquoi vous me demandez ça ? C'est quoi le problème ?", 'Je… je ne sais pas, ça change quoi ?']));
       ev.tout(); return;
     }
     const ans = reponse(c, q) || "Je ne sais pas, je n'ai pas bien vu.";
@@ -451,14 +460,14 @@ export function repondrePartenaire(rep: string) {
   if (rep !== bon) {
     L.err++; L.I.pen.ligne = (L.I.pen.ligne || 0) + 1;
     L.opts = L.opts.filter((o) => o !== rep);
-    ditPart(L, L.etape === 0 ? "Vous êtes sûr ? Je n'ai rien qui correspond à ça de mon côté…" : "Hmm, ça ne colle pas avec ce que vous m'avez dit. Vous pouvez vérifier ?");
+    ditPart(L, L.etape === 0 ? "T'es sûr ? J'ai rien qui correspond à ça de mon côté…" : "Hmm, ça colle pas avec ce que tu m'as dit. Tu peux vérifier ?");
     ev.tout(); return;
   }
   L.etape++;
   if (L.etape >= etapes(L)) {
     ditPart(L, L.q === 'TPG' ? (avecVehicule(L)
-      ? pick1([`Compris, je bloque la ligne ${L.I.c.X.ligne} et j'envoie un régulateur sur place pour le véhicule ${L.I.c.X.vehicule}.`, `D'accord, on met en place des bus de remplacement sur la ${L.I.c.X.ligne}. Tenez-nous au courant quand le véhicule peut repartir.`])
-      : pick1(["Bien reçu, on dévie les lignes du secteur. Prévenez-nous à la réouverture.", "Ok, je fais passer l'info aux conducteurs, on contourne. Merci."])) : pick1(["C'est noté, on s'en occupe. Merci !", "Bien reçu, on envoie quelqu'un.", "D'accord, c'est pris en compte. Bonne fin d'intervention.", 'Ok, on gère de notre côté. Merci pour l\'info.']));
+      ? pick1([`Compris, je bloque la ligne ${L.I.c.X.ligne} et j'envoie un régulateur sur place pour le véhicule ${L.I.c.X.vehicule}.`, `D'accord, on met en place des bus de remplacement sur la ${L.I.c.X.ligne}. Tiens-nous au courant quand le véhicule peut repartir.`])
+      : pick1(["Bien reçu, on dévie les lignes du secteur. Préviens-nous à la réouverture.", "Ok, je fais passer l'info aux conducteurs, on contourne. Merci."])) : pick1(["C'est noté, on s'en occupe. Merci !", "Bien reçu, on envoie quelqu'un.", "D'accord, c'est pris en compte. Bonne fin d'intervention.", 'Ok, on gère de notre côté. Merci pour l\'info.']));
     L.opts = []; L.fini = true;
     notify(L.I, L.q);
   } else questionPartenaire();
