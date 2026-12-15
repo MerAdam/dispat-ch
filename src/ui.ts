@@ -499,7 +499,7 @@ export function showIntro() {
       <label>Météo<select id="mmeteo"><option value="alea" ${choix.meteo === 'alea' ? 'selected' : ''}>Aléatoire</option>${METEOS.map((m) => `<option value="${m.id}" ${m.id === choix.meteo ? 'selected' : ''}>${m.nom}</option>`).join('')}</select></label>
       <label>Gros événement<select id="mevt"><option value="alea" ${choix.evt === 'alea' ? 'selected' : ''}>Aléatoire</option><option value="aucun" ${choix.evt === 'aucun' ? 'selected' : ''}>Aucun</option>${EVENEMENTS.map((e) => `<option value="${e.id}" ${e.id === choix.evt ? 'selected' : ''}>${e.nom}</option>`).join('')}</select></label>
     </div>
-    <div class="mdiff" role="group" aria-label="Difficulté"><span>Difficulté</span>${DIFFICULTES.map((d) => `<button data-diff="${d.id}" class="${d.id === choix.diff ? 'on' : ''}" aria-pressed="${d.id === choix.diff}">${d.nom}</button>`).join('')}</div>
+    <div class="mdiff" role="group" aria-label="Difficulté">${DIFFICULTES.map((d) => `<button data-diff="${d.id}" class="${d.id === choix.diff ? 'on' : ''}" aria-pressed="${d.id === choix.diff}">${d.nom}</button>`).join('')}</div>
     <div class="msous">${SOUS[p][1]} · flotte de ${flotte} moyens</div>
     <div class="mperm"><h3>Moyens permanents</h3>
       ${PERMANENTS[p].map(([t, prix, max]) => {
