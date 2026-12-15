@@ -13,7 +13,21 @@ function lire(): Sauvegarde {
   return vide;
 }
 export const SAVE = lire();
-export function sauver() { try { localStorage.setItem(CLE, JSON.stringify(SAVE)); } catch { /* navigateur privé */ } }
+/** Appelé après chaque sauvegarde locale (le compte en ligne s'y branche). */
+export const surSauver: { f?: () => void } = {};
+export function sauver() { try { localStorage.setItem(CLE, JSON.stringify(SAVE)); } catch { /* navigateur privé */ } surSauver.f?.(); }
+/** Remplace la progression (au chargement d'un compte ou à la déconnexion). */
+export function remplacer(s: Partial<Sauvegarde>) {
+  SAVE.banque = typeof s.banque === 'number' ? s.banque : 0;
+  SAVE.moyens = { '118': {}, '144': {}, '117': {}, ...(s.moyens || {}) };
+  try { localStorage.setItem(CLE, JSON.stringify(SAVE)); } catch { /* navigateur privé */ }
+}
+/** Valeur d'une progression (banque + moyens achetés), pour garder la meilleure lors de la première liaison. */
+export function valeur(s: Sauvegarde) {
+  let v = s.banque;
+  for (const p of Object.keys(PERMANENTS) as Poste[]) for (const [t, prix] of PERMANENTS[p]) v += (s.moyens?.[p]?.[t] || 0) * prix;
+  return v;
+}
 
 /** Moyens permanents : [type, prix en points de banque, nombre maximum]. */
 export const PERMANENTS: Record<Poste, [string, number, number][]> = {

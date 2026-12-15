@@ -5,6 +5,7 @@ import { construireBases } from './data/bases';
 import * as jeu from './jeu';
 import { S, step, installerBases, tickAppel, tickLigne } from './jeu';
 import { creerCarte, dessinerUnites } from './carte';
+import { initCompte } from './compte';
 import { brancherUI, renderAll, hud, showIntro } from './ui';
 
 async function demarrer() {
@@ -21,6 +22,8 @@ async function demarrer() {
   brancherUI();
   renderAll();
   showIntro();
+  // Comptes joueurs : on réaffiche le menu quand la connexion change
+  initCompte(() => { if (document.body.classList.contains('enmenu')) showIntro(); });
 
   let last = performance.now(), acc = 1;
   const loop = (t: number) => {

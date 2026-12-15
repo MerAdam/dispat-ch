@@ -332,3 +332,10 @@ body.enmenu #mapw{height:100vh}
 .travail li{display:grid;grid-template-columns:1fr auto 60px;gap:10px;padding:7px 10px;border-bottom:1px solid var(--ln)}
 .travail em{font-style:normal;color:var(--mu)}.travail b{color:#ff8a80;text-align:right}
 .res .err{color:#ff8a80}.res tr.okr td:last-child{color:var(--ok);font-weight:700}.res tr.kor td:last-child{color:#ff8a80;font-weight:700}
+
+.mcompte{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:10px;background:#0d1419;border:1px solid var(--ln);font-size:14px}
+.mcompte>span{display:flex;flex-direction:column;gap:2px}.mcompte small{color:var(--mu);font-size:12px}
+details.mcompte{display:block}.mcompte summary{cursor:pointer;font-weight:600}.mcompte summary small{display:block;font-weight:400}
+.mcompte form{display:flex;flex-direction:column;gap:6px;margin:10px 0 6px}.mcompte input{padding:7px 9px;font-size:14px}
+.mcompte .cbtns{display:flex;gap:6px}.mcompte .cbtns button{flex:1}
+.mcompte .cmsg{width:100%;margin:4px 0;color:var(--wa);font-size:13px}
