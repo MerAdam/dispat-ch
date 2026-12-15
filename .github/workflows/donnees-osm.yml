@@ -24,15 +24,23 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Télécharger l'extrait Suisse (Geofabrik) et garder Genève
+      - name: Installer osmium
+        timeout-minutes: 10
+        run: sudo apt-get install -y -qq osmium-tool || (sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool)
+      - name: Télécharger l'extrait Suisse (Geofabrik)
+        timeout-minutes: 20
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool
-          curl -fsSL -o ch.osm.pbf https://download.geofabrik.de/europe/switzerland-latest.osm.pbf
+          curl -fsS --retry 3 --max-time 900 -o ch.osm.pbf https://download.geofabrik.de/europe/switzerland-latest.osm.pbf
+          ls -lh ch.osm.pbf
+      - name: Garder Genève
+        timeout-minutes: 20
+        run: |
           osmium extract -s smart -S types=multipolygon,boundary -b 5.90,46.10,6.36,46.40 ch.osm.pbf -o ge.osm.pbf --overwrite
           osmium add-locations-to-ways ge.osm.pbf -o gel.osm.pbf --overwrite
           osmium cat gel.osm.pbf -f opl,add_metadata=false -o ge.opl --overwrite
-          ls -lh ch.osm.pbf ge.osm.pbf ge.opl
+          ls -lh ge.osm.pbf ge.opl
       - run: node --max-old-space-size=6000 scripts/fetch-osm.mjs ge.opl
+        timeout-minutes: 30
         continue-on-error: true
       - name: Enregistrer les données
         if: always()

@@ -211,12 +211,22 @@ console.log('eau', eauPts.length, 'points', eauNoms.length, 'noms');
 const SHOPS = /^(supermarket|convenience|bakery|clothes|kiosk|department_store|butcher|chemist|electronics|mall)$/;
 const pois = nwr().filter((e) => { const t = e.tags; return (/^(bar|pub|nightclub|parking)$/.test(t.amenity || '') || SHOPS.test(t.shop || '') || (e.type === 'node' && (t.railway === 'tram_stop' || t.highway === 'bus_stop'))) && elGE(e); });
 const P = { bar: [], shop: [], arret: [], parking: [] };
+const arretsMap = new Map();
 for (const e of pois) {
   const p = pos(e); if (!p) continue;
   const t = e.tags || {};
   const k = t.amenity === 'parking' ? 'parking' : t.amenity ? 'bar' : t.shop ? 'shop' : 'arret';
   P[k].push([p[0], p[1]]);
+  if (k === 'arret' && t.name) {
+    const nom = t.name.replace(/^Genève,\s*/, '');
+    const tram = t.railway === 'tram_stop' || t.tram === 'yes';
+    const v = arretsMap.get(nom);
+    if (!v) arretsMap.set(nom, { name: nom, lon: r5(p[0]), lat: r5(p[1]), tram, n: 1 });
+    else if (tram) v.tram = true;
+  }
 }
+const arrets = [...arretsMap.values()].map(({ n, ...a }) => ({ ...a, commune: communeOf(a.lon, a.lat) }));
+console.log('arrets nommés', arrets.length);
 const gP = Object.fromEntries(Object.entries(P).map(([k, v]) => [k, grille(v)]));
 console.log('pois', Object.fromEntries(Object.entries(P).map(([k, v]) => [k, v.length])));
 // Grands axes : rues dont le nom indique une route principale
@@ -309,5 +319,5 @@ if (edges.length) writeFileSync('public/data/routes.json', JSON.stringify({ meta
 journal('terminé');
 if (lignes.length) writeFileSync('public/data/canton.json', JSON.stringify({ type: 'Feature', properties: { source: '© contributeurs OpenStreetMap (ODbL)' }, geometry: { type: 'MultiLineString', coordinates: lignes } }));
 const meta = { source: '© contributeurs OpenStreetMap (ODbL)', date: new Date().toISOString().slice(0, 10) };
-writeFileSync('public/data/stations.json', JSON.stringify({ meta, stations, jonctions }, null, 1));
+writeFileSync('public/data/stations.json', JSON.stringify({ meta, stations, jonctions, arrets }, null, 1));
 writeFileSync('public/data/adresses.json', JSON.stringify({ meta, communes: comList, streets: strList, eaux: eauNoms, addr }));
