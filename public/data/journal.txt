@@ -1,5 +1,5 @@
-01:06:49 OPL lu : 1668175 nœuds dont 139776 étiquetés, 244052 chemins, 4849 relations
-01:06:49 exemple de chemin : w4077020 Tcycleway:right=lane,cycleway:right:start_date=2020-06,highway=residential,lanes=3,lanes:backward=1,lanes:forward=2,lit=yes,name=Rue%20%du%20%31-Décembre,sidewalk=both,surface=asphalt Nn22843
-01:06:49 chemins sans géométrie : 0
-01:06:53 adresses brutes : 51602
-01:06:55 terminé : 48226 adresses, 801 arrêts, 7975 tronçons de route
+08:56:36 OPL lu : 1668175 nœuds dont 139776 étiquetés, 244052 chemins, 4849 relations
+08:56:36 exemple de chemin : w4077020 Tcycleway:right=lane,cycleway:right:start_date=2020-06,highway=residential,lanes=3,lanes:backward=1,lanes:forward=2,lit=yes,name=Rue%20%du%20%31-Décembre,sidewalk=both,surface=asphalt Nn22843
+08:56:36 chemins sans géométrie : 0
+08:56:42 adresses brutes : 51602
+08:56:47 terminé : 48226 adresses, 801 arrêts, 7975 tronçons de route

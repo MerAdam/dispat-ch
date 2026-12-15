@@ -395,7 +395,7 @@
    "street": "",
    "lon": 6.18161,
    "lat": 46.16596,
-   "commune": "Étrembières",
+   "commune": "Veyrier",
    "tags": {
     "name": "Service du Feu"
    }
@@ -1969,7 +1969,7 @@
    "lon": 6.1779,
    "lat": 46.16926,
    "tram": false,
-   "commune": "Étrembières"
+   "commune": "Veyrier"
   },
   {
    "name": "Bois-Gourmand",
@@ -2025,7 +2025,7 @@
    "lon": 6.18682,
    "lat": 46.16727,
    "tram": false,
-   "commune": "Étrembières"
+   "commune": "Veyrier"
   },
   {
    "name": "Grange-Collomb",
@@ -2760,7 +2760,7 @@
    "lon": 6.30609,
    "lat": 46.24177,
    "tram": false,
-   "commune": "Machilly"
+   "commune": "Jussy"
   },
   {
    "name": "L'Avenir",
@@ -2809,42 +2809,42 @@
    "lon": 6.18249,
    "lat": 46.17059,
    "tram": false,
-   "commune": "Étrembières"
+   "commune": "Veyrier"
   },
   {
    "name": "Veyrier-Village",
    "lon": 6.18496,
    "lat": 46.16804,
    "tram": false,
-   "commune": "Étrembières"
+   "commune": "Veyrier"
   },
   {
    "name": "Veyrier-Rasses",
    "lon": 6.17859,
    "lat": 46.1665,
    "tram": false,
-   "commune": "Étrembières"
+   "commune": "Veyrier"
   },
   {
    "name": "La Salésienne",
    "lon": 6.18002,
    "lat": 46.16825,
    "tram": false,
-   "commune": "Étrembières"
+   "commune": "Veyrier"
   },
   {
    "name": "Les Quibières",
    "lon": 6.18212,
    "lat": 46.17359,
    "tram": false,
-   "commune": "Étrembières"
+   "commune": "Veyrier"
   },
   {
    "name": "Sierne",
    "lon": 6.17966,
    "lat": 46.17707,
    "tram": false,
-   "commune": "Étrembières"
+   "commune": "Veyrier"
   },
   {
    "name": "Seymaz",
@@ -3096,7 +3096,7 @@
    "lon": 6.18829,
    "lat": 46.18177,
    "tram": false,
-   "commune": "Étrembières"
+   "commune": "Thônex"
   },
   {
    "name": "Chêne-Bougeries",
@@ -4370,7 +4370,7 @@
    "lon": 6.18316,
    "lat": 46.16763,
    "tram": false,
-   "commune": "Étrembières"
+   "commune": "Veyrier"
   },
   {
    "name": "Evordes",
@@ -4384,7 +4384,7 @@
    "lon": 6.18255,
    "lat": 46.17894,
    "tram": false,
-   "commune": "Étrembières"
+   "commune": "Veyrier"
   },
   {
    "name": "Hôpital Trois-Chêne",
@@ -4433,7 +4433,7 @@
    "lon": 6.18158,
    "lat": 46.18161,
    "tram": false,
-   "commune": "Étrembières"
+   "commune": "Chêne-Bougeries"
   },
   {
    "name": "Chancy-Usine",
@@ -5210,7 +5210,7 @@
    "lon": 6.18333,
    "lat": 46.16472,
    "tram": false,
-   "commune": "Étrembières"
+   "commune": "Veyrier"
   },
   {
    "name": "Belle-Idée-Centre",
@@ -5378,7 +5378,7 @@
    "lon": 6.17859,
    "lat": 46.18288,
    "tram": false,
-   "commune": "Étrembières"
+   "commune": "Chêne-Bougeries"
   },
   {
    "name": "Crêts-de-Florissant",
@@ -5399,7 +5399,7 @@
    "lon": 6.17999,
    "lat": 46.16339,
    "tram": false,
-   "commune": "Étrembières"
+   "commune": "Veyrier"
   },
   {
    "name": "Velours",
@@ -5672,7 +5672,7 @@
    "lon": 6.1758,
    "lat": 46.16351,
    "tram": false,
-   "commune": "Étrembières"
+   "commune": "Veyrier"
   },
   {
    "name": "Chemin des Bois",
@@ -6162,7 +6162,7 @@
    "lon": 6.29629,
    "lat": 46.24151,
    "tram": false,
-   "commune": "Machilly"
+   "commune": "Jussy"
   },
   {
    "name": "Peupliers",
