@@ -537,7 +537,7 @@ export function showIntro() {
       }).join('')}
     </div>
     <details class="maide"><summary>Comment jouer</summary><ol><li>Décroche : la fenêtre d'appel s'ouvre. Pose les questions, elles s'enchaînent selon les réponses.</li><li>Tape la rue et le numéro (par exemple « lausanne 45 ») et choisis l'adresse.</li><li>Tape un mot pour trouver le motif : le départ-type s'affiche, ajuste les moyens.</li><li>Engage le départ, dis à l'appelant que les secours arrivent, puis raccroche. Un appelant paniqué doit d'abord être calmé.</li><li>« Fin de service » verse tes points à la banque. Pour changer de poste, reviens à ce menu.</li></ol>
-      <p>Version de développement. Carte et adresses réelles (OpenStreetMap). Moyens et procédures simplifiés et en partie fictifs, sans lien avec les services officiels.</p></details>
+      <p>Version de développement. Carte et adresses réelles (OpenStreetMap). Moyens et procédures simplifiés et en partie fictifs, sans lien avec les services officiels.</p><p><a href="motifs/" target="_blank" rel="noopener">Voir tous les motifs et les appels du jeu</a></p></details>
     <button class="mgo" id="start">Prendre le service au ${p}</button>
   </div>
   <div class="mchips"><span>Genève · ${G.adresses.length.toLocaleString('fr-CH')} adresses</span><span>${nbBases} bases · poste ${p}</span></div>`;

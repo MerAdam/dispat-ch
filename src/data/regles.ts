@@ -33,15 +33,15 @@ const MOT_SRC: Record<Poste, [string, string, Record<string, number>, number, st
     ['f_pou', 'Feu de poubelle ou de container', { TP: 1 }, 6, 'feu incendie poubelle container benne dechets'],
     ['fumee', 'Fumée suspecte', { TP: 1 }, 8, 'fumee odeur brule suspecte'],
     ['alarm', 'Alarme incendie automatique', { TP: 1, ECH: 1 }, 8, 'alarme detecteur incendie automatique sirene'],
-    ['inc', 'Accident, personne incarcérée', { DES: 1, TP: 1, PR: 1 }, 18, 'accident route voiture incarceree coince desincarceration avp collision'],
+    ['inc', 'Accident / Personne incarcérée', { DES: 1, TP: 1, PR: 1 }, 18, 'accident route voiture incarceree coince desincarceration avp collision'],
     ['hydro', 'Hydrocarbures sur la chaussée', { CH: 1 }, 10, 'huile essence hydrocarbures chaussee pollution'],
     ['inond', 'Inondation de cave ou de local', { TP: 1 }, 12, 'inondation eau cave fuite conduite degat'],
     ['asc', 'Personne bloquée dans un ascenseur', { PR: 1 }, 8, 'ascenseur bloque coince personne'],
-    ['ouvp', 'Ouverture de porte, personne en détresse', { PR: 1 }, 10, 'porte ouverture personne agee chute detresse'],
+    ['ouvp', 'Ouverture de porte / Personne en détresse', { PR: 1 }, 10, 'porte ouverture personne agee chute detresse'],
     ['gaz', 'Odeur de gaz', { CH: 1, TP: 1 }, 12, 'gaz odeur fuite'],
     ['brous', 'Feu de broussailles ou de champ', { TP: 2 }, 15, 'feu incendie champ broussailles foret herbe'],
     ['arbre', 'Arbre tombé sur la chaussée', { TP: 1 }, 12, 'arbre branche tombe chaussee route tempete'],
-    ['anim', 'Animal en difficulté', { PR: 1 }, 8, 'animal chien chat sauvetage riviere'],
+    ['anim', 'Animal en difficulté', { PR: 1 }, 8, 'animal chien chat cygne sauvetage riviere arbre noyade'],
     ['n118', "Pas d'engagement, appel non fondé", {}, 0, 'non fonde faux appel renseignement rien'],
   ],
   '144': [
@@ -49,6 +49,7 @@ const MOT_SRC: Record<Poste, [string, string, Record<string, number>, number, st
     ['thor', 'Douleur thoracique', { AMB: 1, SMUR: 1 }, 12, 'douleur poitrine thoracique coeur infarctus'],
     ['avc', 'Suspicion d\'AVC', { AMB: 1, SMUR: 1 }, 12, 'avc attaque paralysie parole visage'],
     ['chute', 'Chute de personne âgée', { AMB: 1 }, 10, 'chute tombe personne agee hanche'],
+    ['chut', 'Chute', { AMB: 1 }, 10, 'chute tombe echelle escalier trebuche glisse hauteur'],
     ['avp', 'Accident de la route avec blessé', { AMB: 1, SMUR: 1 }, 14, 'accident route blesse scooter voiture moto avp pieton'],
     ['mal', 'Malaise', { AMB: 1 }, 8, 'malaise evanoui perte connaissance'],
     ['resp', 'Difficulté respiratoire', { AMB: 1 }, 10, 'respiration asthme essouffle detresse respiratoire'],
@@ -60,10 +61,10 @@ const MOT_SRC: Record<Poste, [string, string, Record<string, number>, number, st
     ['n144', "Pas d'engagement, conseil ou appel non fondé", {}, 0, 'non fonde conseil medecin rendez vous faux appel'],
   ],
   '117': [
-    ['camb', 'Cambriolage en cours', { PAT: 2, CHIEN: 1 }, 14, 'cambriolage vol effraction voleur'],
+    ['camb', 'Cambriolage en cours', { PAT: 2 }, 14, 'cambriolage vol effraction voleur'],
     ['volar', "Vol à l'arraché", { PAT: 1 }, 10, 'vol arrache sac telephone'],
-    ['accm', 'Accident, dégâts matériels', { PM: 1 }, 10, 'accident degats materiels constat accrochage'],
-    ['bag', 'Bagarre sur la voie publique', { PAT: 2 }, 10, 'bagarre rixe coups violence'],
+    ['accm', 'Accident / Dégâts matériels', { PM: 1 }, 10, 'accident degats materiels constat accrochage'],
+    ['bag', 'Bagarre', { PAT: 2 }, 10, 'bagarre rixe coups violence'],
     ['viod', 'Violences domestiques', { PAT: 2 }, 15, 'violence domestique conjugale dispute cris'],
     ['agrt', 'Agression dans les transports publics', { PAT: 2 }, 12, 'agression bus tram transports tpg'],
     ['ivre', 'Personne ivre ou perturbatrice', { PM: 1 }, 8, 'ivre alcool perturbateur'],
@@ -72,6 +73,8 @@ const MOT_SRC: Record<Poste, [string, string, Record<string, number>, number, st
     ['arme', 'Personne armée menaçante', { BRI: 1, PAT: 2 }, 15, 'arme couteau pistolet menace'],
     ['ctr', 'Véhicule à contresens', { MOTO: 1, PAT: 1 }, 10, 'contresens autoroute circulation'],
     ['susp', 'Individu suspect', { PAT: 1 }, 8, 'suspect rode individu louche'],
+    ['const', 'Constat', { PM: 1 }, 8, 'constat litige accrochage parti fuite refuse tiers'],
+    ['indes', 'Indésirable', { PM: 1 }, 8, 'indesirable alcoolise perturbateur mendiant faire descendre sortir client'],
     ['fuite', 'Délit de fuite', { PAT: 1 }, 10, 'delit fuite accident parti renverse plaque'],
     ['etal', "Vol à l'étalage", { PM: 1 }, 8, 'vol etalage magasin vigile retenu supermarche'],
     ['vand', 'Dommages à la propriété', { PM: 1 }, 8, 'vandalisme dommages degradation casse tags vitre'],
@@ -92,9 +95,12 @@ export const MINOR = ['f_pou', 'inond', 'f_veh', 'brous', 'fumee', 'arbre'];
 /** Précision demandée après le motif, pour certains motifs. */
 const VEH = ['VL seul', 'VL / VL', 'VL / PL', 'VL / 2 roues', 'VL / piéton', 'Bus ou tram impliqué'];
 export const PREC: Record<string, string[]> = {
-  inc: VEH, avp: VEH, accm: VEH,
+  inc: [...VEH, 'PL seul', 'PL / 2 roues', 'PL / piéton'], avp: VEH, accm: VEH,
+  anim: ['Chute dans l\'eau', 'Noyade', 'Sur un arbre'],
+  const: ['Litige', 'Fuite'],
+  indes: ['Transports publics', 'Commerce'],
   f_veh: ['Voiture', 'Poids lourd', 'Bus', 'Deux-roues'],
-  f_app: ['Cuisine', 'Chambre ou salon', "Cage d'escalier", 'Cave', 'Inconnu'],
+  f_app: ['Cuisine', 'Chambre ou salon', "Cage d'escalier", 'Cave', 'Balcon', 'Autre', 'Inconnu'],
   chute: ['Domicile', 'Voie publique', 'EMS ou foyer'],
   mal: ['Voie publique', 'Domicile', 'Transports publics', 'Commerce'],
   bag: ['Rue', 'Bar ou établissement', 'Transports publics'],
@@ -158,13 +164,15 @@ export const QM: Record<string, Record<string, string[]>> = {
   ctr: { desc: ['Quel type de véhicule ? Quelle couleur ?'] },
   excv: { desc: ['Quel type de véhicule ? Vous avez la plaque ?'] },
   fuite: { desc: ['Vous avez la plaque ou la description du véhicule ?'] },
+  const: { desc: ["Vous avez la plaque ou la description de l'autre véhicule ?", "Pouvez-vous décrire l'autre conducteur ?"] },
+  indes: { desc: ['Pouvez-vous décrire la personne ?', 'À quoi ressemble cette personne ?'] },
   escr: { desc: ['Pouvez-vous décrire la personne qui doit venir ?'] },
   stup: { desc: ['Pouvez-vous décrire les personnes ?'] },
   conv: { age: ["Quel âge a l'enfant ?", 'Il a quel âge ?'] },
   accou: { cons: ['Elle est consciente ? Elle respire bien ?'], age: ['Quel âge a-t-elle ? Premier bébé ?'] },
 };
 /** Questions qui n'ont pas de sens pour ce motif. */
-export const QCACHE: Record<string, string[]> = { disp: ['arme'], tap: ['arme'], accm: ['arme'], ctr: ['arme'], excv: ['arme'], fuite: ['arme'], escr: ['arme'], n117: ['arme'], susp: [] };
+export const QCACHE: Record<string, string[]> = { disp: ['arme'], tap: ['arme'], accm: ['arme'], ctr: ['arme'], const: ['arme'], excv: ['arme'], fuite: ['arme'], escr: ['arme'], n117: ['arme'], susp: [] };
 /** Information indispensable : si on ne l'a pas demandée, les équipes la réclament. */
 export const REQ: Record<string, string> = {
   disp: 'desc', volar: 'desc', camb: 'desc', agrt: 'desc', susp: 'desc', fuite: 'desc', stup: 'desc', arme: 'arme', viod: 'arme',
@@ -178,7 +186,7 @@ export const INFO_DEM: Record<string, string> = {
   det: "On a besoin de précisions sur ce qui se passe sur place.",
 };
 /** Motifs où l'appelant n'a aucune raison de paniquer. */
-export const CALMES = ['n118', 'n144', 'n117', 'etal', 'vand', 'tap', 'accm', 'ivre', 'susp', 'hydro', 'alarm', 'fumee', 'anim', 'arbre', 'f_pou'];
+export const CALMES = ['n118', 'n144', 'n117', 'const', 'indes', 'etal', 'vand', 'tap', 'accm', 'ivre', 'susp', 'hydro', 'alarm', 'fumee', 'anim', 'arbre', 'f_pou'];
 export type Partenaire = Poste | 'SIG' | 'TPG' | 'PRESSE';
 /** Phrase d'accueil de l'opérateur. */
 export const ACCUEIL: Record<Poste, string> = { '118': "118 pompiers, j'écoute ?", '144': "144 urgences sanitaires, j'écoute ?", '117': "Police, 117, j'écoute ?" };
@@ -275,6 +283,8 @@ export interface Scenario {
   /** L'appelant est lui-même la personne concernée (on lui dit « vous »). */
   moi?: boolean;
   xf?: boolean;
+  /** Moyens en plus du départ-type, que l'appel justifie (ex. maître-chien si les auteurs se cachent). */
+  plus?: Record<string, number>;
   /** Poids de base au tirage (1 par défaut, plus petit = plus rare). */
   w?: number;
 }

@@ -332,6 +332,8 @@ export function engage() {
   const p = S.poste, c = S.A[p]; if (!c || !(c.sel.size || c.att.size) || !c.addrSel) return;
   const a = c.addrSel;
   const I: Inter = { id: c.id, p, c, target: a.p, ch: a, units: [], parts: [], t0: S.now, pen: {}, st: 'run', pa: partenairesRequis(c) };
+  // Moyens supplémentaires que l'appel justifiait (réclamés en renfort s'ils manquent)
+  if (c.tpl.plus && c.motif === c.tpl.m) I.extra = { ...c.tpl.plus };
   I.pa144 = !!c.tpl.pa?.includes('144') && c.p !== '144' && !I.pa.includes('144');
   S.inters.push(I);
   [...c.sel].forEach((id) => send(U[id], I));
@@ -626,7 +628,7 @@ function upInter(I: Inter) {
     const chef = on[0].id; I.chef = chef;
     I.arr = true; radio(I.p, `Sur place, ${fmtA(I.ch)}.`, undefined, chef);
     if (isNul(m.id)) { I.pen.nul = 1; radio(I.p, 'Rien à signaler sur place, appel non fondé. On rentre.', 'warn', chef); close(I); return; }
-    const mi = missing(m.need, us);
+    const mi = missing(besoin(I), us);
     if (mi.length) {
       I.pen.miss = mi.reduce((s, [, n]) => s + n, 0);
       const t = `Demande de renfort : ${mi.map(([k, n]) => n + ' × ' + TY[k][0]).join(', ')}.`;
@@ -650,7 +652,7 @@ function upInter(I: Inter) {
     }
     // Parfois le feu est plus important que prévu
     if (/^f_|brous/.test(m.id) && Math.random() < 0.2) {
-      I.extra = { TP: 1 };
+      I.extra = { ...I.extra, TP: (I.extra?.TP || 0) + 1 };
       const t = 'Feu plus important que prévu, demandons 1 × Tonne-pompe.';
       radio(I.p, t, 'urgent', chef); demande(I, 'moyens', t);
     }
@@ -684,7 +686,7 @@ function scoreOf(I: Inter) {
   if (I.pen.rappel) { s -= 10; why.push("l'appelant a dû rappeler (−10)"); }
   if (c.lien != null) { s -= 30; why.push('doublon : il fallait rattacher à l\'intervention existante (−30)'); }
   if (I.pen.nul) { s -= 50; why.push('moyens engagés pour un appel non fondé (−50)'); }
-  const need = Object.values(m.need).reduce((a, b) => a + b, 0), ex = I.units.length - need;
+  const need = Object.values(besoin(I)).reduce((a, b) => a + b, 0), ex = I.units.length - need;
   if (ex > 0 && !I.pen.nul) { const x = Math.min(20, ex * 5); s -= x; why.push(`${ex} moyen(s) en trop (−${x})`); }
   if (MINOR.includes(m.id) && I.units.some((id) => U[id].t === 'VOL')) { s += 10; why.push('volontaires engagés, les pros restent libres (+10)'); }
   if (I.parts.includes('PRESSE')) { s += 10; why.push('porte-parole prévenu (+10)'); }

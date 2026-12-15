@@ -39,12 +39,23 @@
   #exp textarea{min-height:320px;font-family:monospace;font-size:13px}
   #exp .bt{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
   h2{font-size:17px;margin:26px 0 8px}
+  .voir{font-size:13px;padding:4px 10px}
+  .scs{margin:10px 0 0;display:grid;gap:8px}
+  .sc{background:#0e151a;border:1px solid #22303a;border-radius:8px;padding:10px 12px;font-size:14px}
+  .sc .o{font-size:15px;margin:0 0 6px} .sc .o b{color:#9fb0bc;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em;margin-right:6px}
+  .tags{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 6px} .tag{font-size:12px;border-radius:5px;padding:1px 7px;background:#1b2730;color:#c6d3dc}
+  .tag.st2{background:#5a1d1a} .tag.st1{background:#4d3b12} .tag.pr{background:#16324f}
+  .sc dl{margin:0;display:grid;grid-template-columns:150px 1fr;gap:3px 10px} .sc dt{color:#9fb0bc} .sc dd{margin:0}
+  .sc dd span{display:block} .sc dd span+span{color:#b5c4ce}
+  .sc .d{color:#9fb0bc;font-size:13px;margin:6px 0 0}
+  .lien{color:#4a8ef5}
 </style>
 </head>
 <body>
 <main>
   <h1>Motifs d'appel</h1>
-  <p class="aide">Tous les motifs du jeu, avec leurs sous-types et les moyens envoyés par défaut. Tu peux retirer ou ajouter un motif ou un sous-type et laisser un commentaire. Tes modifications restent dans ce navigateur. Quand tu as fini, clique sur « Exporter » et colle le texte dans le chat : je les appliquerai dans le jeu.</p>
+  <p class="aide"><a class="lien" href="../">← Retour au jeu</a></p>
+  <p class="aide">Tous les motifs du jeu, avec leurs sous-types, les moyens envoyés par défaut et les appels écrits pour chacun (bouton « Voir les appels »). Tu peux retirer ou ajouter un motif ou un sous-type et laisser un commentaire. Tes modifications restent dans ce navigateur. Quand tu as fini, clique sur « Exporter » et colle le texte dans le chat : je les appliquerai dans le jeu.</p>
   <div class="tabs"><button data-p="118">118 Pompiers</button><button data-p="144">144 Sanitaire</button><button data-p="117">117 Police</button><span class="sp"></span><button id="raz">Tout annuler</button><button class="go" id="export">Exporter</button></div>
   <div id="liste"></div>
   <div class="ajout"><input id="nvnom" placeholder="Nom d'un nouveau motif (ex. Feu de cheminée)"><button id="nvadd">+ Ajouter le motif</button></div>
@@ -52,6 +63,6 @@
   <textarea id="gen" placeholder="Remarques sur l'ensemble des motifs de ce poste…"></textarea>
 </main>
 <div id="exp"><div><b>Tes modifications</b><p class="aide">Le texte est copié. Colle-le dans le chat.</p><textarea id="exptxt" readonly></textarea><div class="bt"><button id="copie">Copier à nouveau</button><button class="go" id="expx">Fermer</button></div></div></div>
-<script type="module" src="./src/motifs-edit.ts"></script>
+<script type="module" src="../src/motifs-edit.ts"></script>
 </body>
 </html>
