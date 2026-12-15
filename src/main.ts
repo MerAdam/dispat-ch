@@ -3,7 +3,7 @@ import { chargerLieux } from './data/lieux';
 import { chargerReseau } from './routage';
 import { construireBases } from './data/bases';
 import * as jeu from './jeu';
-import { S, step, installerBases, tickAppel } from './jeu';
+import { S, step, installerBases, tickAppel, tickLigne } from './jeu';
 import { creerCarte, dessinerUnites } from './carte';
 import { brancherUI, renderAll, hud, showIntro } from './ui';
 
@@ -25,7 +25,7 @@ async function demarrer() {
   let last = performance.now(), acc = 1;
   const loop = (t: number) => {
     const dt = Math.min(0.25, (t - last) / 1000); last = t;
-    if (S.run && !S.pause) { S.now += dt * S.sp; S.real += dt; step(); tickAppel(dt); }
+    if (S.run && !S.pause) { S.now += dt * S.sp; S.real += dt; step(); tickAppel(dt); tickLigne(); }
     dessinerUnites();
     acc += dt; if (acc > 0.3) { acc = 0; hud(); }
     requestAnimationFrame(loop);

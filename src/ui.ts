@@ -1,9 +1,9 @@
 // Interface : postes, appels entrants, fenêtre d'appel, interventions, radio, écrans.
-import { POSTES, MOTL, MOT, PARTS, PN, NAME, TY, isNul, type Poste, type Partenaire } from './data/regles';
+import { POSTES, MOTL, MOT, PARTS, PN, NAME, TY, PREC, isNul, type Poste, type Partenaire } from './data/regles';
 import { fmtA, chercher, norm, G, type LngLat } from './data/lieux';
 import {
   S, U, UL, eta, dur, mins, clock, pickCall, ask, propose, engage, closeNo, renfort, raccrocher, demarrer, changerPoste,
-  questionsDispo, agir, missing, ev, rattacher, intersProches, appelerPartenaire, repondrePartenaire, finLigne, type Inter, type Appel,
+  questionsDispo, agir, missing, besoin, ev, rattacher, intersProches, appelerPartenaire, repondrePartenaire, finLigne, type Inter, type Appel,
 } from './jeu';
 import { LIGNE } from './data/regles';
 import { centrerSur, dessinerMarques, vueCanton, suivre, onArretSuivi } from './carte';
@@ -32,7 +32,7 @@ function renderVitesse() {
 function renderQueue() {
   const p = S.poste, busy = !!S.A[p];
   memoDyn($('#queue'), S.Q[p].length
-    ? S.Q[p].map((c) => `<button class="ring" data-pick="${c.id}" ${busy ? 'disabled' : ''}><span>${c.tpl.xf ? 'Transfert' : 'Appel ' + p}</span><b>${dyn('q' + c.id, dur(S.now - c.ring))}</b><em>${busy ? 'En attente' : 'Décrocher'}</em></button>`).join('')
+    ? S.Q[p].map((c) => `<button class="ring" data-pick="${c.id}" ${busy ? 'disabled' : ''}><span>${c.tpl.tpg ? 'Ligne TPG' : 'Appel ' + p}</span><b>${dyn('q' + c.id, dur(S.now - c.ring))}</b><em>${busy ? 'En attente' : 'Décrocher'}</em></button>`).join('')
     : `<p class="mute">Aucun appel en attente.</p>`);
 }
 function status(I: Inter) {
@@ -102,8 +102,8 @@ function ficheHTML(c: Appel) {
   const p = c.p;
   if (c.engaged) {
     const I = S.inters.find((I) => I.id === c.engaged)!;
-    return `<h3>Fiche</h3><dl><dt>Adresse</dt><dd class="ok">✓ ${esc(fmtA(I.ch))}</dd><dt>Motif</dt><dd>${esc(MOT[I.c.motif].l)}</dd>${infosHTML(c)}<dt>Départ</dt><dd>${I.units.join(', ')}</dd></dl>
-      <p class="info">${c.attache != null ? 'Appel rattaché.' : 'Départ engagé.'}${c.rassure ? '' : ' Dites à l\'appelant que les secours arrivent'} Vous pouvez encore poser des questions, puis raccrocher.</p>
+    return `<h3>Fiche</h3><dl><dt>Adresse</dt><dd class="ok">✓ ${esc(fmtA(I.ch))}</dd><dt>Motif</dt><dd>${esc(MOT[I.c.motif].l)}${I.c.prec ? ', ' + esc(I.c.prec) : ''}</dd>${infosHTML(c)}<dt>Départ</dt><dd>${I.units.join(', ')}</dd></dl>
+      <p class="info">${c.attache != null ? 'Appel rattaché.' : 'Départ engagé.'}${c.rassure ? '' : ' Dites à l\'appelant que les secours arrivent.'} Vous pouvez encore poser des questions, puis raccrocher.</p>
       <button class="go" id="racc2">Raccrocher</button>`;
   }
   const adr = c.addrSel
@@ -122,28 +122,48 @@ function ficheHTML(c: Appel) {
   else dep = `<p class="mute">Adresse et motif renseignés, le départ-type s'affiche ici.</p>`;
   const pres = c.addrSel ? intersProches(c.addrSel.p, p) : [];
   const ratt = pres.length ? `<div class="ratt"><b>Intervention${pres.length > 1 ? 's' : ''} en cours tout près</b>${pres.map(({ I, d }) => `<div><span>${esc(MOT[I.c.motif].l)}, ${esc(fmtA(I.ch))} <small>à ${d} m</small></span><button class="mini" data-ratt="${I.id}">Rattacher</button></div>`).join('')}<small>Même événement ? Rattachez l'appel au lieu d'engager un nouveau départ.</small></div>` : '';
-  return `<h3>Fiche</h3>${c.rappel ? '<p class="warnbox">Rappel : l\'appelant dit avoir déjà appelé.</p>' : ''}<dl><dt>Adresse</dt>${adr}${infosHTML(c)}</dl>${ratt}<h3>Motif</h3>${motifHTML(c)}${dep}
+  const prec = c.motif && PREC[c.motif]
+    ? `<div class="prec"><span>Précision</span>${PREC[c.motif].map((x) => `<button class="${c.prec === x ? 'on' : ''}" data-prec="${esc(x)}">${esc(x)}</button>`).join('')}</div>` : '';
+  return `<h3>Fiche</h3>${c.rappel ? '<p class="warnbox">Rappel : l\'appelant dit avoir déjà appelé.</p>' : ''}<dl><dt>Adresse</dt>${adr}${infosHTML(c)}</dl>${ratt}<h3>Motif</h3>${motifHTML(c)}${prec}${dep}
     <button class="sans" id="nul">✕ Clore sans suite <small>(faux appel, erreur, simple renseignement…)</small></button>`;
 }
 
 function renfortHTML() {
   const R = S.reinf!, I = R.I, p = I.p;
+  const us = I.units.map((id) => U[id]).filter((u) => u.I === I.id);
+  const manque = missing(besoin(I), [...us, ...[...R.sel].map((id) => U[id])]);
+  const demande = missing(besoin(I), us);
+  const recoIds = new Set(propose(Object.fromEntries(manque), I.target, p).filter((id) => !R.sel.has(id)));
+  const reco = (u: { id: string }) => recoIds.has(u.id);
+  const L = UL.filter((u) => u.po === p && u.st === 'dispo' && !R.sel.has(u.id))
+    .sort((a, b) => +reco(b) - +reco(a) || eta(a, I.target) - eta(b, I.target)).slice(0, 14);
   return `<header class="wh"><b>Renfort</b><span>${esc(MOT[I.c.motif].l)}, ${esc(fmtA(I.ch))}</span><button class="mini" id="rfx">Fermer</button></header>
   <div class="wb one"><div class="fiche">
-    <div class="mvs">${[...R.sel].map((id) => ligneMoyen(id, I.target, true)).join('') || '<p class="mute">Ajoutez des moyens ci-dessous.</p>'}</div>
-    ${ajoutMoyen(R.sel, I.target, p)}
+    ${demande.length ? `<p class="recobox">Demandé sur place : ${demande.map(([k, n]) => `${n} × ${esc(TY[k][0])}`).join(', ')}</p>` : '<p class="mute">Aucun moyen demandé par le chef d\'intervention.</p>'}
+    <h3>À envoyer</h3>
+    <div class="mvs">${[...R.sel].map((id) => ligneMoyen(id, I.target, true)).join('') || '<p class="mute">Cliquez sur un moyen ci-dessous pour l\'ajouter.</p>'}</div>
+    <h3>Disponibles</h3>
+    <div class="mvs">${L.map((u) => `<div class="mv add${reco(u) ? ' reco' : ''}" data-addu="${u.id}" title="Ajouter"><span class="tag p${u.po}">${u.t}</span><span>${u.id} <small>${esc(u.b.name)}${reco(u) ? ', recommandé' : ''}</small></span><i>${mmss(eta(u, I.target))}</i><b class="plus">+</b></div>`).join('') || '<p class="mute">Plus aucun moyen disponible.</p>'}</div>
     ${partsHTML(p, (q) => (I.parts.includes(q) ? 'checked disabled' : R.parts.has(q) ? 'checked' : ''))}
     <button class="go" id="rfgo" ${R.sel.size || R.parts.size ? '' : 'disabled'}>Envoyer le renfort</button>
   </div></div>`;
 }
 
 function ligneHTML() {
-  const L = S.ligne!;
-  return `<header class="wh"><b>☎ ${esc(LIGNE[L.q])}</b><span>${esc(MOT[L.I.c.motif].l)}</span><button class="racc" id="lfin">Raccrocher</button></header>
-  <div class="wb one"><div class="conv"><div class="chat" id="chat">${L.log.map((l) => `<p class="${l.w}">${esc(l.t)}</p>`).join('')}</div>
-  <div class="qs">${L.opts.map((o) => `<button data-rep="${esc(o)}">${esc(o)}</button>`).join('')}</div></div></div>`;
+  const L = S.ligne!, sonne = !L.log.length;
+  return `<header class="wh"><b>☎ ${esc(LIGNE[L.q])}</b><span class="${sonne ? 'sonne' : 'com'}">${sonne ? 'Ça sonne…' : L.fini ? 'Terminé, vous pouvez raccrocher' : 'En communication'}</span></header>
+  <div class="lb"><p class="mute">Pour : ${esc(MOT[L.I.c.motif].l)}, ${esc(L.I.ch.commune)}</p><div class="chat" id="lchat">${L.log.map((l) => `<p class="${l.w}">${esc(l.t)}</p>`).join('')}</div>
+  <div class="qs">${L.opts.map((o) => `<button data-rep="${esc(o)}">${L.etape === 0 ? 'Donner l\'adresse : ' : ''}${esc(o)}</button>`).join('')}</div>
+  <button class="racc" id="lfin">Raccrocher</button></div>`;
 }
-const PREV: Record<string, string> = { '117': 'Prévenir la police', '144': 'Prévenir le 144', '118': 'Prévenir les pompiers', SIG: 'Prévenir les SIG' };
+function renderLigne() {
+  const e = $('#ligne');
+  if (!S.ligne) { e.className = ''; memo(e, ''); return; }
+  e.className = 'on';
+  memo(e, ligneHTML());
+  const ch = $('#lchat'); if (ch) ch.scrollTop = ch.scrollHeight;
+}
+const PREV: Record<string, string> = { '117': 'Prévenir la police', '144': 'Prévenir le 144', '118': 'Prévenir les pompiers', SIG: 'Prévenir les SIG', TPG: 'Prévenir les TPG' };
 export function renderDemandes() {
   const L = S.demandes.filter((d) => d.I.p === S.poste);
   const e = $('#dem');
@@ -158,33 +178,32 @@ function etatMoyen(u: (typeof UL)[number], I: Inter) {
   return ETAT[u.st];
 }
 function detailHTML(I: Inter) {
-  const c = I.c, enAppel = !!S.A[S.poste];
-  return `<header class="wh"><b>Intervention</b><span>${esc(MOT[c.motif].l)}</span>
-    ${enAppel ? '<button class="mini" id="detx">Retour à l\'appel</button>' : '<button class="mini" id="detx">Fermer</button>'}</header>
-    <div class="wb one"><div class="fiche"><h3>Fiche d'appel</h3><dl><dt>Adresse</dt><dd class="ok">${esc(fmtA(I.ch))}</dd><dt>Motif</dt><dd>${esc(MOT[c.motif].l)}</dd>${infosHTML(c)}
+  const c = I.c;
+  return `<header class="wh"><b>Intervention</b><span>${esc(MOT[c.motif].l)}</span><button class="mini" id="detx">Fermer</button></header>
+    <div class="wb one"><div class="fiche"><h3>Fiche d'appel</h3><dl><dt>Adresse</dt><dd class="ok">${esc(fmtA(I.ch))}</dd><dt>Motif</dt><dd>${esc(MOT[c.motif].l)}${c.prec ? ', ' + esc(c.prec) : ''}</dd>${infosHTML(c)}
       <dt>Avisés</dt><dd>${I.parts.map((q) => PN[q]).join(', ') || '—'}</dd><dt>État</dt><dd>${dyn('st' + I.id, I.st === 'run' ? status(I) : 'Terminée')}</dd></dl>
       <h3>Moyens engagés</h3><div class="mvs">${I.units.map((id) => { const u = U[id]; return `<div class="mv det"><span class="tag p${u.po}">${u.t}</span><span>${u.id} <small>${esc(u.b.name)}</small></span><i>${dyn('m' + u.id, etatMoyen(u, I))}</i><button class="mini" data-suivre="${u.id}">${S.suivi === u.id ? 'Suivi' : 'Suivre'}</button></div>`; }).join('')}</div>
       ${I.st === 'run' ? `<button class="go" data-rf="${I.id}">Renforcer</button>` : ''}</div></div>`;
 }
 
+/** Fenêtre du détail d'intervention ou du renfort (à côté de l'appel, pas à sa place). */
+function renderDet() {
+  const w = $('#detw') as HTMLElement & { _det?: number; _h?: string };
+  const I = S.det != null ? S.inters.find((I) => I.id === S.det) : null;
+  w.className = S.reinf || I ? 'on' : '';
+  $('#mapw').classList.toggle('avecdet', !!(S.reinf || I));
+  if (S.reinf) { w._det = undefined; const st = w.querySelector('.fiche')?.scrollTop ?? 0; w._h = ''; w.innerHTML = renfortHTML(); const f = w.querySelector('.fiche'); if (f) f.scrollTop = st; return; }
+  if (!I) { w._det = undefined; w._h = ''; w.innerHTML = ''; return; }
+  // Garder la position de défilement quand la fiche se met à jour
+  const neuf = w._det !== I.id, st = w.querySelector('.fiche')?.scrollTop ?? 0;
+  memoDyn(w, detailHTML(I)); w._det = I.id;
+  const fi2 = w.querySelector('.fiche'); if (fi2) fi2.scrollTop = neuf ? 0 : st;
+}
 export function renderWin() {
   const w = $('#win'), c = S.A[S.poste];
-  const I = S.det != null ? S.inters.find((I) => I.id === S.det) : null;
-  w.className = S.ligne ? 'on renf' : S.reinf ? 'on renf' : I ? 'on det' : c ? 'on' + (S.reduit ? ' reduit' : '') : '';
-  if (S.ligne) { (w as HTMLElement & { _h?: string })._h = ''; w.innerHTML = ligneHTML(); const ch = $('#chat'); if (ch) ch.scrollTop = ch.scrollHeight; return; }
-  if (I && !S.reinf) {
-    // Garder la position de défilement quand la fiche se met à jour
-    const fi = w.querySelector('.fiche');
-    const neuf = (w as HTMLElement & { _det?: number })._det !== I.id;
-    const st = fi?.scrollTop ?? 0;
-    memoDyn(w, detailHTML(I)); (w as HTMLElement & { _det?: number })._det = I.id;
-    const fi2 = w.querySelector('.fiche');
-    if (fi2) fi2.scrollTop = neuf ? 0 : st;
-    return;
-  }
-  (w as HTMLElement & { _det?: number })._det = undefined;
+  renderDet(); renderLigne();
+  w.className = c ? 'on' + (S.reduit ? ' reduit' : '') : '';
   (w as HTMLElement & { _h?: string })._h = '';
-  if (S.reinf) { w.innerHTML = renfortHTML(); return; }
   if (!c) { w.innerHTML = ''; return; }
   const qs = questionsDispo(c);
   const focus = document.activeElement as HTMLInputElement | null;
@@ -192,7 +211,7 @@ export function renderWin() {
   w.innerHTML = `<header class="wh"><b>Appel ${c.p}</b><span id="ctime">${dur(S.now - c.pick!)}</span>
     <button class="mini" id="red">${S.reduit ? 'Agrandir' : 'Réduire'}</button><button class="racc" id="racc">Raccrocher</button></header>
     <div class="wb"><div class="conv"><div class="chat" id="chat">${c.log.map((l) => `<p class="${l.w}">${esc(l.t)}</p>`).join('')}</div>
-    <div class="qs">${qs.map(([id, l]) => `<button data-ask="${id}" class="${id === 'rassure' ? 'hl' : ''}">${l}</button>`).join('')}</div></div>
+    <div class="qs">${qs.map(([id, l]) => `<button data-ask="${id}" class="${id === 'rassure' ? 'hl' : id === 'calmer' ? 'hl calm' : ''}">${l}</button>`).join('')}</div></div>
     <div class="fiche">${ficheHTML(c)}</div></div>`;
   const ch = $('#chat'); if (ch) ch.scrollTop = ch.scrollHeight;
   if (fid) { const e = document.getElementById(fid) as HTMLInputElement | null; if (e) { e.focus(); if (pos != null && e.setSelectionRange) e.setSelectionRange(pos, pos); } }
@@ -207,7 +226,7 @@ export function hud() {
   $('#clk').textContent = clock(S.now); $('#sc').textContent = S.score + ' pts';
   const ct = $('#ctime'), c = S.A[S.poste]; if (ct && c) ct.textContent = dur(S.now - c.pick!);
   renderTabs(); renderQueue(); renderInters(); renderRes(); renderDemandes(); dessinerMarques();
-  if (S.det != null && !S.reinf) renderWin();
+  if (S.det != null && !S.reinf) renderDet();
 }
 
 /* ---------- Saisie d'adresse ---------- */
@@ -243,7 +262,7 @@ export function brancherUI() {
   rendreRadioAjustable();
 
   const w = $('#win');
-  w.addEventListener('click', (e) => {
+  const clic = (e: MouseEvent) => {
     const t = e.target as HTMLElement, c = S.A[S.poste];
     const q = t.closest<HTMLElement>('[data-ask]'); if (q) { ask(q.dataset.ask!); return; }
     const li = t.closest<HTMLElement>('[data-a]'); if (li && c) { choisirAdresse(c, +li.dataset.a!); return; }
@@ -256,13 +275,13 @@ export function brancherUI() {
       return;
     }
     const mo = t.closest<HTMLElement>('[data-mot]');
-    if (mo && c) { c.motif = mo.dataset.mot!; c.motTxt = ''; agir(c); renderWin(); if (!c.motif) $('#mtxt')?.focus(); return; }
+    if (mo && c) { c.motif = mo.dataset.mot!; c.motTxt = ''; c.prec = undefined; agir(c); renderWin(); if (!c.motif) $('#mtxt')?.focus(); return; }
     const bid = t.closest('button')?.id || '';
     const rp = t.closest<HTMLElement>('[data-rep]'); if (rp) { repondrePartenaire(rp.dataset.rep!); return; }
     if (bid === 'lfin') { finLigne(); return; }
     const ra = t.closest<HTMLElement>('[data-ratt]'); if (ra) { rattacher(+ra.dataset.ratt!); return; }
     const rm = t.closest<HTMLElement>('[data-rm]');
-    if (rm) { (S.reinf ? S.reinf.sel : c!.sel).delete(rm.dataset.rm!); renderWin(); return; }
+    if (rm) { if (rm.closest('#detw') && S.reinf) S.reinf.sel.delete(rm.dataset.rm!); else c?.sel.delete(rm.dataset.rm!); renderWin(); return; }
     if (bid === 'adrmod' && c) { c.adrTxt = c.addrSel ? `${c.addrSel.rue} ${c.addrSel.num}`.trim() : ''; c.addrSel = null; renderWin(); dessinerMarques(); $('#adr')?.focus(); return; }
     if (bid === 'eng') engage();
     if (bid === 'nul') closeNo();
@@ -272,13 +291,17 @@ export function brancherUI() {
     if (bid === 'detx') { S.det = null; renderAll(); }
     const rfw = t.closest<HTMLElement>('[data-rf]'); if (rfw) { ouvrirRenfort(+rfw.dataset.rf!); return; }
     if (bid === 'rfgo') renfort();
-  });
-  w.addEventListener('change', (e) => {
+    const au = t.closest<HTMLElement>('[data-addu]'); if (au && S.reinf) { S.reinf.sel.add(au.dataset.addu!); renderDet(); return; }
+    const pr = t.closest<HTMLElement>('[data-prec]'); if (pr && c) { c.prec = c.prec === pr.dataset.prec ? undefined : pr.dataset.prec; agir(c); renderWin(); }
+  };
+  const change = (e: Event) => {
     const t = e.target as HTMLInputElement | HTMLSelectElement, c = S.A[S.poste];
-    if (t.id === 'add' && t.value) { (S.reinf ? S.reinf.sel : c!.sel).add(t.value); agir(c); renderWin(); return; }
-    if (t instanceof HTMLInputElement && t.dataset.part) { const set = S.reinf ? S.reinf.parts : c!.parts; const q = t.dataset.part as Partenaire; if (t.checked) set.add(q); else set.delete(q); agir(c); if (S.reinf) renderWin(); }
-    if (t.id === 'mot' && c) { c.motif = t.value; c.motTxt = ''; agir(c); renderWin(); }
-  });
+    const enRenfort = !!t.closest('#detw') && !!S.reinf;
+    if (t.id === 'add' && t.value) { (enRenfort ? S.reinf!.sel : c!.sel).add(t.value); agir(c); renderWin(); return; }
+    if (t instanceof HTMLInputElement && t.dataset.part) { const set = enRenfort ? S.reinf!.parts : c!.parts; const q = t.dataset.part as Partenaire; if (t.checked) set.add(q); else set.delete(q); agir(c); if (enRenfort) renderWin(); }
+    if (t.id === 'mot' && c) { c.motif = t.value; c.motTxt = ''; c.prec = undefined; agir(c); renderWin(); }
+  };
+  for (const el of [w, $('#detw'), $('#ligne')]) { el.addEventListener('click', clic); el.addEventListener('change', change); rendreDeplacable(el); }
   w.addEventListener('input', (e) => {
     const t = e.target as HTMLInputElement, c = S.A[S.poste]; if (!c) return;
     if (t.id === 'adr') { c.adrTxt = t.value; agir(c); suggestions(t.value); }
@@ -295,7 +318,7 @@ export function brancherUI() {
     const dp = t.closest<HTMLElement>('[data-dpart]');
     if (dp) {
       const d = S.demandes.find((d) => d.id === +dp.dataset.dpart!);
-      if (d) { if (S.A[S.poste]) S.reduit = true; appelerPartenaire(d); }
+      if (d && !S.ligne) appelerPartenaire(d);
       return;
     }
     const rf = t.closest<HTMLElement>('[data-rf]'); if (rf) { ouvrirRenfort(+rf.dataset.rf!); return; }
@@ -316,11 +339,28 @@ export function brancherUI() {
 
 function ouvrirRenfort(id: number) {
   const I = S.inters.find((I) => I.id === id); if (!I || I.st !== 'run') return;
-  // Propose d'office les moyens réclamés par le chef d'intervention
-  const us = I.units.map((id) => U[id]).filter((u) => u.I === I.id);
-  const need = Object.fromEntries(missing(MOT[I.c.tpl.m].need, us));
-  S.reinf = { I, sel: new Set(propose(need, I.target, I.p)), parts: new Set(), added: [] };
+  // Les moyens réclamés sont proposés en vert, le joueur choisit
+  S.reinf = { I, sel: new Set(), parts: new Set(), added: [] };
   renderWin(); centrerSur(I.target);
+}
+
+/** Les fenêtres se déplacent en les tirant par leur titre. */
+function rendreDeplacable(el: HTMLElement) {
+  el.addEventListener('pointerdown', (e) => {
+    const h = (e.target as HTMLElement).closest('.wh');
+    if (!h || (e.target as HTMLElement).closest('button')) return;
+    e.preventDefault();
+    const r = el.getBoundingClientRect(), par = el.offsetParent!.getBoundingClientRect();
+    const dx = e.clientX - r.left, dy = e.clientY - r.top;
+    const move = (ev: PointerEvent) => {
+      el.style.left = Math.max(0, Math.min(par.width - 80, ev.clientX - par.left - dx)) + 'px';
+      el.style.top = Math.max(0, Math.min(par.height - 40, ev.clientY - par.top - dy)) + 'px';
+      el.style.right = 'auto'; el.style.bottom = 'auto';
+    };
+    const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); };
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
+  });
+  el.addEventListener('pointerdown', () => { for (const o of document.querySelectorAll<HTMLElement>('#win, #detw, #ligne')) o.style.zIndex = o === el ? '5' : '3'; });
 }
 
 /** Poignée pour changer la hauteur de la radio. */
@@ -343,7 +383,7 @@ export function showIntro() {
   const ov = $('#ov');
   ov.innerHTML = `<div class="card"><h1>dispat<i>CH</i></h1><p>Vous prenez le service à la centrale d'alarme du canton de Genève. Les appels arrivent, à vous de les traiter vite et juste.</p>
   <div class="posts"><div class="a"><b>118</b>Pompiers : feux, accidents, inondations, gaz.</div><div class="s"><b>144</b>Sanitaire : malaises, chutes, blessés.</div><div class="p"><b>117</b>Police : cambriolages, bagarres, circulation.</div></div>
-  <ol><li>Décrochez : la fenêtre d'appel s'ouvre. Posez les questions, elles s'enchaînent selon les réponses.</li><li>Tapez la rue et le numéro (par exemple « lausanne 45 ») et choisissez l'adresse.</li><li>Tapez un mot pour trouver le motif : le départ-type s'affiche, ajustez les moyens.</li><li>Engagez le départ, puis raccrochez. Ne laissez pas l'appelant attendre sans rien dire !</li><li>Écoutez la radio en bas : chaque message dit quel véhicule parle.</li></ol>
+  <ol><li>Décrochez : la fenêtre d'appel s'ouvre. Posez les questions, elles s'enchaînent selon les réponses.</li><li>Tapez la rue et le numéro (par exemple « lausanne 45 ») et choisissez l'adresse.</li><li>Tapez un mot pour trouver le motif : le départ-type s'affiche, ajustez les moyens.</li><li>Engagez le départ, dites à l'appelant que les secours arrivent, puis raccrochez. Un appelant paniqué doit d'abord être calmé.</li><li>Écoutez la radio en bas : chaque message dit quel véhicule parle.</li></ol>
   <p class="small">Astuce : pour les petits feux et les inondations, les volontaires (VOL) suffisent et laissent les pros disponibles.</p>
   <label><input type="checkbox" id="multi"> Les appels arrivent aussi sur les postes que je ne regarde pas (difficile)</label>
   <div class="row"><button class="go" id="start">Prendre le service</button></div>

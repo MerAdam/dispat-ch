@@ -57,6 +57,7 @@ export const G = {
   rues: [] as Rue[],
   stations: [] as Station[],
   hw: [] as Adresse[],
+  arrets: [] as { nom: string; tram: boolean; addr: Adresse }[],
   source: '',
 };
 
@@ -88,6 +89,13 @@ export async function chargerLieux(base: string) {
     const r: Rue = { i: G.rues.length, nom: ad.rue, commune: ad.commune, key: norm(ad.rue + ' ' + ad.commune), adr: [ad] };
     G.rues.push(r);
   }
+  // Arrêts TPG nommés : on peut les chercher comme une adresse (« arrêt cornavin »)
+  for (const ar of s.arrets || []) {
+    const ad: Adresse = { i: G.adresses.length, rue: `Arrêt ${ar.name}`, num: '', commune: ar.commune || 'Genève', p: [ar.lon, ar.lat], rural: false, f: 8 | 32 };
+    G.adresses.push(ad);
+    G.arrets.push({ nom: ar.name, tram: !!ar.tram, addr: ad });
+    G.rues.push({ i: G.rues.length, nom: ad.rue, commune: ad.commune, key: norm(ad.rue + ' ' + ad.commune), adr: [ad] });
+  }
   G.source = a.meta?.date || '';
 }
 
@@ -109,10 +117,16 @@ export function adresseAuHasard(pool: Pool, lieu?: Lieu): Adresse {
 }
 export const lieuX = (a: Adresse): LieuX => ({ eau: a.eau ? (/^(le|la|les|l')/i.test(a.eau) ? a.eau.replace(/^Le /, 'le ').replace(/^La /, 'la ').replace(/^L'/, "l'") : a.eau) : undefined });
 
+/** Un arrêt TPG pour un appel de chauffeur (à défaut, une adresse près d'un arrêt). */
+export function arretAuHasard(): { nom: string; tram: boolean; addr: Adresse } {
+  if (G.arrets.length) return G.arrets[Math.floor(Math.random() * G.arrets.length)];
+  const a = adresseAuHasard('u', 'arret');
+  return { nom: a.rue, tram: false, addr: a };
+}
 /** Une autre adresse à moins de `m` mètres (pour un deuxième appelant). */
-export function adresseProche(p: LngLat, m: number, sauf?: Adresse): Adresse | null {
+export function adresseProche(p: LngLat, m: number, sauf?: Adresse, min = 60): Adresse | null {
   const cos = Math.cos((p[1] * Math.PI) / 180);
-  const L = G.adresses.filter((a) => !a.hw && a !== sauf && Math.hypot((a.p[0] - p[0]) * cos, a.p[1] - p[1]) * 111200 < m && Math.hypot((a.p[0] - p[0]) * cos, a.p[1] - p[1]) * 111200 > 60);
+  const L = G.adresses.filter((a) => { if (a.hw || a === sauf || !a.num) return false; const d = Math.hypot((a.p[0] - p[0]) * cos, a.p[1] - p[1]) * 111200; return d < m && d > min; });
   return L.length ? L[Math.floor(Math.random() * L.length)] : null;
 }
 
