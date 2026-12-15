@@ -131,7 +131,8 @@ export function locuteur(choix: number, genre?: 'h' | 'f'): { modele: string; lo
 /** mls déraille sur les interjections courtes (« Allô ? ») : on les adoucit pour cette voix. */
 function preparer(texte: string, modele?: string) {
   if (modele !== 'mls') return texte;
-  return texte.replace(/\b(allô|allo)\s*[?!]+\s*/gi, 'Allô, ').replace(/^(allô|oui|bonjour|bonsoir)\s*[,.]\s*/i, '');
+  // mls parle bizarrement avec les points d'exclamation : on les remplace par des points
+  return texte.replace(/\?\s*!+/g, '?').replace(/!+/g, '.').replace(/\b(allô|allo)\s*[?!]+\s*/gi, 'Allô, ').replace(/^(allô|oui|bonjour|bonsoir)\s*[,.]\s*/i, '');
 }
 export interface Reglage { locuteur: number; vitesse: number; variation?: number; modele?: string }
 let fileSynth: Promise<unknown> = Promise.resolve();

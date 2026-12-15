@@ -2,7 +2,7 @@
 import { POSTES, TY, MOT, SCEN, PN, fits, isNul, MINOR, QS, ACCUEIL, IMPATIENCE, RASSURER, REPONSE_OK, REPONSE_DEGEN, ATTENTE_ENGAGE, ATTENTE_FIN, CALMER, QV, QTU, QVO, QMOI, QM, QCACHE, REQ, INFO_DEM, CALMES, CALME_OK, CALME_KO, PANIQUE, RAPPEL_CONF, PREC, FERME_ROUTE, type Poste, type Partenaire, type Scenario, type LieuX } from './data/regles';
 import { G, adresseAuHasard, adresseProche, lieuX, fmtA, arretAuHasard, arretProche, type Adresse, type Base, type LngLat } from './data/lieux';
 import { SAVE, sauver } from './sauvegarde';
-import { METEOS, EVENEMENTS, heureBoost, type Meteo, type Evenement } from './data/ambiance';
+import { METEOS, EVENEMENTS, DIFFICULTES, meteoAuHasard, heureBoost, type Meteo, type Evenement } from './data/ambiance';
 import { tempsRoute, trajet, surTrajet, type Trajet } from './routage';
 import { DEMANDES_PART, BESOIN_PART, LIGNE } from './data/regles';
 
@@ -58,7 +58,7 @@ export interface Demande { id: number; I: Inter; type: 'moyens' | 'part' | 'info
 /** Appel sortant vers un partenaire : il pose des questions, on répond. */
 export interface Ligne2 { I: Inter; q: Partenaire; /** Rappel de l'appelant pour lui poser cette question. */ appelant?: string; etape: number; log: Ligne[]; opts: string[]; err: number; /** Texte tapé par l'opérateur (adresse, besoin, ligne, véhicule). */ txt?: string; txt2?: string; /** Heure réelle (ms) où le partenaire décroche. */ dec: number; fini?: boolean }
 export interface Bilan { l: string; a: string; s: number; why: string[]; p: Poste }
-export interface MsgRadio { t: number; m: string; k?: 'ok' | 'warn'; de: string; p: Poste }
+export interface MsgRadio { t: number; m: string; k?: 'ok' | 'warn' | 'urgent'; de: string; p: Poste }
 
 export const U: Record<string, Unite> = {};
 export const UL: Unite[] = [];
@@ -85,6 +85,10 @@ export const S = {
   /** Véhicule suivi par la carte. */
   suivi: null as string | null,
   meteo: METEOS[0] as Meteo,
+  /** Température de base et vent du service. */
+  temp: 15, vent: 10,
+  /** Multiplicateur du nombre d'appels (difficulté). */
+  diff: 1,
   /** Gros événement en cours, et réglage choisi dans le menu. */
   evt: null as null | (Evenement & { fin: number }),
   evtMode: 'alea' as string,
@@ -596,7 +600,7 @@ function upInter(I: Inter) {
   if (I.infoA && S.now > I.infoA) {
     I.infoA = undefined;
     const q = REQ[I.c.tpl.m];
-    if (!I.c.asked.has(q)) { radio(I.p, INFO_DEM[q], 'warn', I.units[0] || 'CTA'); demande(I, 'info', INFO_DEM[q], undefined, q); }
+    if (!I.c.asked.has(q)) { radio(I.p, `Merci de rappeler l'appelant. ${INFO_DEM[q]}`, 'urgent', I.units[0] || 'CTA'); demande(I, 'info', INFO_DEM[q], undefined, q); }
   }
   S.demandes = S.demandes.filter((d) => !(d.I === I && d.type === 'info' && I.c.asked.has(d.info!)));
   if (I.confA && I.confA > 0 && S.now > I.confA) { if (!I.arr) rappelConf(I); else I.confA = -1; }
@@ -617,12 +621,12 @@ function upInter(I: Inter) {
     if (mi.length) {
       I.pen.miss = mi.reduce((s, [, n]) => s + n, 0);
       const t = `Demande de renfort : ${mi.map(([k, n]) => n + ' × ' + TY[k][0]).join(', ')}.`;
-      radio(I.p, t, 'warn', chef); demande(I, 'moyens', t);
+      radio(I.p, t, 'urgent', chef); demande(I, 'moyens', t);
     }
     // Aucun blessé signalé au téléphone, mais l'équipe sur place peut en trouver un
     if (I.pa144 && !I.parts.includes('144')) {
       const reel = [reponse(I.c, 'vict'), reponse(I.c, 'quoi')].some((t) => t && parleBlesse(t));
-      if (reel || Math.random() < 0.35) { I.pa.push('144'); radio(I.p, pick1(['On a un blessé sur place, faites venir le 144.', 'Une personne blessée ici, il nous faut une ambulance.']), 'warn', chef); }
+      if (reel || Math.random() < 0.35) { I.pa.push('144'); radio(I.p, pick1(['On a un blessé sur place, faites venir le 144.', 'Une personne blessée ici, il nous faut une ambulance.']), 'urgent', chef); }
     }
     for (const q of I.pa.filter((q) => !I.parts.includes(q))) {
       const t = `Prévenir ${PN[q]} (${besoinPart(I, q).toLowerCase()}).`;
@@ -639,7 +643,7 @@ function upInter(I: Inter) {
     if (/^f_|brous/.test(m.id) && Math.random() < 0.2) {
       I.extra = { TP: 1 };
       const t = 'Feu plus important que prévu, demandons 1 × Tonne-pompe.';
-      radio(I.p, t, 'warn', chef); demande(I, 'moyens', t);
+      radio(I.p, t, 'urgent', chef); demande(I, 'moyens', t);
     }
   }
   // Les demandes de moyens disparaissent quand les moyens sont engagés
@@ -694,7 +698,7 @@ function close(I: Inter) {
   S.done.push({ l: MOT[I.c.tpl.m].l, a: fmtA(I.c.addr), s: r.s, why: r.why, p: I.p });
   radio(I.p, `Fin d'intervention « ${MOT[I.c.tpl.m].l} », on rentre. (${r.s} pts)`, 'ok', I.chef || I.units[0] || 'CTA');
 }
-export function radio(p: Poste, m: string, k?: 'ok' | 'warn', de = 'CTA') {
+export function radio(p: Poste, m: string, k?: 'ok' | 'warn' | 'urgent', de = 'CTA') {
   S.radio[p].unshift({ t: S.now, m, k, de, p });
   S.radio[p].length = Math.min(S.radio[p].length, 60);
   ev.radio(p);
@@ -706,7 +710,7 @@ export function step() {
     if (!S.multi && p !== S.poste) continue;
     if (S.now >= S.next[p]) {
       if (S.Q[p].length < (S.evt ? 5 : 3) && !(Math.random() < 0.25 && doublon(p))) newCall(p);
-      const rythme = heureBoost(Math.floor((S.now % 86400) / 3600)).rythme * S.meteo.rythme * (S.evt?.rythme || 1);
+      const rythme = heureBoost(Math.floor((S.now % 86400) / 3600)).rythme * S.meteo.rythme * (S.evt?.rythme || 1) * S.diff;
       S.next[p] = S.now + rnd(150, 320) / rythme;
     }
   }
@@ -729,9 +733,11 @@ export function step() {
 }
 
 /** Prise de service sur un poste, avec les moyens achetés pour de bon. */
-export function demarrer(p: Poste, o: { heure: number; meteo: string; evt: string }) {
+export function demarrer(p: Poste, o: { heure: number; meteo: string; evt: string; diff?: string }) {
   S.poste = p; S.multi = false; S.run = true;
-  S.now = o.heure * 3600; S.meteo = METEOS.find((m) => m.id === o.meteo) || METEOS[0];
+  S.now = o.heure * 3600; S.meteo = o.meteo === 'alea' ? meteoAuHasard() : METEOS.find((m) => m.id === o.meteo) || METEOS[0];
+  S.temp = rnd(S.meteo.t[0], S.meteo.t[1]); S.vent = Math.round(rnd(S.meteo.v[0], S.meteo.v[1]));
+  S.diff = DIFFICULTES.find((d) => d.id === o.diff)?.rythme ?? 1;
   S.evtMode = o.evt; S.evtA = o.evt === 'aucun' ? 0 : S.now + rnd(12, 35) * 60;
   if (o.evt === 'alea' && Math.random() < 0.35) S.evtA = 0;
   for (const [t, n] of Object.entries(SAVE.moyens[p])) for (let i = 0; i < n; i++) ajouterMoyen(t, p);

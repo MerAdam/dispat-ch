@@ -11,7 +11,7 @@ import { dire, bip, initSon, couperVoix } from './son';
 import { PIPER, chargerPiper } from './piper';
 import { SAVE, PERMANENTS, acheterPermanent } from './sauvegarde';
 import { COMPTE, connecter, connecterAvec, deconnecter, FOURNISSEURS } from './compte';
-import { METEOS, EVENEMENTS } from './data/ambiance';
+import { METEOS, EVENEMENTS, DIFFICULTES } from './data/ambiance';
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector(s) as T;
 const esc = (s: unknown) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
@@ -281,8 +281,13 @@ export function renderAll() {
 }
 export function hud() {
   $('#clk').textContent = clock(S.now); $('#sc').textContent = S.score + ' pts';
-  const am = `${S.meteo.nom}${S.evt ? ` · ${S.evt.nom}` : ''}`, ae = $('#amb');
+  // En haut : seulement l'événement en cours ; la météo est au milieu (symbole, température, vent)
+  const am = S.evt ? S.evt.nom : '', ae = $('#amb');
   if (ae.textContent !== am) { ae.textContent = am; ae.className = S.evt ? 'evt' : ''; }
+  const h = (S.now % 86400) / 3600, nuit = h < 6.5 || h >= 20;
+  const temp = Math.round(S.temp + 3 * Math.cos(((h - 15) / 24) * 2 * Math.PI) - 1);
+  const mt = `${S.meteo.id === 'clair' && nuit ? '🌙' : S.meteo.ico} ${temp} °C · 💨 ${S.vent} km/h`, me = $('#meteo');
+  if (me.textContent !== mt) { me.textContent = mt; me.title = S.meteo.nom; }
   const ct = $('#ctime'), c = S.A[S.poste]; if (ct && c) ct.textContent = dur(S.now - c.pick!);
   renderTabs(); renderQueue(); renderInters(); renderRes(); renderDemandes(); dessinerMarques();
   if (S.det != null && !S.reinf) renderDet();
@@ -470,7 +475,7 @@ function rendreRadioAjustable() {
 }
 
 /* ---------- Écrans ---------- */
-const choix: { heure: number; meteo: string; evt: string } = { heure: 8, meteo: 'clair', evt: 'alea', ...JSON.parse(localStorage.getItem('dispatch.choix') || '{}') };
+const choix: { heure: number; meteo: string; evt: string; diff: string } = { heure: 8, meteo: 'alea', evt: 'alea', diff: 'normal', ...JSON.parse(localStorage.getItem('dispatch.choix') || '{}') };
 let choixPoste: Poste = (localStorage.getItem('dispatch.poste') as Poste) || '118';
 const SOUS: Record<Poste, [string, string]> = { '118': ['Pompiers', 'Feu, sauvetage, technique'], '144': ['Ambulances', 'Urgences sanitaires'], '117': ['Police', 'Sécurité, circulation'] };
 const COUL: Record<Poste, string> = { '118': '#e5392e', '144': '#f2c230', '117': '#4a8ef5' };
@@ -491,9 +496,10 @@ export function showIntro() {
     <div class="mpostes" role="group" aria-label="Poste">${POSTES.map((q) => `<button data-poste="${q}" class="${q === p ? 'on' : ''}" style="--c:${COUL[q]}" aria-pressed="${q === p}"><b>${q}</b><span>${SOUS[q][0]}</span></button>`).join('')}</div>
     <div class="mopts">
       <label>Début du service<select id="mheure">${Array.from({ length: 24 }, (_, h) => `<option value="${h}" ${h === choix.heure ? 'selected' : ''}>${String(h).padStart(2, '0')}:00</option>`).join('')}</select></label>
-      <label>Météo<select id="mmeteo">${METEOS.map((m) => `<option value="${m.id}" ${m.id === choix.meteo ? 'selected' : ''}>${m.nom}</option>`).join('')}</select></label>
-      <label>Gros événement<select id="mevt"><option value="alea" ${choix.evt === 'alea' ? 'selected' : ''}>Peut-être (surprise)</option><option value="aucun" ${choix.evt === 'aucun' ? 'selected' : ''}>Aucun</option>${EVENEMENTS.map((e) => `<option value="${e.id}" ${e.id === choix.evt ? 'selected' : ''}>${e.nom}</option>`).join('')}</select></label>
+      <label>Météo<select id="mmeteo"><option value="alea" ${choix.meteo === 'alea' ? 'selected' : ''}>Aléatoire</option>${METEOS.map((m) => `<option value="${m.id}" ${m.id === choix.meteo ? 'selected' : ''}>${m.nom}</option>`).join('')}</select></label>
+      <label>Gros événement<select id="mevt"><option value="alea" ${choix.evt === 'alea' ? 'selected' : ''}>Aléatoire</option><option value="aucun" ${choix.evt === 'aucun' ? 'selected' : ''}>Aucun</option>${EVENEMENTS.map((e) => `<option value="${e.id}" ${e.id === choix.evt ? 'selected' : ''}>${e.nom}</option>`).join('')}</select></label>
     </div>
+    <div class="mdiff" role="group" aria-label="Difficulté"><span>Difficulté</span>${DIFFICULTES.map((d) => `<button data-diff="${d.id}" class="${d.id === choix.diff ? 'on' : ''}" aria-pressed="${d.id === choix.diff}">${d.nom}</button>`).join('')}</div>
     <div class="msous">${SOUS[p][1]} · flotte de ${flotte} moyens</div>
     <div class="mperm"><h3>Moyens permanents</h3>
       ${PERMANENTS[p].map(([t, prix, max]) => {
@@ -509,6 +515,7 @@ export function showIntro() {
   <div class="mchips"><span>Genève · ${G.adresses.length.toLocaleString('fr-CH')} adresses</span><span>${nbBases} bases · poste ${p}</span></div>`;
   ov.className = 'on menu';
   ov.querySelectorAll<HTMLElement>('[data-poste]').forEach((b) => (b.onclick = () => { choixPoste = b.dataset.poste as Poste; localStorage.setItem('dispatch.poste', choixPoste); showIntro(); }));
+  ov.querySelectorAll<HTMLElement>('[data-diff]').forEach((b) => (b.onclick = () => { choix.diff = b.dataset.diff!; localStorage.setItem('dispatch.choix', JSON.stringify(choix)); showIntro(); }));
   for (const [id, k] of [['#mheure', 'heure'], ['#mmeteo', 'meteo'], ['#mevt', 'evt']] as const)
     $<HTMLSelectElement>(id).onchange = (e) => { const v = (e.target as HTMLSelectElement).value; (choix as Record<string, string | number>)[k] = k === 'heure' ? +v : v; localStorage.setItem('dispatch.choix', JSON.stringify(choix)); };
   brancherCompte();
