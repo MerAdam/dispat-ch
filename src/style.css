@@ -339,3 +339,4 @@ details.mcompte{display:block}.mcompte summary{cursor:pointer;font-weight:600}.m
 .mcompte form{display:flex;flex-direction:column;gap:6px;margin:10px 0 6px}.mcompte input{padding:7px 9px;font-size:14px}
 .mcompte .cbtns{display:flex;gap:6px}.mcompte .cbtns button{flex:1}
 .mcompte .cmsg{width:100%;margin:4px 0;color:var(--wa);font-size:13px}
+.mcompte .cext{flex-wrap:wrap;margin:6px 0}

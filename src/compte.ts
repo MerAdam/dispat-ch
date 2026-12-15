@@ -1,7 +1,8 @@
 // Comptes joueurs : connexion par e-mail + mot de passe (Supabase), la banque et les moyens suivent le joueur.
 // Sans configuration (config.ts vide), rien n'est chargé et le jeu reste en sauvegarde locale.
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { SUPABASE_URL, SUPABASE_CLE } from './config';
+import { SUPABASE_URL, SUPABASE_CLE, FOURNISSEURS } from './config';
+export { FOURNISSEURS };
 import { SAVE, surSauver, remplacer, valeur, type Sauvegarde } from './sauvegarde';
 
 export const COMPTE = { actif: !!(SUPABASE_URL && SUPABASE_CLE), email: '' as string, id: '', pret: false, msg: '' };
@@ -52,6 +53,12 @@ export async function connecter(email: string, mdp: string, creer: boolean) {
   await ouvrir(r.data.session.user.id, r.data.session.user.email || email);
   COMPTE.msg = creer ? 'Compte créé, ta progression est sauvegardée en ligne.' : '';
   changement();
+}
+/** Connexion par Google, Discord ou Apple : on part sur leur page puis on revient ici, déjà connecté. */
+export async function connecterAvec(f: (typeof FOURNISSEURS)[number]) {
+  if (!sb) return;
+  const { error } = await sb.auth.signInWithOAuth({ provider: f, options: { redirectTo: location.origin + location.pathname } });
+  if (error) { COMPTE.msg = fr(error.message); changement(); }
 }
 export async function deconnecter() {
   if (!sb) return;

@@ -9,7 +9,7 @@ import { LIGNE, DEMANDES_PART } from './data/regles';
 import { centrerSur, dessinerMarques, vueCanton, suivre, onArretSuivi } from './carte';
 import { dire, bip, initSon, couperVoix } from './son';
 import { SAVE, PERMANENTS, acheterPermanent } from './sauvegarde';
-import { COMPTE, connecter, deconnecter } from './compte';
+import { COMPTE, connecter, connecterAvec, deconnecter, FOURNISSEURS } from './compte';
 import { METEOS, EVENEMENTS } from './data/ambiance';
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector(s) as T;
@@ -533,13 +533,15 @@ function compteHTML() {
   if (COMPTE.id) return `<div class="mcompte"><span>Connecté : <b>${esc(COMPTE.email)}</b><small>Ta progression est sauvegardée en ligne.</small></span><button id="cout">Se déconnecter</button>${msg}</div>`;
   return `<details class="mcompte" ${COMPTE.msg ? 'open' : ''}><summary>Se connecter ou créer un compte <small>pour garder ta banque sur tous tes ordinateurs</small></summary>
     <form id="cform"><input id="cmail" type="email" autocomplete="email" placeholder="E-mail" required><input id="cmdp" type="password" autocomplete="current-password" placeholder="Mot de passe (6 caractères min.)" minlength="6" required>
-    <div class="cbtns"><button type="submit" class="ok">Se connecter</button><button type="button" id="cnew">Créer un compte</button></div></form>${msg}
+    <div class="cbtns"><button type="submit" class="ok">Se connecter</button><button type="button" id="cnew">Créer un compte</button></div></form>
+    ${FOURNISSEURS.length ? `<div class="cbtns cext">${FOURNISSEURS.map((f) => `<button type="button" data-oauth="${f}">Continuer avec ${{ google: 'Google', discord: 'Discord', apple: 'Apple' }[f]}</button>`).join('')}</div>` : ''}${msg}
     <small>Sans compte, ta progression reste dans ce navigateur. À la première connexion, ta banque actuelle est reprise.</small></details>`;
 }
 function brancherCompte() {
   const f = document.querySelector<HTMLFormElement>('#cform');
   const go = (creer: boolean) => { const m = $<HTMLInputElement>('#cmail'), d = $<HTMLInputElement>('#cmdp'); if (!f!.reportValidity()) return; f!.querySelectorAll('button').forEach((b) => (b.disabled = true)); connecter(m.value.trim(), d.value, creer); };
   if (f) { f.onsubmit = (e) => { e.preventDefault(); go(false); }; $('#cnew').onclick = () => go(true); }
+  document.querySelectorAll<HTMLElement>('[data-oauth]').forEach((b) => (b.onclick = () => connecterAvec(b.dataset.oauth as (typeof FOURNISSEURS)[number])));
   const o = document.querySelector<HTMLElement>('#cout'); if (o) o.onclick = () => { o.setAttribute('disabled', ''); deconnecter(); };
 }
 /** Familles d'erreurs pour le bilan. */

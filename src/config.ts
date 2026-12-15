@@ -3,3 +3,5 @@
 // Tant qu'elles sont vides, le jeu marche sans compte (sauvegarde dans le navigateur).
 export const SUPABASE_URL = '';
 export const SUPABASE_CLE = '';
+/** Connexions externes activées dans Supabase (Authentication > Sign In / Providers), ex. ['google', 'discord']. */
+export const FOURNISSEURS: ('google' | 'discord' | 'apple')[] = [];
