@@ -7,8 +7,9 @@ import {
 } from './jeu';
 import { LIGNE, DEMANDES_PART } from './data/regles';
 import { centrerSur, dessinerMarques, vueCanton, suivre, onArretSuivi } from './carte';
-import { dire, bip, initSon, couperVoix } from './son';
+import { dire, initSon, couperVoix } from './son';
 import { PIPER, chargerPiper } from './piper';
+import { jouerSon, CHOIX_SONS } from './sons';
 import { SAVE, PERMANENTS, acheterPermanent } from './sauvegarde';
 import { COMPTE, connecter, connecterAvec, deconnecter, FOURNISSEURS } from './compte';
 import { METEOS, EVENEMENTS, DIFFICULTES } from './data/ambiance';
@@ -306,9 +307,15 @@ function choisirAdresse(c: Appel, i: number) {
 
 export function brancherUI() {
   ev.appel = (p) => { renderTabs(); if (p === S.poste) renderQueue(); };
-  ev.radio = (p) => { if (p === S.poste) renderRadio(); };
+  ev.radio = (p) => {
+    if (p !== S.poste) return;
+    renderRadio();
+    // Son selon le message : alerte pour l'urgent, bip radio quand une équipe parle
+    const m = S.radio[p][0];
+    if (m && S.run) { if (m.k === 'urgent') jouerSon('urgent', CHOIX_SONS.urgent); else if (m.de !== 'CTA') jouerSon('radio', CHOIX_SONS.radio); }
+  };
   ev.tout = renderAll;
-  ev.sonnerie = (p) => bip(p);
+  ev.sonnerie = () => jouerSon('appel', CHOIX_SONS.appel);
   // Vitesse et intonation suivent l'état de l'appelant : un paniqué parle vite et de façon heurtée
   ev.voix = (t, c) => { if (S.voice) dire(t, c.pitch, c.rate, c.voix, { genre: c.genre, variation: 1 + 0.2 * c.stress }); };
   ev.silence = couperVoix;
