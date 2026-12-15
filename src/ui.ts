@@ -2,12 +2,13 @@
 import { POSTES, MOTL, MOT, PARTS, PN, NAME, TY, PREC, isNul, fits, type Poste, type Partenaire } from './data/regles';
 import { fmtA, chercher, norm, G, type LngLat } from './data/lieux';
 import {
-  S, U, UL, eta, dur, mins, clock, pickCall, ask, propose, engage, closeNo, renfort, raccrocher, demarrer, changerPoste,
-  questionsDispo, agir, missing, besoin, aviser, aPrevenir, couverts, libre, libreDans, annulerMoyen, mettreEnAttente, acheter, ACHATS, ev, rattacher, intersProches, appelerPartenaire, repondrePartenaire, finLigne, type Inter, type Appel,
+  S, U, UL, eta, dur, mins, clock, pickCall, ask, propose, engage, closeNo, renfort, raccrocher, demarrer,
+  encaisser, questionsDispo, agir, missing, besoin, aviser, aPrevenir, couverts, libre, libreDans, annulerMoyen, mettreEnAttente, acheter, ACHATS, ev, rattacher, intersProches, appelerPartenaire, repondrePartenaire, finLigne, type Inter, type Appel,
 } from './jeu';
 import { LIGNE } from './data/regles';
 import { centrerSur, dessinerMarques, vueCanton, suivre, onArretSuivi } from './carte';
 import { dire, bip, initSon, couperVoix } from './son';
+import { SAVE, PERMANENTS, acheterPermanent } from './sauvegarde';
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector(s) as T;
 const esc = (s: unknown) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
@@ -22,7 +23,9 @@ const departType = (need: Record<string, number>) => Object.entries(need).map(([
 
 /* ---------- Barre du haut ---------- */
 export function renderTabs() {
-  memo($('#tabs'), POSTES.map((p) => `<button data-tab="${p}" class="${p === S.poste ? 'on' : ''}">${p} ${NAME[p]}${S.Q[p].length ? `<em>${S.Q[p].length}</em>` : ''}</button>`).join(''));
+  // Le poste se choisit dans le menu de démarrage : ici on l'affiche seulement
+  const p = S.poste;
+  memo($('#tabs'), `<span class="poste on">${p} ${NAME[p]}${S.Q[p].length ? `<em>${S.Q[p].length}</em>` : ''}</span>`);
 }
 function renderVitesse() {
   memo($('#vit'), [1, 5, 20].map((v) => `<button data-sp="${v}" class="${S.sp === v ? 'on' : ''}">×${v}</button>`).join(''));
@@ -269,7 +272,6 @@ export function brancherUI() {
     if (id === 'shop' || id === 'shopx') { achatOuvert = id === 'shop'; renderRes(); }
   });
 
-  $('#tabs').addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-tab]'); if (b) changerPoste(b.dataset.tab as Poste); });
   $('#vit').addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-sp]'); if (b) { S.sp = +b.dataset.sp!; renderVitesse(); } });
   $('#queue').addEventListener('click', (e) => { const pk = (e.target as HTMLElement).closest<HTMLElement>('[data-pick]'); if (pk) pickCall(+pk.dataset.pick!); });
   document.body.addEventListener('click', (e) => {
@@ -404,24 +406,37 @@ function rendreRadioAjustable() {
 }
 
 /* ---------- Écrans ---------- */
+let choixPoste: Poste = (localStorage.getItem('dispatch.poste') as Poste) || '118';
+const DESC: Record<Poste, string> = { '118': 'Pompiers : feux, accidents, inondations, gaz.', '144': 'Sanitaire : malaises, chutes, blessés.', '117': 'Police : cambriolages, bagarres, circulation.' };
+/** Menu de démarrage : poste, banque de points, moyens permanents. */
 export function showIntro() {
-  const ov = $('#ov');
-  ov.innerHTML = `<div class="card"><h1>dispat<i>CH</i></h1><p>Vous prenez le service à la centrale d'alarme du canton de Genève. Les appels arrivent, à vous de les traiter vite et juste.</p>
-  <div class="posts"><div class="a"><b>118</b>Pompiers : feux, accidents, inondations, gaz.</div><div class="s"><b>144</b>Sanitaire : malaises, chutes, blessés.</div><div class="p"><b>117</b>Police : cambriolages, bagarres, circulation.</div></div>
-  <ol><li>Décrochez : la fenêtre d'appel s'ouvre. Posez les questions, elles s'enchaînent selon les réponses.</li><li>Tapez la rue et le numéro (par exemple « lausanne 45 ») et choisissez l'adresse.</li><li>Tapez un mot pour trouver le motif : le départ-type s'affiche, ajustez les moyens.</li><li>Engagez le départ, dites à l'appelant que les secours arrivent, puis raccrochez. Un appelant paniqué doit d'abord être calmé.</li><li>Écoutez la radio en bas : chaque message dit quel véhicule parle.</li></ol>
-  <p class="small">Astuce : pour les petits feux et les inondations, les volontaires (VOL) suffisent et laissent les pros disponibles.</p>
-  <label><input type="checkbox" id="multi"> Les appels arrivent aussi sur les postes que je ne regarde pas (difficile)</label>
-  <div class="row"><button class="go" id="start">Prendre le service</button></div>
-  <p class="small">Version de développement. Carte et adresses réelles (OpenStreetMap, ${G.adresses.length.toLocaleString('fr-CH')} adresses). Moyens et procédures simplifiés et en partie fictifs, sans lien avec les services officiels. Les véhicules suivent les grands axes, puis finissent à vol d'oiseau.</p></div>`;
+  const ov = $('#ov'), p = choixPoste;
+  // Le décor derrière le menu montre déjà le poste choisi
+  S.poste = p; renderAll();
+  const base = UL.filter((u) => u.po === p).length;
+  const achetes = Object.values(SAVE.moyens[p]).reduce((a, b) => a + b, 0);
+  ov.innerHTML = `<div class="card menu"><h1>dispat<i>CH</i></h1><p>Centrale d'alarme du canton de Genève. Choisis ton poste pour ce service.</p>
+  <div class="posts choix">${POSTES.map((q) => `<button data-poste="${q}" class="${q === p ? 'on' : ''} p${q}"><b>${q}</b>${DESC[q]}</button>`).join('')}</div>
+  <div class="banque"><span>Banque</span><b>${SAVE.banque.toLocaleString('fr-CH')} pts</b><small>Les points de chaque service y sont versés à la fin du service.</small></div>
+  <h3>Moyens permanents du ${p} <small>${base + achetes} moyens au total, dont ${achetes} achetés</small></h3>
+  <div class="perm">${PERMANENTS[p].map(([t, prix, max]) => { const n = SAVE.moyens[p][t] || 0; return `<div><span>${esc(TY[t][0])}<small>${n} / ${max} achetés</small></span><button data-perm="${t}" ${n >= max || SAVE.banque < prix ? 'disabled' : ''}>${n >= max ? 'Maximum' : `Acheter ${prix.toLocaleString('fr-CH')} pts`}</button></div>`; }).join('')}</div>
+  <div class="row"><button class="go" id="start">Prendre le service au ${p}</button></div>
+  <details><summary>Comment jouer</summary><ol><li>Décroche : la fenêtre d'appel s'ouvre. Pose les questions, elles s'enchaînent selon les réponses.</li><li>Tape la rue et le numéro (par exemple « lausanne 45 ») et choisis l'adresse.</li><li>Tape un mot pour trouver le motif : le départ-type s'affiche, ajuste les moyens.</li><li>Engage le départ, dis à l'appelant que les secours arrivent, puis raccroche. Un appelant paniqué doit d'abord être calmé.</li><li>Écoute la radio en bas : chaque message dit quel véhicule parle.</li><li>Pour changer de poste, termine le service et reviens à ce menu.</li></ol></details>
+  <p class="small">Version de développement. Carte et adresses réelles (OpenStreetMap, ${G.adresses.length.toLocaleString('fr-CH')} adresses). Moyens et procédures simplifiés et en partie fictifs, sans lien avec les services officiels.</p></div>`;
   ov.className = 'on';
-  $('#start').onclick = () => { initSon(); ov.className = ''; demarrer($<HTMLInputElement>('#multi').checked); };
+  ov.querySelectorAll<HTMLElement>('[data-poste]').forEach((b) => (b.onclick = () => { choixPoste = b.dataset.poste as Poste; localStorage.setItem('dispatch.poste', choixPoste); showIntro(); }));
+  ov.querySelectorAll<HTMLElement>('[data-perm]').forEach((b) => (b.onclick = () => { if (acheterPermanent(p, b.dataset.perm!)) showIntro(); }));
+  $('#start').onclick = () => { initSon(); ov.className = ''; demarrer(p); window.addEventListener('pagehide', () => encaisser()); };
 }
 function showEnd() {
   const ov = $('#ov');
+  const d = encaisser();
   const n = S.done.length, avg = n ? Math.round(S.score / n) : 0;
   ov.innerHTML = `<div class="card"><h1>Bilan du service</h1><p><b>${S.score} pts</b> sur ${n} appel${n > 1 ? 's' : ''} traité${n > 1 ? 's' : ''}, moyenne ${avg} pts.</p>
   ${n ? `<table class="res">${S.done.map((d) => `<tr><td>${d.p}</td><td><b>${esc(d.l)}</b><br><span class="small">${esc(d.a)}<br>${d.why.map(esc).join(' · ')}</span></td><td>${d.s}</td></tr>`).join('')}</table>` : '<p class="mute">Aucun appel terminé pour l’instant.</p>'}
-  <div class="row"><button class="go" id="back">Reprendre le service</button></div></div>`;
+  <p class="banque"><span>Banque</span><b>${SAVE.banque.toLocaleString('fr-CH')} pts</b><small>${d > 0 ? `+${d} pts versés pour ce service.` : d < 0 ? `${d} pts retirés depuis le dernier bilan.` : 'Rien de nouveau à verser.'}</small></p>
+  <div class="row"><button class="go" id="back">Reprendre le service</button><button id="menu">Terminer et retour au menu</button></div></div>`;
   ov.className = 'on';
+  $('#menu').onclick = () => { encaisser(); location.reload(); };
   $('#back').onclick = () => { ov.className = ''; S.pause = false; $('#pause').textContent = 'Pause'; };
 }

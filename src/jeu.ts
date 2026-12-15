@@ -1,6 +1,7 @@
 // Moteur du jeu : appels, engagements, déplacements, interventions, score.
 import { POSTES, TY, MOT, SCEN, PN, fits, isNul, MINOR, QS, ACCUEIL, IMPATIENCE, RASSURER, REPONSE_OK, REPONSE_DEGEN, ATTENTE_ENGAGE, ATTENTE_FIN, CALMER, CALME_OK, CALME_KO, PANIQUE, RAPPEL_CONF, PREC, FERME_ROUTE, type Poste, type Partenaire, type Scenario, type LieuX } from './data/regles';
 import { G, adresseAuHasard, adresseProche, lieuX, fmtA, arretAuHasard, type Adresse, type Base, type LngLat } from './data/lieux';
+import { SAVE, sauver } from './sauvegarde';
 import { tempsRoute, trajet, surTrajet, type Trajet } from './routage';
 import { DEMANDES_PART, BESOIN_PART, LIGNE } from './data/regles';
 
@@ -435,12 +436,18 @@ export const ACHATS: Record<Poste, [string, number][]> = {
   '144': [['AMB', 150], ['SMUR', 250]],
   '117': [['MOTO', 80], ['PAT', 100], ['CHIEN', 150], ['BRI', 200]],
 };
-export function acheter(t: string) {
-  const p = S.poste, x = ACHATS[p].find(([k]) => k === t); if (!x || S.score < x[1]) return;
+/** Ajoute un moyen à la caserne qui a déjà ce type (sinon la première du poste). */
+function ajouterMoyen(t: string, p: Poste): Unite {
   const b = BASES.find((b) => b.po === p && b.ts.includes(t)) || BASES.find((b) => b.po === p)!;
   let n = 1; while (U[t + n]) n++;
-  const u: Unite = { id: t + n, t, b, po: p, k: b.ts.length, pos: [...b.p] as LngLat, st: 'dispo', achete: true };
+  const k = UL.filter((u) => u.b === b).length;
+  const u: Unite = { id: t + n, t, b, po: p, k, pos: [...b.p] as LngLat, st: 'dispo', achete: true };
   U[u.id] = u; UL.push(u);
+  return u;
+}
+export function acheter(t: string) {
+  const p = S.poste, x = ACHATS[p].find(([k]) => k === t); if (!x || S.score < x[1]) return;
+  const u = ajouterMoyen(t, p), b = u.b;
   S.score -= x[1];
   S.done.push({ l: `Achat : ${TY[t][0]}`, a: b.name, s: -x[1], why: ['moyen supplémentaire'], p });
   radio(p, `Nouveau moyen en service : ${u.id} (${TY[t][0]}), ${b.name}.`, 'ok', 'CTA');
@@ -593,11 +600,20 @@ export function step() {
   S.inters.forEach(upInter);
 }
 
-export function demarrer(multi: boolean) {
-  S.multi = multi; S.run = true;
-  S.next = { '118': S.now + 20, '144': S.now + (multi ? 120 : 20), '117': S.now + (multi ? 200 : 20) };
-  radio('118', 'Prise de service. Bonne garde !', 'ok', 'CTA');
+/** Prise de service sur un poste, avec les moyens achetés pour de bon. */
+export function demarrer(p: Poste) {
+  S.poste = p; S.multi = false; S.run = true;
+  for (const [t, n] of Object.entries(SAVE.moyens[p])) for (let i = 0; i < n; i++) ajouterMoyen(t, p);
+  S.next = { '118': 1e12, '144': 1e12, '117': 1e12 }; S.next[p] = S.now + 20;
+  radio(p, 'Prise de service. Bonne garde !', 'ok', 'CTA');
   ev.tout();
+}
+/** Points du service versés à la banque (une seule fois, même si on reprend après le bilan). */
+let verse = 0;
+export function encaisser() {
+  const d = S.score - verse; if (!d) return 0;
+  SAVE.banque = Math.max(0, SAVE.banque + d); verse = S.score; sauver();
+  return d;
 }
 export function changerPoste(p: Poste) {
   S.poste = p; S.reinf = null;
