@@ -3,7 +3,16 @@
 // Tant que le modèle n'est pas prêt, le jeu utilise la voix du navigateur.
 import type * as ORT from 'onnxruntime-web';
 
-const MODELE = 'https://huggingface.co/rhasspy/piper-voices/resolve/main/fr/fr_FR/mls/medium/fr_FR-mls-medium.onnx';
+const HF = 'https://huggingface.co/rhasspy/piper-voices/resolve/main/fr/fr_FR/';
+/** Voix françaises de Piper (taille approximative du téléchargement). */
+export const MODELES: Record<string, { chemin: string; mo: number; locuteurs: number }> = {
+  mls: { chemin: 'mls/medium/fr_FR-mls-medium', mo: 77, locuteurs: 125 },
+  siwis: { chemin: 'siwis/medium/fr_FR-siwis-medium', mo: 63, locuteurs: 1 },
+  tom: { chemin: 'tom/medium/fr_FR-tom-medium', mo: 63, locuteurs: 1 },
+  upmc: { chemin: 'upmc/medium/fr_FR-upmc-medium', mo: 77, locuteurs: 2 },
+  gilles: { chemin: 'gilles/low/fr_FR-gilles-low', mo: 63, locuteurs: 1 },
+};
+const MODELE_JEU = 'mls';
 const CACHE = 'dispatch-voix-v1';
 const BASE = new URL('piper/', document.baseURI).href;
 
@@ -12,7 +21,26 @@ type Phonemiseur = { callMain: (a: string[]) => void };
 declare global { interface Window { createPiperPhonemize?: (o: Record<string, unknown>) => Promise<Phonemiseur> } }
 
 export const PIPER = { etat: 'off' as 'off' | 'charge' | 'pret' | 'erreur', pct: 0, err: '' };
-let ort: typeof ORT, session: ORT.InferenceSession, cfg: Config;
+let ort: typeof ORT;
+const charges: Record<string, Promise<{ session: ORT.InferenceSession; cfg: Config }>> = {};
+let cfgJeu: Config;
+/** Charge un modèle (une fois) ; progres reçoit 0–1 pendant le téléchargement. */
+export async function chargerModele(nom: string, progres?: (p: number) => void) {
+  if (!ort) {
+    ort = await import('onnxruntime-web/wasm');
+    ort.env.wasm.wasmPaths = BASE;
+    ort.env.wasm.numThreads = 1;
+  }
+  if (!window.createPiperPhonemize) await script(BASE + 'piper_phonemize.js');
+  const url = HF + MODELES[nom].chemin + '.onnx';
+  charges[nom] = charges[nom] || (async () => {
+    const cfg = JSON.parse(new TextDecoder().decode(await telecharger(url + '.json'))) as Config;
+    const session = await ort.InferenceSession.create(await telecharger(url, progres));
+    return { session, cfg };
+  })();
+  charges[nom].catch(() => delete charges[nom]);
+  return charges[nom];
+}
 let surChange: () => void = () => {};
 
 /** Télécharge un fichier en le gardant dans le cache du navigateur (une seule fois). */
@@ -37,13 +65,8 @@ export async function chargerPiper(onChange: () => void = () => {}) {
   if (PIPER.etat === 'charge' || PIPER.etat === 'pret') return;
   PIPER.etat = 'charge'; PIPER.pct = 0; surChange();
   try {
-    ort = await import('onnxruntime-web/wasm');
-    ort.env.wasm.wasmPaths = BASE;
-    ort.env.wasm.numThreads = 1;
-    if (!window.createPiperPhonemize) await script(BASE + 'piper_phonemize.js');
-    cfg = JSON.parse(new TextDecoder().decode(await telecharger(MODELE + '.json')));
-    const m = await telecharger(MODELE, (p) => { const x = Math.floor(p * 100); if (x !== PIPER.pct) { PIPER.pct = x; surChange(); } });
-    session = await ort.InferenceSession.create(m);
+    const m = await chargerModele(MODELE_JEU, (p) => { const x = Math.floor(p * 100); if (x !== PIPER.pct) { PIPER.pct = x; surChange(); } });
+    cfgJeu = m.cfg;
     PIPER.etat = 'pret'; PIPER.pct = 100;
   } catch (e) {
     console.warn('Voix Piper indisponible', e);
@@ -65,7 +88,7 @@ function unePhrase(texte: string): Promise<number[]> {
   return phon.then((mod) => new Promise<number[]>((ok, ko) => {
     sortie = (d) => { sortie = null; ok(JSON.parse(d).phoneme_ids); };
     erreur = (m) => { if (/error/i.test(m)) { sortie = null; ko(new Error(m)); } };
-    try { mod.callMain(['-l', cfg.espeak.voice, '--input', JSON.stringify([{ text: texte }]), '--espeak_data', '/espeak-ng-data']); } catch (e) { sortie = null; ko(e); }
+    try { mod.callMain(['-l', (cfgJeu?.espeak.voice || 'fr'), '--input', JSON.stringify([{ text: texte }]), '--espeak_data', '/espeak-ng-data']); } catch (e) { sortie = null; ko(e); }
   }));
 }
 export function phonemes(texte: string): Promise<number[]> {
@@ -90,7 +113,7 @@ export function locuteur(choix: number, genre?: 'h' | 'f') {
   const k = Math.floor(choix * 9973);
   return L.length ? L[k % L.length] : k % 125;
 }
-export interface Reglage { locuteur: number; vitesse: number; variation?: number }
+export interface Reglage { locuteur: number; vitesse: number; variation?: number; modele?: string }
 let fileSynth: Promise<unknown> = Promise.resolve();
 /** Synthèse : renvoie l'audio brut (mono) et sa fréquence d'échantillonnage (une phrase à la fois). */
 export function synthese(texte: string, r: Reglage): Promise<{ pcm: Float32Array; sr: number }> {
@@ -99,6 +122,7 @@ export function synthese(texte: string, r: Reglage): Promise<{ pcm: Float32Array
   return p;
 }
 async function synth1(texte: string, r: Reglage): Promise<{ pcm: Float32Array; sr: number }> {
+  const { session, cfg } = await chargerModele(r.modele || MODELE_JEU);
   const ids = await phonemes(texte.trim());
   const inf = cfg.inference;
   // vitesse > 1 : parle plus vite (length_scale plus petit) ; variation : intonation plus irrégulière (stress)
@@ -110,7 +134,11 @@ async function synth1(texte: string, r: Reglage): Promise<{ pcm: Float32Array; s
   };
   if (cfg.num_speakers > 1) feeds.sid = new ort.Tensor('int64', BigInt64Array.from([BigInt(r.locuteur % cfg.num_speakers)]), [1]);
   const out = await session.run(feeds);
-  return { pcm: out.output.data as Float32Array, sr: cfg.audio.sample_rate };
+  // Volume normalisé comme Piper officiel (le modèle sort un son très faible)
+  const pcm = out.output.data as Float32Array;
+  let mx = 0; for (const v of pcm) mx = Math.max(mx, Math.abs(v));
+  if (mx > 0) { const k = 0.9 / mx; for (let i = 0; i < pcm.length; i++) pcm[i] *= k; }
+  return { pcm, sr: cfg.audio.sample_rate };
 }
 
 let ac: AudioContext | null = null, enCours: AudioBufferSourceNode[] = [], jeton = 0;
