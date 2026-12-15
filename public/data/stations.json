@@ -1,7 +1,7 @@
 {
  "meta": {
   "source": "© contributeurs OpenStreetMap (ODbL)",
-  "date": "2026-12-14"
+  "date": "2026-12-15"
  },
  "stations": [
   {
@@ -60,8 +60,8 @@
    "name": "",
    "operator": "",
    "street": "Parc des Aiglettes 8",
-   "lon": 6.15334,
-   "lat": 46.25519,
+   "lon": 6.15332,
+   "lat": 46.25521,
    "commune": "Bellevue",
    "tags": {}
   },
@@ -72,7 +72,7 @@
    "operator": "",
    "street": "",
    "lon": 6.26029,
-   "lat": 46.25217,
+   "lat": 46.25218,
    "commune": "Gy",
    "tags": {}
   },
@@ -82,7 +82,7 @@
    "name": "",
    "operator": "",
    "street": "Chemin du Manège 9",
-   "lon": 6.21479,
+   "lon": 6.21475,
    "lat": 46.24653,
    "commune": "Collonge-Bellerive",
    "tags": {}
@@ -159,8 +159,8 @@
    "name": "Caserne de Choulex - CP 23",
    "operator": "",
    "street": "Route des Jurets 25",
-   "lon": 6.22614,
-   "lat": 46.22031,
+   "lon": 6.22611,
+   "lat": 46.22032,
    "commune": "Choulex",
    "tags": {
     "name": "Caserne de Choulex - CP 23"
@@ -380,8 +380,8 @@
    "name": "Sapeurs-Pompiers de Versoix",
    "operator": "",
    "street": "Route de Saint-Loup 14",
-   "lon": 6.16172,
-   "lat": 46.2805,
+   "lon": 6.16159,
+   "lat": 46.28058,
    "commune": "Versoix",
    "tags": {
     "name": "Sapeurs-Pompiers de Versoix"
@@ -395,7 +395,7 @@
    "street": "",
    "lon": 6.18161,
    "lat": 46.16596,
-   "commune": "Veyrier",
+   "commune": "Étrembières",
    "tags": {
     "name": "Service du Feu"
    }
@@ -446,7 +446,7 @@
    "operator": "",
    "street": "",
    "lon": 6.08227,
-   "lat": 46.23131,
+   "lat": 46.23129,
    "commune": "Meyrin",
    "tags": {
     "name": "Service du feu de Meyrin"
@@ -458,8 +458,8 @@
    "name": "SSA",
    "operator": "",
    "street": "",
-   "lon": 6.11408,
-   "lat": 46.23687,
+   "lon": 6.11401,
+   "lat": 46.23695,
    "commune": "Le Grand-Saconnex",
    "tags": {
     "name": "SSA"
@@ -545,8 +545,8 @@
    "name": "Clinique de Belle-Idée",
    "operator": "",
    "street": "Chemin du Petit-Bel-Air 2",
-   "lon": 6.20889,
-   "lat": 46.20635,
+   "lon": 6.20862,
+   "lat": 46.20656,
    "commune": "Thônex",
    "tags": {
     "healthcare": "hospital",
@@ -559,8 +559,8 @@
    "name": "Clinique de Carouge",
    "operator": "",
    "street": "",
-   "lon": 6.14297,
-   "lat": 46.18659,
+   "lon": 6.14292,
+   "lat": 46.18664,
    "commune": "Carouge",
    "tags": {
     "name": "Clinique de Carouge"
@@ -572,8 +572,8 @@
    "name": "Clinique de Jolimont",
    "operator": "",
    "street": "Avenue Trembley 45",
-   "lon": 6.11756,
-   "lat": 46.22106,
+   "lon": 6.11778,
+   "lat": 46.22122,
    "commune": "Genève",
    "tags": {
     "healthcare": "hospital",
@@ -586,8 +586,8 @@
    "name": "Clinique de la Colline",
    "operator": "",
    "street": "",
-   "lon": 6.14984,
-   "lat": 46.19148,
+   "lon": 6.14991,
+   "lat": 46.1915,
    "commune": "Genève",
    "tags": {
     "healthcare": "hospital",
@@ -600,8 +600,8 @@
    "name": "Clinique des Grangettes",
    "operator": "",
    "street": "",
-   "lon": 6.182,
-   "lat": 46.19982,
+   "lon": 6.18185,
+   "lat": 46.19999,
    "commune": "Chêne-Bougeries",
    "tags": {
     "healthcare": "hospital",
@@ -614,8 +614,8 @@
    "name": "Clinique Générale Beaulieu",
    "operator": "",
    "street": "",
-   "lon": 6.16191,
-   "lat": 46.18871,
+   "lon": 6.1619,
+   "lat": 46.18863,
    "commune": "Genève",
    "tags": {
     "name": "Clinique Générale Beaulieu"
@@ -627,8 +627,8 @@
    "name": "Clinique Vert-Pré",
    "operator": "",
    "street": "Chemin de la Colombe 15",
-   "lon": 6.1774,
-   "lat": 46.18755,
+   "lon": 6.17741,
+   "lat": 46.18761,
    "commune": "Chêne-Bougeries",
    "tags": {
     "name": "Clinique Vert-Pré"
@@ -640,8 +640,8 @@
    "name": "EMS",
    "operator": "",
    "street": "",
-   "lon": 6.10153,
-   "lat": 46.18035,
+   "lon": 6.10127,
+   "lat": 46.18011,
    "commune": "Onex",
    "tags": {
     "healthcare": "hospital",
@@ -654,8 +654,8 @@
    "name": "EMS le foyer Bethel",
    "operator": "",
    "street": "",
-   "lon": 6.10568,
-   "lat": 46.18515,
+   "lon": 6.10538,
+   "lat": 46.18511,
    "commune": "Onex",
    "tags": {
     "emergency": "no",
@@ -669,7 +669,7 @@
    "name": "EMS Le Nouveau Prieuré",
    "operator": "",
    "street": "",
-   "lon": 6.18309,
+   "lon": 6.18311,
    "lat": 46.2037,
    "commune": "Chêne-Bougeries",
    "tags": {
@@ -682,8 +682,8 @@
    "name": "EMS Les Marronniers",
    "operator": "",
    "street": "",
-   "lon": 6.18923,
-   "lat": 46.19612,
+   "lon": 6.18933,
+   "lat": 46.19613,
    "commune": "Chêne-Bougeries",
    "tags": {
     "emergency": "no",
@@ -696,8 +696,8 @@
    "name": "EMS Maison de Vessy",
    "operator": "",
    "street": "",
-   "lon": 6.16102,
-   "lat": 46.17819,
+   "lon": 6.16056,
+   "lat": 46.17794,
    "commune": "Veyrier",
    "tags": {
     "healthcare": "hospital",
@@ -710,8 +710,8 @@
    "name": "Foyer des Aveugles",
    "operator": "",
    "street": "",
-   "lon": 6.18537,
-   "lat": 46.19572,
+   "lon": 6.18558,
+   "lat": 46.1956,
    "commune": "Chêne-Bougeries",
    "tags": {
     "name": "Foyer des Aveugles"
@@ -723,8 +723,8 @@
    "name": "Foyer Eynard Fatio",
    "operator": "",
    "street": "",
-   "lon": 6.18318,
-   "lat": 46.20469,
+   "lon": 6.18303,
+   "lat": 46.20506,
    "commune": "Chêne-Bougeries",
    "tags": {
     "name": "Foyer Eynard Fatio"
@@ -736,8 +736,8 @@
    "name": "Home de Val-Fleuri",
    "operator": "",
    "street": "",
-   "lon": 6.1573,
-   "lat": 46.1828,
+   "lon": 6.1578,
+   "lat": 46.18269,
    "commune": "Genève",
    "tags": {
     "healthcare": "hospital",
@@ -750,8 +750,8 @@
    "name": "Hôpital Beau-Séjour (HUG)",
    "operator": "",
    "street": "",
-   "lon": 6.14995,
-   "lat": 46.18814,
+   "lon": 6.14982,
+   "lat": 46.18806,
    "commune": "Genève",
    "tags": {
     "healthcare": "hospital",
@@ -764,8 +764,8 @@
    "name": "Hôpital de Bellerive (HUG)",
    "operator": "HUG Hopitaux Universitaires Genève",
    "street": "Chemin de la Savonnière 11",
-   "lon": 6.20596,
-   "lat": 46.25856,
+   "lon": 6.20605,
+   "lat": 46.2585,
    "commune": "Collonge-Bellerive",
    "tags": {
     "healthcare": "rehabilitation",
@@ -779,8 +779,8 @@
    "name": "Hôpital de jour Clairival",
    "operator": "",
    "street": "Chemin de l'Ecorcherie 14",
-   "lon": 6.19947,
-   "lat": 46.22243,
+   "lon": 6.19944,
+   "lat": 46.22247,
    "commune": "Vandœuvres",
    "tags": {
     "name": "Hôpital de jour Clairival"
@@ -792,8 +792,8 @@
    "name": "Hôpital de la Tour",
    "operator": "",
    "street": "Avenue Jacob-Daniel-Maillard 5",
-   "lon": 6.06732,
-   "lat": 46.22862,
+   "lon": 6.06731,
+   "lat": 46.22851,
    "commune": "Meyrin",
    "tags": {
     "healthcare": "hospital",
@@ -806,8 +806,8 @@
    "name": "Hôpital de Loëx",
    "operator": "HUG",
    "street": "Route de Loëx 151",
-   "lon": 6.08481,
-   "lat": 46.19867,
+   "lon": 6.08523,
+   "lat": 46.19924,
    "commune": "Bernex",
    "tags": {
     "healthcare": "hospital",
@@ -822,8 +822,8 @@
    "name": "Hôpital des Trois-Chêne",
    "operator": "",
    "street": "Chemin du Pont-Bochet 3",
-   "lon": 6.21567,
-   "lat": 46.20844,
+   "lon": 6.21599,
+   "lat": 46.20839,
    "commune": "Thônex",
    "tags": {
     "description": "Gériatrie",
@@ -837,8 +837,8 @@
    "name": "Hôpitaux universitaires de Genève",
    "operator": "Hôpitaux universitaires de Genève (HUG)",
    "street": "",
-   "lon": 6.1481,
-   "lat": 46.192,
+   "lon": 6.14924,
+   "lat": 46.19267,
    "commune": "Genève",
    "tags": {
     "emergency": "yes",
@@ -854,8 +854,8 @@
    "name": "Hospice général - Foyer d'Anières",
    "operator": "",
    "street": "",
-   "lon": 6.23079,
-   "lat": 46.27022,
+   "lon": 6.23099,
+   "lat": 46.27013,
    "commune": "Anières",
    "tags": {
     "name": "Hospice général - Foyer d'Anières"
@@ -867,8 +867,8 @@
    "name": "Permanence d'Onex",
    "operator": "",
    "street": "Route de Loëx 3",
-   "lon": 6.09917,
-   "lat": 46.18331,
+   "lon": 6.09913,
+   "lat": 46.18326,
    "commune": "Onex",
    "tags": {
     "emergency": "no",
@@ -925,8 +925,8 @@
    "name": "",
    "operator": "",
    "street": "Route de La-Capite 249",
-   "lon": 6.21505,
-   "lat": 46.24666,
+   "lon": 6.21502,
+   "lat": 46.24662,
    "commune": "Collonge-Bellerive",
    "tags": {}
   },
@@ -1457,6 +1457,5615 @@
    "lon": 6.11925,
    "lat": 46.23789,
    "commune": "Le Grand-Saconnex"
+  }
+ ],
+ "arrets": [
+  {
+   "name": "Nations",
+   "lon": 6.13964,
+   "lat": 46.22275,
+   "tram": true,
+   "commune": "Genève"
+  },
+  {
+   "name": "Balexert (P)",
+   "lon": 6.11062,
+   "lat": 46.21846,
+   "tram": true,
+   "commune": "Vernier"
+  },
+  {
+   "name": "Athenaz-Passeiry",
+   "lon": 6.00317,
+   "lat": 46.15644,
+   "tram": false,
+   "commune": "Avusy"
+  },
+  {
+   "name": "Chancy-Douane",
+   "lon": 5.96568,
+   "lat": 46.14442,
+   "tram": false,
+   "commune": "Chancy"
+  },
+  {
+   "name": "Signal",
+   "lon": 6.08508,
+   "lat": 46.22002,
+   "tram": false,
+   "commune": "Vernier"
+  },
+  {
+   "name": "Pictet-Thellusson",
+   "lon": 6.13102,
+   "lat": 46.18893,
+   "tram": true,
+   "commune": "Carouge"
+  },
+  {
+   "name": "Sorbier",
+   "lon": 6.06889,
+   "lat": 46.21664,
+   "tram": false,
+   "commune": "Satigny"
+  },
+  {
+   "name": "Vernier-Ecole",
+   "lon": 6.08549,
+   "lat": 46.21667,
+   "tram": false,
+   "commune": "Vernier"
+  },
+  {
+   "name": "Les Baillets",
+   "lon": 5.99735,
+   "lat": 46.20717,
+   "tram": false,
+   "commune": "Russin"
+  },
+  {
+   "name": "Cartigny-Village",
+   "lon": 6.02003,
+   "lat": 46.17294,
+   "tram": false,
+   "commune": "Cartigny"
+  },
+  {
+   "name": "Bernex-Eglise",
+   "lon": 6.07037,
+   "lat": 46.17436,
+   "tram": false,
+   "commune": "Bernex"
+  },
+  {
+   "name": "Bernex-Place",
+   "lon": 6.07595,
+   "lat": 46.17677,
+   "tram": false,
+   "commune": "Bernex"
+  },
+  {
+   "name": "Athenaz-Ecole",
+   "lon": 6.0041,
+   "lat": 46.15532,
+   "tram": false,
+   "commune": "Avusy"
+  },
+  {
+   "name": "Genthod-Village",
+   "lon": 6.1552,
+   "lat": 46.26466,
+   "tram": false,
+   "commune": "Genthod"
+  },
+  {
+   "name": "Colovrex",
+   "lon": 6.13335,
+   "lat": 46.25615,
+   "tram": false,
+   "commune": "Bellevue"
+  },
+  {
+   "name": "Le Prêle",
+   "lon": 6.12498,
+   "lat": 46.26751,
+   "tram": false,
+   "commune": "Collex-Bossy"
+  },
+  {
+   "name": "Bessinge",
+   "lon": 6.19169,
+   "lat": 46.2243,
+   "tram": false,
+   "commune": "Cologny"
+  },
+  {
+   "name": "Progrès",
+   "lon": 6.07619,
+   "lat": 46.21074,
+   "tram": false,
+   "commune": "Vernier"
+  },
+  {
+   "name": "Mon-Idée",
+   "lon": 6.22216,
+   "lat": 46.20467,
+   "tram": false,
+   "commune": "Thônex"
+  },
+  {
+   "name": "Basselat",
+   "lon": 6.25072,
+   "lat": 46.21514,
+   "tram": false,
+   "commune": "Presinge"
+  },
+  {
+   "name": "Sionnet",
+   "lon": 6.24886,
+   "lat": 46.23469,
+   "tram": false,
+   "commune": "Jussy"
+  },
+  {
+   "name": "Tronchet",
+   "lon": 6.2055,
+   "lat": 46.19551,
+   "tram": false,
+   "commune": "Thônex"
+  },
+  {
+   "name": "Corsier, port",
+   "lon": 6.21419,
+   "lat": 46.26402,
+   "tram": false,
+   "commune": "Corsier (GE)"
+  },
+  {
+   "name": "Collonge",
+   "lon": 6.20481,
+   "lat": 46.25397,
+   "tram": false,
+   "commune": "Collonge-Bellerive"
+  },
+  {
+   "name": "Bellerive",
+   "lon": 6.20212,
+   "lat": 46.25114,
+   "tram": false,
+   "commune": "Collonge-Bellerive"
+  },
+  {
+   "name": "La Bise",
+   "lon": 6.19849,
+   "lat": 46.24337,
+   "tram": false,
+   "commune": "Collonge-Bellerive"
+  },
+  {
+   "name": "Triaz",
+   "lon": 6.24307,
+   "lat": 46.2959,
+   "tram": false,
+   "commune": "Hermance"
+  },
+  {
+   "name": "Murailles",
+   "lon": 6.24517,
+   "lat": 46.24216,
+   "tram": false,
+   "commune": "Meinier"
+  },
+  {
+   "name": "Aïre",
+   "lon": 6.10448,
+   "lat": 46.20135,
+   "tram": false,
+   "commune": "Vernier"
+  },
+  {
+   "name": "Petite-Grave",
+   "lon": 6.0415,
+   "lat": 46.17348,
+   "tram": false,
+   "commune": "Cartigny"
+  },
+  {
+   "name": "Carouge-Rondeau",
+   "lon": 6.13908,
+   "lat": 46.17949,
+   "tram": true,
+   "commune": "Carouge"
+  },
+  {
+   "name": "Route d'Annecy",
+   "lon": 6.13916,
+   "lat": 46.15402,
+   "tram": false,
+   "commune": "Troinex"
+  },
+  {
+   "name": "Croix-de-Rozon-Douane",
+   "lon": 6.13748,
+   "lat": 46.1441,
+   "tram": false,
+   "commune": "Bardonnex"
+  },
+  {
+   "name": "Chambésy-Place",
+   "lon": 6.14365,
+   "lat": 46.24185,
+   "tram": false,
+   "commune": "Pregny-Chambésy"
+  },
+  {
+   "name": "Pregny-Mairie",
+   "lon": 6.14111,
+   "lat": 46.23725,
+   "tram": false,
+   "commune": "Pregny-Chambésy"
+  },
+  {
+   "name": "Caron",
+   "lon": 6.13798,
+   "lat": 46.24449,
+   "tram": false,
+   "commune": "Pregny-Chambésy"
+  },
+  {
+   "name": "Bel-Air",
+   "lon": 6.14252,
+   "lat": 46.20345,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Meyrin-Village",
+   "lon": 6.07189,
+   "lat": 46.22946,
+   "tram": false,
+   "commune": "Meyrin"
+  },
+  {
+   "name": "Rue des Mouettes (U)",
+   "lon": 6.13699,
+   "lat": 46.18892,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Vessy-Plateau",
+   "lon": 6.15921,
+   "lat": 46.1765,
+   "tram": false,
+   "commune": "Veyrier"
+  },
+  {
+   "name": "Troinex-Mairie",
+   "lon": 6.14824,
+   "lat": 46.16005,
+   "tram": false,
+   "commune": "Troinex"
+  },
+  {
+   "name": "Stade Trois-Chêne",
+   "lon": 6.19215,
+   "lat": 46.19204,
+   "tram": false,
+   "commune": "Chêne-Bourg"
+  },
+  {
+   "name": "Cirque",
+   "lon": 6.14075,
+   "lat": 46.20056,
+   "tram": true,
+   "commune": "Genève"
+  },
+  {
+   "name": "Place de Neuve (I)",
+   "lon": 6.14364,
+   "lat": 46.20085,
+   "tram": true,
+   "commune": "Genève"
+  },
+  {
+   "name": "ZIMOGA",
+   "lon": 6.07674,
+   "lat": 46.2197,
+   "tram": false,
+   "commune": "Vernier"
+  },
+  {
+   "name": "Châtelaine",
+   "lon": 6.11297,
+   "lat": 46.21122,
+   "tram": false,
+   "commune": "Vernier"
+  },
+  {
+   "name": "Industrielle (Q)",
+   "lon": 6.13386,
+   "lat": 46.19036,
+   "tram": true,
+   "commune": "Genève"
+  },
+  {
+   "name": "Fourches",
+   "lon": 6.19024,
+   "lat": 46.20412,
+   "tram": false,
+   "commune": "Chêne-Bougeries"
+  },
+  {
+   "name": "Lancy-Pont-Rouge-Gare",
+   "lon": 6.12435,
+   "lat": 46.1882,
+   "tram": true,
+   "commune": "Lancy"
+  },
+  {
+   "name": "Pont-Céard-Gare",
+   "lon": 6.16267,
+   "lat": 46.28769,
+   "tram": false,
+   "commune": "Versoix"
+  },
+  {
+   "name": "Butini",
+   "lon": 6.14786,
+   "lat": 46.21676,
+   "tram": true,
+   "commune": "Genève"
+  },
+  {
+   "name": "Môle",
+   "lon": 6.1455,
+   "lat": 46.21329,
+   "tram": true,
+   "commune": "Genève"
+  },
+  {
+   "name": "Stand",
+   "lon": 6.13996,
+   "lat": 46.20382,
+   "tram": true,
+   "commune": "Genève"
+  },
+  {
+   "name": "Goulart",
+   "lon": 6.14136,
+   "lat": 46.20747,
+   "tram": true,
+   "commune": "Genève"
+  },
+  {
+   "name": "Au Contour",
+   "lon": 6.10224,
+   "lat": 46.16241,
+   "tram": false,
+   "commune": "Plan-les-Ouates"
+  },
+  {
+   "name": "Grangettes",
+   "lon": 6.18035,
+   "lat": 46.19886,
+   "tram": true,
+   "commune": "Chêne-Bougeries"
+  },
+  {
+   "name": "De-Ternier",
+   "lon": 6.10767,
+   "lat": 46.19362,
+   "tram": false,
+   "commune": "Lancy"
+  },
+  {
+   "name": "Bossons",
+   "lon": 6.11229,
+   "lat": 46.19071,
+   "tram": false,
+   "commune": "Lancy"
+  },
+  {
+   "name": "Jussy-Meurets",
+   "lon": 6.27194,
+   "lat": 46.23656,
+   "tram": false,
+   "commune": "Jussy"
+  },
+  {
+   "name": "Lancy-Bachet-Gare",
+   "lon": 6.12905,
+   "lat": 46.17399,
+   "tram": true,
+   "commune": "Lancy"
+  },
+  {
+   "name": "Roday",
+   "lon": 6.13896,
+   "lat": 46.16278,
+   "tram": false,
+   "commune": "Plan-les-Ouates"
+  },
+  {
+   "name": "Saconnex-d'Arve",
+   "lon": 6.12509,
+   "lat": 46.15967,
+   "tram": false,
+   "commune": "Plan-les-Ouates"
+  },
+  {
+   "name": "Moillesulaz",
+   "lon": 6.20637,
+   "lat": 46.19243,
+   "tram": true,
+   "commune": "Thônex"
+  },
+  {
+   "name": "Place Favre",
+   "lon": 6.19226,
+   "lat": 46.1955,
+   "tram": true,
+   "commune": "Chêne-Bourg"
+  },
+  {
+   "name": "Terrassière",
+   "lon": 6.15611,
+   "lat": 46.20107,
+   "tram": true,
+   "commune": "Genève"
+  },
+  {
+   "name": "Rive",
+   "lon": 6.15262,
+   "lat": 46.20181,
+   "tram": true,
+   "commune": "Genève"
+  },
+  {
+   "name": "Acacias (F)",
+   "lon": 6.1383,
+   "lat": 46.19265,
+   "tram": true,
+   "commune": "Genève"
+  },
+  {
+   "name": "Uni-Mail (P)",
+   "lon": 6.14111,
+   "lat": 46.19471,
+   "tram": true,
+   "commune": "Genève"
+  },
+  {
+   "name": "Avanchets-Étang (R)",
+   "lon": 6.10572,
+   "lat": 46.21972,
+   "tram": true,
+   "commune": "Vernier"
+  },
+  {
+   "name": "Gare Cornavin",
+   "lon": 6.14146,
+   "lat": 46.20978,
+   "tram": true,
+   "commune": "Genève"
+  },
+  {
+   "name": "Millière",
+   "lon": 6.15795,
+   "lat": 46.16559,
+   "tram": false,
+   "commune": "Veyrier"
+  },
+  {
+   "name": "Mollaz",
+   "lon": 6.03381,
+   "lat": 46.15429,
+   "tram": false,
+   "commune": "Laconnex"
+  },
+  {
+   "name": "Le Reposoir",
+   "lon": 6.1779,
+   "lat": 46.16926,
+   "tram": false,
+   "commune": "Étrembières"
+  },
+  {
+   "name": "Bois-Gourmand",
+   "lon": 6.17281,
+   "lat": 46.17215,
+   "tram": false,
+   "commune": "Veyrier"
+  },
+  {
+   "name": "Vüy",
+   "lon": 6.14781,
+   "lat": 46.1764,
+   "tram": false,
+   "commune": "Veyrier"
+  },
+  {
+   "name": "Galaise",
+   "lon": 6.10626,
+   "lat": 46.16358,
+   "tram": false,
+   "commune": "Plan-les-Ouates"
+  },
+  {
+   "name": "Stade de Genève",
+   "lon": 6.12866,
+   "lat": 46.17868,
+   "tram": false,
+   "commune": "Lancy"
+  },
+  {
+   "name": "Gardiol",
+   "lon": 6.12107,
+   "lat": 46.22885,
+   "tram": false,
+   "commune": "Le Grand-Saconnex"
+  },
+  {
+   "name": "Confignon-Mairie",
+   "lon": 6.0847,
+   "lat": 46.17353,
+   "tram": false,
+   "commune": "Confignon"
+  },
+  {
+   "name": "Fossard",
+   "lon": 6.19171,
+   "lat": 46.18464,
+   "tram": false,
+   "commune": "Thônex"
+  },
+  {
+   "name": "Veyrier-Douane",
+   "lon": 6.18682,
+   "lat": 46.16727,
+   "tram": false,
+   "commune": "Étrembières"
+  },
+  {
+   "name": "Grange-Collomb",
+   "lon": 6.1383,
+   "lat": 46.17559,
+   "tram": false,
+   "commune": "Carouge"
+  },
+  {
+   "name": "Sous-Moulin",
+   "lon": 6.19147,
+   "lat": 46.1891,
+   "tram": false,
+   "commune": "Thônex"
+  },
+  {
+   "name": "Chemin Vert",
+   "lon": 6.1411,
+   "lat": 46.17328,
+   "tram": false,
+   "commune": "Veyrier"
+  },
+  {
+   "name": "Combettes",
+   "lon": 6.14373,
+   "lat": 46.16987,
+   "tram": false,
+   "commune": "Veyrier"
+  },
+  {
+   "name": "Rivolette",
+   "lon": 6.14493,
+   "lat": 46.16797,
+   "tram": false,
+   "commune": "Troinex"
+  },
+  {
+   "name": "Les Crêts",
+   "lon": 6.14699,
+   "lat": 46.16505,
+   "tram": false,
+   "commune": "Troinex"
+  },
+  {
+   "name": "Plateau de Pinchat",
+   "lon": 6.14255,
+   "lat": 46.17171,
+   "tram": false,
+   "commune": "Veyrier"
+  },
+  {
+   "name": "Athenaz-Village",
+   "lon": 6.00689,
+   "lat": 46.15451,
+   "tram": false,
+   "commune": "Avusy"
+  },
+  {
+   "name": "Avully-Village",
+   "lon": 6.00113,
+   "lat": 46.16954,
+   "tram": false,
+   "commune": "Avully"
+  },
+  {
+   "name": "Avully-Ecole",
+   "lon": 6.00514,
+   "lat": 46.16718,
+   "tram": false,
+   "commune": "Avully"
+  },
+  {
+   "name": "Confignon-Croisée",
+   "lon": 6.08858,
+   "lat": 46.17812,
+   "tram": true,
+   "commune": "Confignon"
+  },
+  {
+   "name": "Jardin-Alpin-Vivarium (V)",
+   "lon": 6.08359,
+   "lat": 46.22576,
+   "tram": true,
+   "commune": "Meyrin"
+  },
+  {
+   "name": "Blandonnet",
+   "lon": 6.09719,
+   "lat": 46.22207,
+   "tram": true,
+   "commune": "Meyrin"
+  },
+  {
+   "name": "Vaudagne",
+   "lon": 6.07772,
+   "lat": 46.23319,
+   "tram": true,
+   "commune": "Meyrin"
+  },
+  {
+   "name": "Forumeyrin (K)",
+   "lon": 6.08088,
+   "lat": 46.23081,
+   "tram": true,
+   "commune": "Meyrin"
+  },
+  {
+   "name": "Meyrin-Gravière",
+   "lon": 6.08194,
+   "lat": 46.23665,
+   "tram": true,
+   "commune": "Meyrin"
+  },
+  {
+   "name": "Bernex-Mairie",
+   "lon": 6.07335,
+   "lat": 46.17542,
+   "tram": false,
+   "commune": "Bernex"
+  },
+  {
+   "name": "Contrat-Social",
+   "lon": 6.12268,
+   "lat": 46.20616,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Jean-Jacques",
+   "lon": 6.12524,
+   "lat": 46.20439,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Tour-de-Contrôle",
+   "lon": 6.10385,
+   "lat": 46.22837,
+   "tram": false,
+   "commune": "Meyrin"
+  },
+  {
+   "name": "Genève-Aéroport, gare-Arena",
+   "lon": 6.11273,
+   "lat": 46.23336,
+   "tram": false,
+   "commune": "Le Grand-Saconnex"
+  },
+  {
+   "name": "Genève-Aéroport, Terminal",
+   "lon": 6.10962,
+   "lat": 46.23093,
+   "tram": false,
+   "commune": "Le Grand-Saconnex"
+  },
+  {
+   "name": "Palexpo-Halle 7",
+   "lon": 6.11645,
+   "lat": 46.23485,
+   "tram": false,
+   "commune": "Le Grand-Saconnex"
+  },
+  {
+   "name": "Seuchat",
+   "lon": 6.12253,
+   "lat": 46.27401,
+   "tram": false,
+   "commune": "Collex-Bossy"
+  },
+  {
+   "name": "Ferme Sarasin",
+   "lon": 6.12193,
+   "lat": 46.23271,
+   "tram": false,
+   "commune": "Le Grand-Saconnex"
+  },
+  {
+   "name": "Gautier",
+   "lon": 6.15042,
+   "lat": 46.21354,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Jardin Botanique",
+   "lon": 6.14876,
+   "lat": 46.2231,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Monthoux",
+   "lon": 6.14825,
+   "lat": 46.21056,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Alpes",
+   "lon": 6.14729,
+   "lat": 46.20914,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Mont-Blanc",
+   "lon": 6.14666,
+   "lat": 46.2075,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Navigation",
+   "lon": 6.14962,
+   "lat": 46.21187,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Coutance (X)",
+   "lon": 6.1423,
+   "lat": 46.20751,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Hôtel-de-Ville",
+   "lon": 6.14669,
+   "lat": 46.20109,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Place de Neuve (M)",
+   "lon": 6.14399,
+   "lat": 46.20145,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Palais Eynard",
+   "lon": 6.14766,
+   "lat": 46.19966,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Bourg-de-Four",
+   "lon": 6.14864,
+   "lat": 46.20012,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Taconnerie",
+   "lon": 6.14818,
+   "lat": 46.20084,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Cathédrale",
+   "lon": 6.14786,
+   "lat": 46.20148,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Église Russe",
+   "lon": 6.15283,
+   "lat": 46.19847,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Petit-Palais",
+   "lon": 6.15177,
+   "lat": 46.19772,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Liszt",
+   "lon": 6.14923,
+   "lat": 46.1988,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Musée d'art et d'histoire",
+   "lon": 6.15163,
+   "lat": 46.19982,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Saint-Antoine",
+   "lon": 6.15083,
+   "lat": 46.19997,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Grottes",
+   "lon": 6.13762,
+   "lat": 46.21288,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Cannonière",
+   "lon": 6.13407,
+   "lat": 46.21474,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Champ-des-Filles",
+   "lon": 6.10976,
+   "lat": 46.16749,
+   "tram": false,
+   "commune": "Plan-les-Ouates"
+  },
+  {
+   "name": "Carouge-Tours (H/I)",
+   "lon": 6.13574,
+   "lat": 46.18354,
+   "tram": false,
+   "commune": "Carouge"
+  },
+  {
+   "name": "Wendt",
+   "lon": 6.12703,
+   "lat": 46.21082,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Servette",
+   "lon": 6.12918,
+   "lat": 46.21351,
+   "tram": true,
+   "commune": "Genève"
+  },
+  {
+   "name": "Ormeaux",
+   "lon": 6.1368,
+   "lat": 46.20607,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Musée Voltaire",
+   "lon": 6.13411,
+   "lat": 46.20727,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Dôle",
+   "lon": 6.13173,
+   "lat": 46.20879,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Concorde",
+   "lon": 6.11457,
+   "lat": 46.20558,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Camille-Martin",
+   "lon": 6.11776,
+   "lat": 46.20633,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Miléant",
+   "lon": 6.12776,
+   "lat": 46.20473,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Taverney",
+   "lon": 6.11717,
+   "lat": 46.23054,
+   "tram": false,
+   "commune": "Le Grand-Saconnex"
+  },
+  {
+   "name": "Balexert-Pailly",
+   "lon": 6.11428,
+   "lat": 46.21975,
+   "tram": false,
+   "commune": "Vernier"
+  },
+  {
+   "name": "Collège Rousseau",
+   "lon": 6.12088,
+   "lat": 46.21807,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Bouchet",
+   "lon": 6.1193,
+   "lat": 46.2165,
+   "tram": true,
+   "commune": "Genève"
+  },
+  {
+   "name": "Masssettes",
+   "lon": 6.11381,
+   "lat": 46.22357,
+   "tram": false,
+   "commune": "Le Grand-Saconnex"
+  },
+  {
+   "name": "Joli-Mont",
+   "lon": 6.11704,
+   "lat": 46.22176,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Riant-Parc",
+   "lon": 6.11917,
+   "lat": 46.22152,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Mervelet",
+   "lon": 6.12296,
+   "lat": 46.21965,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Attenville",
+   "lon": 6.11429,
+   "lat": 46.22798,
+   "tram": false,
+   "commune": "Le Grand-Saconnex"
+  },
+  {
+   "name": "Corbillettes",
+   "lon": 6.11166,
+   "lat": 46.22507,
+   "tram": false,
+   "commune": "Meyrin"
+  },
+  {
+   "name": "Philosophes",
+   "lon": 6.14629,
+   "lat": 46.19671,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Plainpalais",
+   "lon": 6.14363,
+   "lat": 46.1976,
+   "tram": true,
+   "commune": "Genève"
+  },
+  {
+   "name": "Pont-d'Arve",
+   "lon": 6.14308,
+   "lat": 46.19507,
+   "tram": true,
+   "commune": "Genève"
+  },
+  {
+   "name": "Lombard",
+   "lon": 6.14711,
+   "lat": 46.19549,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Coutance (W)",
+   "lon": 6.14201,
+   "lat": 46.20737,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Les Maladières",
+   "lon": 6.05911,
+   "lat": 46.22326,
+   "tram": false,
+   "commune": "Satigny"
+  },
+  {
+   "name": "Hôpital de La Tour",
+   "lon": 6.06679,
+   "lat": 46.22917,
+   "tram": true,
+   "commune": "Meyrin"
+  },
+  {
+   "name": "Bergère",
+   "lon": 6.05752,
+   "lat": 46.22359,
+   "tram": false,
+   "commune": "Satigny"
+  },
+  {
+   "name": "Veyrot",
+   "lon": 6.06148,
+   "lat": 46.22694,
+   "tram": false,
+   "commune": "Meyrin"
+  },
+  {
+   "name": "Maillard",
+   "lon": 6.06507,
+   "lat": 46.22869,
+   "tram": false,
+   "commune": "Meyrin"
+  },
+  {
+   "name": "Meyrin-Gare",
+   "lon": 6.07533,
+   "lat": 46.22165,
+   "tram": false,
+   "commune": "Meyrin"
+  },
+  {
+   "name": "Ravières",
+   "lon": 6.09414,
+   "lat": 46.15494,
+   "tram": false,
+   "commune": "Perly-Certoux"
+  },
+  {
+   "name": "Charmilles",
+   "lon": 6.12748,
+   "lat": 46.20771,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Franchises",
+   "lon": 6.1193,
+   "lat": 46.21313,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Motta",
+   "lon": 6.13418,
+   "lat": 46.21893,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "UIT",
+   "lon": 6.13671,
+   "lat": 46.2209,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "WTC",
+   "lon": 6.10643,
+   "lat": 46.22935,
+   "tram": false,
+   "commune": "Meyrin"
+  },
+  {
+   "name": "Vernier-Gare/Renfile",
+   "lon": 6.09593,
+   "lat": 46.21916,
+   "tram": false,
+   "commune": "Vernier"
+  },
+  {
+   "name": "Sainte-Cécile",
+   "lon": 6.08335,
+   "lat": 46.23544,
+   "tram": false,
+   "commune": "Meyrin"
+  },
+  {
+   "name": "Meyrin-Mairie",
+   "lon": 6.08028,
+   "lat": 46.23345,
+   "tram": false,
+   "commune": "Meyrin"
+  },
+  {
+   "name": "Prulay",
+   "lon": 6.07505,
+   "lat": 46.23196,
+   "tram": false,
+   "commune": "Meyrin"
+  },
+  {
+   "name": "Mercier",
+   "lon": 6.14006,
+   "lat": 46.20655,
+   "tram": true,
+   "commune": "Genève"
+  },
+  {
+   "name": "Loëx-Hôpital",
+   "lon": 6.08576,
+   "lat": 46.19885,
+   "tram": false,
+   "commune": "Bernex"
+  },
+  {
+   "name": "Blanchards",
+   "lon": 6.0801,
+   "lat": 46.19793,
+   "tram": false,
+   "commune": "Bernex"
+  },
+  {
+   "name": "Hameau de Chèvres",
+   "lon": 6.07627,
+   "lat": 46.1996,
+   "tram": false,
+   "commune": "Bernex"
+  },
+  {
+   "name": "Loëx-Lanance",
+   "lon": 6.08332,
+   "lat": 46.19894,
+   "tram": false,
+   "commune": "Bernex"
+  },
+  {
+   "name": "Perly-Douane",
+   "lon": 6.09103,
+   "lat": 46.15234,
+   "tram": false,
+   "commune": "Perly-Certoux"
+  },
+  {
+   "name": "Conches place",
+   "lon": 6.17439,
+   "lat": 46.18425,
+   "tram": false,
+   "commune": "Chêne-Bougeries"
+  },
+  {
+   "name": "Plage du Vengeron",
+   "lon": 6.15197,
+   "lat": 46.24593,
+   "tram": false,
+   "commune": "Pregny-Chambésy"
+  },
+  {
+   "name": "Petit-Saconnex",
+   "lon": 6.12847,
+   "lat": 46.22302,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Russin-Noirettes",
+   "lon": 6.01656,
+   "lat": 46.19319,
+   "tram": false,
+   "commune": "Russin"
+  },
+  {
+   "name": "Bains",
+   "lon": 6.13763,
+   "lat": 46.19975,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Pré-Picot",
+   "lon": 6.17521,
+   "lat": 46.20387,
+   "tram": false,
+   "commune": "Cologny"
+  },
+  {
+   "name": "Dardagny-Douane",
+   "lon": 5.99177,
+   "lat": 46.19632,
+   "tram": false,
+   "commune": "Dardagny"
+  },
+  {
+   "name": "Tranchées",
+   "lon": 6.15551,
+   "lat": 46.19859,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Pont-Butin",
+   "lon": 6.10908,
+   "lat": 46.20422,
+   "tram": false,
+   "commune": "Vernier"
+  },
+  {
+   "name": "Essertines",
+   "lon": 5.98721,
+   "lat": 46.20518,
+   "tram": false,
+   "commune": "Dardagny"
+  },
+  {
+   "name": "Chambésy-Ravin",
+   "lon": 6.14368,
+   "lat": 46.24557,
+   "tram": false,
+   "commune": "Pregny-Chambésy"
+  },
+  {
+   "name": "Jussy-Bellebouche",
+   "lon": 6.27669,
+   "lat": 46.23772,
+   "tram": false,
+   "commune": "Jussy"
+  },
+  {
+   "name": "Monniaz-Hameau",
+   "lon": 6.30609,
+   "lat": 46.24177,
+   "tram": false,
+   "commune": "Machilly"
+  },
+  {
+   "name": "L'Avenir",
+   "lon": 6.24009,
+   "lat": 46.22027,
+   "tram": false,
+   "commune": "Presinge"
+  },
+  {
+   "name": "Les Petoux",
+   "lon": 6.22709,
+   "lat": 46.20639,
+   "tram": false,
+   "commune": "Puplinge"
+  },
+  {
+   "name": "Pallanterie",
+   "lon": 6.21555,
+   "lat": 46.24652,
+   "tram": false,
+   "commune": "Collonge-Bellerive"
+  },
+  {
+   "name": "Vernier-Village",
+   "lon": 6.07902,
+   "lat": 46.21258,
+   "tram": false,
+   "commune": "Vernier"
+  },
+  {
+   "name": "Lignon-Cité",
+   "lon": 6.09799,
+   "lat": 46.20369,
+   "tram": false,
+   "commune": "Vernier"
+  },
+  {
+   "name": "Bout-du-Monde",
+   "lon": 6.15824,
+   "lat": 46.18132,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Petit-Veyrier",
+   "lon": 6.18249,
+   "lat": 46.17059,
+   "tram": false,
+   "commune": "Étrembières"
+  },
+  {
+   "name": "Veyrier-Village",
+   "lon": 6.18496,
+   "lat": 46.16804,
+   "tram": false,
+   "commune": "Étrembières"
+  },
+  {
+   "name": "Veyrier-Rasses",
+   "lon": 6.17859,
+   "lat": 46.1665,
+   "tram": false,
+   "commune": "Étrembières"
+  },
+  {
+   "name": "La Salésienne",
+   "lon": 6.18002,
+   "lat": 46.16825,
+   "tram": false,
+   "commune": "Étrembières"
+  },
+  {
+   "name": "Les Quibières",
+   "lon": 6.18212,
+   "lat": 46.17359,
+   "tram": false,
+   "commune": "Étrembières"
+  },
+  {
+   "name": "Sierne",
+   "lon": 6.17966,
+   "lat": 46.17707,
+   "tram": false,
+   "commune": "Étrembières"
+  },
+  {
+   "name": "Seymaz",
+   "lon": 6.20119,
+   "lat": 46.20688,
+   "tram": false,
+   "commune": "Chêne-Bougeries"
+  },
+  {
+   "name": "Cimetière Saint-Georges",
+   "lon": 6.11532,
+   "lat": 46.19711,
+   "tram": false,
+   "commune": "Lancy"
+  },
+  {
+   "name": "Chemin du Bac",
+   "lon": 6.11331,
+   "lat": 46.1947,
+   "tram": false,
+   "commune": "Lancy"
+  },
+  {
+   "name": "Claire-Vue",
+   "lon": 6.12284,
+   "lat": 46.19521,
+   "tram": false,
+   "commune": "Lancy"
+  },
+  {
+   "name": "Les Marbriers",
+   "lon": 6.11757,
+   "lat": 46.19645,
+   "tram": false,
+   "commune": "Lancy"
+  },
+  {
+   "name": "Carouge-Tours (O)",
+   "lon": 6.13598,
+   "lat": 46.18363,
+   "tram": false,
+   "commune": "Carouge"
+  },
+  {
+   "name": "Carouge-Marché",
+   "lon": 6.14085,
+   "lat": 46.18327,
+   "tram": true,
+   "commune": "Carouge"
+  },
+  {
+   "name": "Moraines",
+   "lon": 6.14366,
+   "lat": 46.18247,
+   "tram": false,
+   "commune": "Carouge"
+  },
+  {
+   "name": "Armes",
+   "lon": 6.13991,
+   "lat": 46.18679,
+   "tram": true,
+   "commune": "Carouge"
+  },
+  {
+   "name": "Seujet",
+   "lon": 6.13225,
+   "lat": 46.20402,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Vernets",
+   "lon": 6.13434,
+   "lat": 46.19279,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Epinettes (K)",
+   "lon": 6.13543,
+   "lat": 46.1906,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Aire-la-Ville-Croisée",
+   "lon": 6.04595,
+   "lat": 46.18826,
+   "tram": false,
+   "commune": "Aire-la-Ville"
+  },
+  {
+   "name": "Ariana",
+   "lon": 6.13639,
+   "lat": 46.22499,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Intercontinental",
+   "lon": 6.13421,
+   "lat": 46.22458,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Les Esserts",
+   "lon": 6.11458,
+   "lat": 46.18826,
+   "tram": true,
+   "commune": "Lancy"
+  },
+  {
+   "name": "Céligny Gare",
+   "lon": 6.19977,
+   "lat": 46.34802,
+   "tram": false,
+   "commune": "Céligny"
+  },
+  {
+   "name": "Céligny Village",
+   "lon": 6.19543,
+   "lat": 46.35065,
+   "tram": false,
+   "commune": "Céligny"
+  },
+  {
+   "name": "SIG Lignon",
+   "lon": 6.10317,
+   "lat": 46.20634,
+   "tram": false,
+   "commune": "Vernier"
+  },
+  {
+   "name": "Barde",
+   "lon": 6.09875,
+   "lat": 46.2065,
+   "tram": false,
+   "commune": "Vernier"
+  },
+  {
+   "name": "Thônex-Vallard",
+   "lon": 6.19981,
+   "lat": 46.1892,
+   "tram": false,
+   "commune": "Thônex"
+  },
+  {
+   "name": "Vallon",
+   "lon": 6.18171,
+   "lat": 46.19237,
+   "tram": false,
+   "commune": "Chêne-Bougeries"
+  },
+  {
+   "name": "Collège Claparède",
+   "lon": 6.18664,
+   "lat": 46.1901,
+   "tram": false,
+   "commune": "Chêne-Bougeries"
+  },
+  {
+   "name": "Florence",
+   "lon": 6.17179,
+   "lat": 46.1941,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Malagnou",
+   "lon": 6.17693,
+   "lat": 46.19326,
+   "tram": false,
+   "commune": "Chêne-Bougeries"
+  },
+  {
+   "name": "Rieu",
+   "lon": 6.16651,
+   "lat": 46.19608,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Carouge-Tours",
+   "lon": 6.13492,
+   "lat": 46.18322,
+   "tram": false,
+   "commune": "Carouge"
+  },
+  {
+   "name": "Pré-Monnard",
+   "lon": 6.11654,
+   "lat": 46.18632,
+   "tram": false,
+   "commune": "Lancy"
+  },
+  {
+   "name": "Avenue de l'Ain",
+   "lon": 6.11003,
+   "lat": 46.20619,
+   "tram": false,
+   "commune": "Vernier"
+  },
+  {
+   "name": "Cartigny-Moulin-de-Vert",
+   "lon": 6.02222,
+   "lat": 46.17498,
+   "tram": false,
+   "commune": "Cartigny"
+  },
+  {
+   "name": "Bois-Chébé",
+   "lon": 6.07287,
+   "lat": 46.20671,
+   "tram": false,
+   "commune": "Vernier"
+  },
+  {
+   "name": "Vernier-Parfumerie",
+   "lon": 6.07606,
+   "lat": 46.20532,
+   "tram": false,
+   "commune": "Vernier"
+  },
+  {
+   "name": "Saut-du-Loup",
+   "lon": 6.19991,
+   "lat": 46.20159,
+   "tram": false,
+   "commune": "Chêne-Bourg"
+  },
+  {
+   "name": "De Haller",
+   "lon": 6.19705,
+   "lat": 46.19975,
+   "tram": false,
+   "commune": "Chêne-Bourg"
+  },
+  {
+   "name": "Genève-Champel-Gare/Hôpital",
+   "lon": 6.15064,
+   "lat": 46.19318,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Sous-Villette",
+   "lon": 6.18829,
+   "lat": 46.18177,
+   "tram": false,
+   "commune": "Étrembières"
+  },
+  {
+   "name": "Chêne-Bougeries",
+   "lon": 6.19002,
+   "lat": 46.19751,
+   "tram": false,
+   "commune": "Chêne-Bougeries"
+  },
+  {
+   "name": "Parc Stagni",
+   "lon": 6.18654,
+   "lat": 46.1955,
+   "tram": false,
+   "commune": "Chêne-Bougeries"
+  },
+  {
+   "name": "Loveré",
+   "lon": 6.20143,
+   "lat": 46.20904,
+   "tram": false,
+   "commune": "Vandœuvres"
+  },
+  {
+   "name": "Léonard-Sismondi",
+   "lon": 6.19536,
+   "lat": 46.20163,
+   "tram": false,
+   "commune": "Chêne-Bougeries"
+  },
+  {
+   "name": "De-Westerweller",
+   "lon": 6.21103,
+   "lat": 46.2122,
+   "tram": false,
+   "commune": "Vandœuvres"
+  },
+  {
+   "name": "Cocuaz",
+   "lon": 6.20673,
+   "lat": 46.21104,
+   "tram": false,
+   "commune": "Vandœuvres"
+  },
+  {
+   "name": "Crête",
+   "lon": 6.21166,
+   "lat": 46.21695,
+   "tram": false,
+   "commune": "Vandœuvres"
+  },
+  {
+   "name": "Mazettes",
+   "lon": 6.2152,
+   "lat": 46.21429,
+   "tram": false,
+   "commune": "Vandœuvres"
+  },
+  {
+   "name": "Chevrier",
+   "lon": 6.22468,
+   "lat": 46.22106,
+   "tram": false,
+   "commune": "Choulex"
+  },
+  {
+   "name": "Augustins",
+   "lon": 6.14417,
+   "lat": 46.19174,
+   "tram": true,
+   "commune": "Genève"
+  },
+  {
+   "name": "Beau-Soleil (Clinique Générale)",
+   "lon": 6.16107,
+   "lat": 46.18984,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Crêts-de-Champel (S)",
+   "lon": 6.15917,
+   "lat": 46.18719,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Aubert",
+   "lon": 6.16355,
+   "lat": 46.19185,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Genève-Eaux-Vives-Gare/Bloch",
+   "lon": 6.16609,
+   "lat": 46.20297,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Vernier-Marché",
+   "lon": 6.08196,
+   "lat": 46.21534,
+   "tram": false,
+   "commune": "Vernier"
+  },
+  {
+   "name": "Choully-Nord",
+   "lon": 6.03041,
+   "lat": 46.22473,
+   "tram": false,
+   "commune": "Satigny"
+  },
+  {
+   "name": "Turaines",
+   "lon": 6.26002,
+   "lat": 46.25143,
+   "tram": false,
+   "commune": "Gy"
+  },
+  {
+   "name": "Maison des Parlements",
+   "lon": 6.12392,
+   "lat": 46.2259,
+   "tram": false,
+   "commune": "Le Grand-Saconnex"
+  },
+  {
+   "name": "Presinge-Village",
+   "lon": 6.25349,
+   "lat": 46.21926,
+   "tram": false,
+   "commune": "Presinge"
+  },
+  {
+   "name": "Champs-Fréchets",
+   "lon": 6.08017,
+   "lat": 46.23717,
+   "tram": false,
+   "commune": "Meyrin"
+  },
+  {
+   "name": "Cornière",
+   "lon": 6.24076,
+   "lat": 46.20838,
+   "tram": false,
+   "commune": "Puplinge"
+  },
+  {
+   "name": "Bornes",
+   "lon": 6.24492,
+   "lat": 46.20704,
+   "tram": false,
+   "commune": "Presinge"
+  },
+  {
+   "name": "Genève - Gare Routière",
+   "lon": 6.14674,
+   "lat": 46.20835,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Graveson",
+   "lon": 6.20033,
+   "lat": 46.19332,
+   "tram": true,
+   "commune": "Thônex"
+  },
+  {
+   "name": "Grange-Falquet",
+   "lon": 6.18562,
+   "lat": 46.1983,
+   "tram": true,
+   "commune": "Chêne-Bougeries"
+  },
+  {
+   "name": "Grand-Donzel",
+   "lon": 6.16523,
+   "lat": 46.17264,
+   "tram": false,
+   "commune": "Veyrier"
+  },
+  {
+   "name": "Marsillon",
+   "lon": 6.15488,
+   "lat": 46.16752,
+   "tram": false,
+   "commune": "Veyrier"
+  },
+  {
+   "name": "Place Verte",
+   "lon": 6.1568,
+   "lat": 46.16978,
+   "tram": false,
+   "commune": "Veyrier"
+  },
+  {
+   "name": "Muguets",
+   "lon": 6.16026,
+   "lat": 46.17131,
+   "tram": false,
+   "commune": "Veyrier"
+  },
+  {
+   "name": "Aigues-Vertes",
+   "lon": 6.07492,
+   "lat": 46.19909,
+   "tram": false,
+   "commune": "Bernex"
+  },
+  {
+   "name": "Rochette",
+   "lon": 6.1019,
+   "lat": 46.18296,
+   "tram": false,
+   "commune": "Onex"
+  },
+  {
+   "name": "Bains de Cressy",
+   "lon": 6.08778,
+   "lat": 46.18557,
+   "tram": false,
+   "commune": "Confignon"
+  },
+  {
+   "name": "Montesquiou",
+   "lon": 6.10599,
+   "lat": 46.18102,
+   "tram": false,
+   "commune": "Onex"
+  },
+  {
+   "name": "Burgy",
+   "lon": 6.11362,
+   "lat": 46.1807,
+   "tram": false,
+   "commune": "Lancy"
+  },
+  {
+   "name": "Genévrière",
+   "lon": 6.10918,
+   "lat": 46.17979,
+   "tram": false,
+   "commune": "Onex"
+  },
+  {
+   "name": "Grand-Lancy-Place",
+   "lon": 6.11916,
+   "lat": 46.18266,
+   "tram": false,
+   "commune": "Lancy"
+  },
+  {
+   "name": "Planta",
+   "lon": 6.19063,
+   "lat": 46.21424,
+   "tram": false,
+   "commune": "Vandœuvres"
+  },
+  {
+   "name": "Cologny-Croisée",
+   "lon": 6.18445,
+   "lat": 46.21246,
+   "tram": false,
+   "commune": "Cologny"
+  },
+  {
+   "name": "Plein-Sud",
+   "lon": 6.21856,
+   "lat": 46.20224,
+   "tram": false,
+   "commune": "Thônex"
+  },
+  {
+   "name": "Queue-d'Arve",
+   "lon": 6.12817,
+   "lat": 46.19616,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Chemin des Fours",
+   "lon": 6.18333,
+   "lat": 46.21753,
+   "tram": false,
+   "commune": "Cologny"
+  },
+  {
+   "name": "Machéry",
+   "lon": 6.12886,
+   "lat": 46.24408,
+   "tram": false,
+   "commune": "Le Grand-Saconnex"
+  },
+  {
+   "name": "Lancy-Piscine",
+   "lon": 6.12151,
+   "lat": 46.17936,
+   "tram": true,
+   "commune": "Lancy"
+  },
+  {
+   "name": "Baumgartner",
+   "lon": 6.13881,
+   "lat": 46.17255,
+   "tram": false,
+   "commune": "Carouge"
+  },
+  {
+   "name": "Moulins-de-Drize",
+   "lon": 6.14059,
+   "lat": 46.16768,
+   "tram": false,
+   "commune": "Plan-les-Ouates"
+  },
+  {
+   "name": "Champ-Carré",
+   "lon": 6.13962,
+   "lat": 46.16475,
+   "tram": false,
+   "commune": "Plan-les-Ouates"
+  },
+  {
+   "name": "Verbant",
+   "lon": 6.12568,
+   "lat": 46.15723,
+   "tram": false,
+   "commune": "Plan-les-Ouates"
+  },
+  {
+   "name": "Badosse",
+   "lon": 6.12442,
+   "lat": 46.15617,
+   "tram": false,
+   "commune": "Plan-les-Ouates"
+  },
+  {
+   "name": "Nant-Malet",
+   "lon": 6.12252,
+   "lat": 46.16555,
+   "tram": false,
+   "commune": "Plan-les-Ouates"
+  },
+  {
+   "name": "Pré-Jardinier",
+   "lon": 6.12583,
+   "lat": 46.16262,
+   "tram": false,
+   "commune": "Plan-les-Ouates"
+  },
+  {
+   "name": "Vuattes",
+   "lon": 6.12157,
+   "lat": 46.16919,
+   "tram": false,
+   "commune": "Plan-les-Ouates"
+  },
+  {
+   "name": "Serves",
+   "lon": 6.13286,
+   "lat": 46.16698,
+   "tram": false,
+   "commune": "Plan-les-Ouates"
+  },
+  {
+   "name": "Bellins",
+   "lon": 6.12902,
+   "lat": 46.16374,
+   "tram": false,
+   "commune": "Plan-les-Ouates"
+  },
+  {
+   "name": "Compesières",
+   "lon": 6.12236,
+   "lat": 46.15158,
+   "tram": false,
+   "commune": "Bardonnex"
+  },
+  {
+   "name": "Battelle",
+   "lon": 6.1395,
+   "lat": 46.17877,
+   "tram": false,
+   "commune": "Carouge"
+  },
+  {
+   "name": "Libellules",
+   "lon": 6.10752,
+   "lat": 46.20878,
+   "tram": false,
+   "commune": "Vernier"
+  },
+  {
+   "name": "Ecu",
+   "lon": 6.10503,
+   "lat": 46.21,
+   "tram": false,
+   "commune": "Vernier"
+  },
+  {
+   "name": "Campanules",
+   "lon": 6.09943,
+   "lat": 46.1967,
+   "tram": false,
+   "commune": "Vernier"
+  },
+  {
+   "name": "Sellières",
+   "lon": 6.10097,
+   "lat": 46.19782,
+   "tram": false,
+   "commune": "Vernier"
+  },
+  {
+   "name": "Verseuse",
+   "lon": 6.09583,
+   "lat": 46.19554,
+   "tram": false,
+   "commune": "Vernier"
+  },
+  {
+   "name": "Moulières",
+   "lon": 6.06155,
+   "lat": 46.21685,
+   "tram": false,
+   "commune": "Satigny"
+  },
+  {
+   "name": "Canada",
+   "lon": 6.07033,
+   "lat": 46.20883,
+   "tram": false,
+   "commune": "Satigny"
+  },
+  {
+   "name": "Satigny-Gare",
+   "lon": 6.0374,
+   "lat": 46.21439,
+   "tram": false,
+   "commune": "Satigny"
+  },
+  {
+   "name": "Bourdigny-Dessous",
+   "lon": 6.03856,
+   "lat": 46.22356,
+   "tram": false,
+   "commune": "Satigny"
+  },
+  {
+   "name": "Peissy",
+   "lon": 6.0201,
+   "lat": 46.21059,
+   "tram": false,
+   "commune": "Satigny"
+  },
+  {
+   "name": "Choully",
+   "lon": 6.02759,
+   "lat": 46.22259,
+   "tram": false,
+   "commune": "Satigny"
+  },
+  {
+   "name": "La Boverie",
+   "lon": 6.02729,
+   "lat": 46.20794,
+   "tram": false,
+   "commune": "Satigny"
+  },
+  {
+   "name": "Taboret",
+   "lon": 6.02343,
+   "lat": 46.20459,
+   "tram": false,
+   "commune": "Satigny"
+  },
+  {
+   "name": "Satigny-Temple",
+   "lon": 6.03051,
+   "lat": 46.21825,
+   "tram": false,
+   "commune": "Satigny"
+  },
+  {
+   "name": "Satigny-Poste",
+   "lon": 6.0333,
+   "lat": 46.2137,
+   "tram": false,
+   "commune": "Satigny"
+  },
+  {
+   "name": "Satigny-Mairie",
+   "lon": 6.03145,
+   "lat": 46.21672,
+   "tram": false,
+   "commune": "Satigny"
+  },
+  {
+   "name": "Maison-Rouge",
+   "lon": 6.0189,
+   "lat": 46.20597,
+   "tram": false,
+   "commune": "Satigny"
+  },
+  {
+   "name": "Crédery",
+   "lon": 6.02181,
+   "lat": 46.21833,
+   "tram": false,
+   "commune": "Satigny"
+  },
+  {
+   "name": "Chemin du Paradis",
+   "lon": 6.02307,
+   "lat": 46.21335,
+   "tram": false,
+   "commune": "Satigny"
+  },
+  {
+   "name": "Bourdigny-Douane",
+   "lon": 6.03859,
+   "lat": 46.22955,
+   "tram": false,
+   "commune": "Satigny"
+  },
+  {
+   "name": "Touvière",
+   "lon": 5.99798,
+   "lat": 46.17515,
+   "tram": false,
+   "commune": "Avully"
+  },
+  {
+   "name": "Saint-Maurice",
+   "lon": 6.21665,
+   "lat": 46.25338,
+   "tram": false,
+   "commune": "Collonge-Bellerive"
+  },
+  {
+   "name": "Compois",
+   "lon": 6.2356,
+   "lat": 46.23959,
+   "tram": false,
+   "commune": "Meinier"
+  },
+  {
+   "name": "Merlinge",
+   "lon": 6.24738,
+   "lat": 46.24869,
+   "tram": false,
+   "commune": "Meinier"
+  },
+  {
+   "name": "Route de Compois",
+   "lon": 6.24254,
+   "lat": 46.23751,
+   "tram": false,
+   "commune": "Meinier"
+  },
+  {
+   "name": "Corsinge-Village",
+   "lon": 6.24453,
+   "lat": 46.24021,
+   "tram": false,
+   "commune": "Meinier"
+  },
+  {
+   "name": "Mancy",
+   "lon": 6.20281,
+   "lat": 46.24292,
+   "tram": false,
+   "commune": "Collonge-Bellerive"
+  },
+  {
+   "name": "Bonvard",
+   "lon": 6.21122,
+   "lat": 46.23267,
+   "tram": false,
+   "commune": "Choulex"
+  },
+  {
+   "name": "Rouette",
+   "lon": 6.21313,
+   "lat": 46.23094,
+   "tram": false,
+   "commune": "Choulex"
+  },
+  {
+   "name": "Vésenaz-Californie",
+   "lon": 6.20953,
+   "lat": 46.24051,
+   "tram": false,
+   "commune": "Collonge-Bellerive"
+  },
+  {
+   "name": "Crêts-de-la-Capite",
+   "lon": 6.2079,
+   "lat": 46.23561,
+   "tram": false,
+   "commune": "Choulex"
+  },
+  {
+   "name": "Lignon-Tours",
+   "lon": 6.09375,
+   "lat": 46.20073,
+   "tram": false,
+   "commune": "Vernier"
+  },
+  {
+   "name": "Curé-Baud",
+   "lon": 6.1186,
+   "lat": 46.17597,
+   "tram": true,
+   "commune": "Lancy"
+  },
+  {
+   "name": "Bassy",
+   "lon": 6.22978,
+   "lat": 46.27845,
+   "tram": false,
+   "commune": "Anières"
+  },
+  {
+   "name": "Chevrens",
+   "lon": 6.23893,
+   "lat": 46.28403,
+   "tram": false,
+   "commune": "Anières"
+  },
+  {
+   "name": "Bourdigny-Dessus",
+   "lon": 6.03888,
+   "lat": 46.22724,
+   "tram": false,
+   "commune": "Satigny"
+  },
+  {
+   "name": "Coutance",
+   "lon": 6.1421,
+   "lat": 46.20739,
+   "tram": true,
+   "commune": "Genève"
+  },
+  {
+   "name": "Grand-Saconnex-Place",
+   "lon": 6.12417,
+   "lat": 46.23396,
+   "tram": false,
+   "commune": "Le Grand-Saconnex"
+  },
+  {
+   "name": "Ancienne",
+   "lon": 6.14086,
+   "lat": 46.18129,
+   "tram": true,
+   "commune": "Carouge"
+  },
+  {
+   "name": "Aubépine",
+   "lon": 6.14754,
+   "lat": 46.18729,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Hôpital",
+   "lon": 6.1496,
+   "lat": 46.19477,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "La Capite",
+   "lon": 6.20308,
+   "lat": 46.23407,
+   "tram": false,
+   "commune": "Collonge-Bellerive"
+  },
+  {
+   "name": "Carrefour de la Gare",
+   "lon": 6.18002,
+   "lat": 46.16122,
+   "tram": false,
+   "commune": null
+  },
+  {
+   "name": "Mategnin",
+   "lon": 6.0871,
+   "lat": 46.24024,
+   "tram": false,
+   "commune": "Meyrin"
+  },
+  {
+   "name": "La Plaine-Douane",
+   "lon": 5.99155,
+   "lat": 46.17767,
+   "tram": false,
+   "commune": "Dardagny"
+  },
+  {
+   "name": "Bossy",
+   "lon": 6.11453,
+   "lat": 46.27907,
+   "tram": false,
+   "commune": "Collex-Bossy"
+  },
+  {
+   "name": "Vireloup",
+   "lon": 6.12473,
+   "lat": 46.2639,
+   "tram": false,
+   "commune": "Collex-Bossy"
+  },
+  {
+   "name": "Port Choiseul",
+   "lon": 6.16575,
+   "lat": 46.28853,
+   "tram": false,
+   "commune": "Versoix"
+  },
+  {
+   "name": "Machefer",
+   "lon": 6.14153,
+   "lat": 46.27248,
+   "tram": false,
+   "commune": "Versoix"
+  },
+  {
+   "name": "Varembé",
+   "lon": 6.14089,
+   "lat": 46.21961,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Chambésy-Gare",
+   "lon": 6.14757,
+   "lat": 46.24307,
+   "tram": false,
+   "commune": "Pregny-Chambésy"
+  },
+  {
+   "name": "Sur-le-Moulin",
+   "lon": 6.01928,
+   "lat": 46.14365,
+   "tram": false,
+   "commune": "Avusy"
+  },
+  {
+   "name": "Maisonnex",
+   "lon": 6.06027,
+   "lat": 46.23211,
+   "tram": true,
+   "commune": "Meyrin"
+  },
+  {
+   "name": "CERN",
+   "lon": 6.05555,
+   "lat": 46.23345,
+   "tram": true,
+   "commune": "Meyrin"
+  },
+  {
+   "name": "Lully-Croisée",
+   "lon": 6.07213,
+   "lat": 46.16302,
+   "tram": false,
+   "commune": "Bernex"
+  },
+  {
+   "name": "La Passe",
+   "lon": 6.02162,
+   "lat": 46.16986,
+   "tram": false,
+   "commune": "Cartigny"
+  },
+  {
+   "name": "Jonction",
+   "lon": 6.1293,
+   "lat": 46.20022,
+   "tram": true,
+   "commune": "Genève"
+  },
+  {
+   "name": "Musée d'ethnographie",
+   "lon": 6.13596,
+   "lat": 46.19786,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Lullier",
+   "lon": 6.25548,
+   "lat": 46.22772,
+   "tram": false,
+   "commune": "Jussy"
+  },
+  {
+   "name": "Route de Lullier",
+   "lon": 6.24898,
+   "lat": 46.22586,
+   "tram": false,
+   "commune": "Jussy"
+  },
+  {
+   "name": "Le Pommier",
+   "lon": 6.12694,
+   "lat": 46.23078,
+   "tram": false,
+   "commune": "Le Grand-Saconnex"
+  },
+  {
+   "name": "Champ Magnin",
+   "lon": 6.03609,
+   "lat": 46.2168,
+   "tram": false,
+   "commune": "Satigny"
+  },
+  {
+   "name": "Krieg",
+   "lon": 6.16075,
+   "lat": 46.19382,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Chêne-Bourg-Gare/Place",
+   "lon": 6.19427,
+   "lat": 46.19702,
+   "tram": false,
+   "commune": "Chêne-Bourg"
+  },
+  {
+   "name": "Drize",
+   "lon": 6.14041,
+   "lat": 46.16986,
+   "tram": false,
+   "commune": "Veyrier"
+  },
+  {
+   "name": "Bel-Air (F)",
+   "lon": 6.14449,
+   "lat": 46.20371,
+   "tram": true,
+   "commune": "Genève"
+  },
+  {
+   "name": "Théâtre",
+   "lon": 6.14173,
+   "lat": 46.20217,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Palladium",
+   "lon": 6.13368,
+   "lat": 46.20305,
+   "tram": true,
+   "commune": "Genève"
+  },
+  {
+   "name": "Molard",
+   "lon": 6.1468,
+   "lat": 46.20319,
+   "tram": true,
+   "commune": "Genève"
+  },
+  {
+   "name": "Weber",
+   "lon": 6.16317,
+   "lat": 46.19674,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Bel-Air (E)",
+   "lon": 6.14408,
+   "lat": 46.20384,
+   "tram": true,
+   "commune": "Genève"
+  },
+  {
+   "name": "Bel-Air (A)",
+   "lon": 6.14347,
+   "lat": 46.20473,
+   "tram": true,
+   "commune": "Genève"
+  },
+  {
+   "name": "Bel-Air (B)",
+   "lon": 6.14343,
+   "lat": 46.20471,
+   "tram": true,
+   "commune": "Genève"
+  },
+  {
+   "name": "Coutance (Z)",
+   "lon": 6.14221,
+   "lat": 46.20751,
+   "tram": true,
+   "commune": "Genève"
+  },
+  {
+   "name": "Bandol",
+   "lon": 6.10638,
+   "lat": 46.18593,
+   "tram": true,
+   "commune": "Onex"
+  },
+  {
+   "name": "Quidort",
+   "lon": 6.12375,
+   "lat": 46.19369,
+   "tram": true,
+   "commune": "Lancy"
+  },
+  {
+   "name": "Petit-Lancy-Place",
+   "lon": 6.11929,
+   "lat": 46.19033,
+   "tram": true,
+   "commune": "Lancy"
+  },
+  {
+   "name": "Onex-Salle communale",
+   "lon": 6.10024,
+   "lat": 46.18341,
+   "tram": true,
+   "commune": "Onex"
+  },
+  {
+   "name": "La Dode",
+   "lon": 6.09416,
+   "lat": 46.18059,
+   "tram": true,
+   "commune": "Confignon"
+  },
+  {
+   "name": "Maison de la Paix",
+   "lon": 6.14564,
+   "lat": 46.22006,
+   "tram": true,
+   "commune": "Genève"
+  },
+  {
+   "name": "Poterie",
+   "lon": 6.13357,
+   "lat": 46.21179,
+   "tram": true,
+   "commune": "Genève"
+  },
+  {
+   "name": "Lyon",
+   "lon": 6.1382,
+   "lat": 46.20986,
+   "tram": true,
+   "commune": "Genève"
+  },
+  {
+   "name": "Vieusseux",
+   "lon": 6.12519,
+   "lat": 46.21503,
+   "tram": true,
+   "commune": "Genève"
+  },
+  {
+   "name": "Avanchets-Étang (S)",
+   "lon": 6.10567,
+   "lat": 46.21964,
+   "tram": true,
+   "commune": "Vernier"
+  },
+  {
+   "name": "Forumeyrin",
+   "lon": 6.08093,
+   "lat": 46.23074,
+   "tram": false,
+   "commune": "Meyrin"
+  },
+  {
+   "name": "Jardin-Alpin-Vivarium (W)",
+   "lon": 6.08358,
+   "lat": 46.22567,
+   "tram": true,
+   "commune": "Meyrin"
+  },
+  {
+   "name": "Forumeyrin (L)",
+   "lon": 6.08103,
+   "lat": 46.23064,
+   "tram": true,
+   "commune": "Meyrin"
+  },
+  {
+   "name": "Meyrin-Village ( F)",
+   "lon": 6.0721,
+   "lat": 46.22881,
+   "tram": true,
+   "commune": "Meyrin"
+  },
+  {
+   "name": "Bois-du-Lan (P)",
+   "lon": 6.07826,
+   "lat": 46.22712,
+   "tram": true,
+   "commune": "Meyrin"
+  },
+  {
+   "name": "Bois-du-Lan (O)",
+   "lon": 6.07828,
+   "lat": 46.22718,
+   "tram": true,
+   "commune": "Meyrin"
+  },
+  {
+   "name": "Meyrin-Village (G)",
+   "lon": 6.07197,
+   "lat": 46.22887,
+   "tram": true,
+   "commune": "Meyrin"
+  },
+  {
+   "name": "Balexert (Q)",
+   "lon": 6.11055,
+   "lat": 46.21839,
+   "tram": true,
+   "commune": "Vernier"
+  },
+  {
+   "name": "Villereuse",
+   "lon": 6.15854,
+   "lat": 46.20061,
+   "tram": true,
+   "commune": "Genève"
+  },
+  {
+   "name": "Amandolier",
+   "lon": 6.16799,
+   "lat": 46.20002,
+   "tram": true,
+   "commune": "Genève"
+  },
+  {
+   "name": "Grange-Canal",
+   "lon": 6.17464,
+   "lat": 46.19959,
+   "tram": true,
+   "commune": "Chêne-Bougeries"
+  },
+  {
+   "name": "Peillonnex",
+   "lon": 6.19629,
+   "lat": 46.194,
+   "tram": true,
+   "commune": "Chêne-Bourg"
+  },
+  {
+   "name": "Plainpalais (C)",
+   "lon": 6.14267,
+   "lat": 46.19809,
+   "tram": true,
+   "commune": "Genève"
+  },
+  {
+   "name": "Acacias (E)",
+   "lon": 6.13827,
+   "lat": 46.19267,
+   "tram": true,
+   "commune": "Genève"
+  },
+  {
+   "name": "Uni-Mail",
+   "lon": 6.14107,
+   "lat": 46.19469,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Industrielle (P)",
+   "lon": 6.13382,
+   "lat": 46.19039,
+   "tram": true,
+   "commune": "Genève"
+  },
+  {
+   "name": "Gavard",
+   "lon": 6.13551,
+   "lat": 46.18501,
+   "tram": false,
+   "commune": "Carouge"
+  },
+  {
+   "name": "Gavard (L)",
+   "lon": 6.13585,
+   "lat": 46.18566,
+   "tram": false,
+   "commune": "Carouge"
+  },
+  {
+   "name": "Grand-Lancy-Place du 1er-Août",
+   "lon": 6.12069,
+   "lat": 46.182,
+   "tram": true,
+   "commune": "Lancy"
+  },
+  {
+   "name": "Trèfle-Blanc",
+   "lon": 6.12537,
+   "lat": 46.1715,
+   "tram": true,
+   "commune": "Plan-les-Ouates"
+  },
+  {
+   "name": "Pontets",
+   "lon": 6.12354,
+   "lat": 46.17302,
+   "tram": true,
+   "commune": "Lancy"
+  },
+  {
+   "name": "De Staël",
+   "lon": 6.13245,
+   "lat": 46.17601,
+   "tram": true,
+   "commune": "Lancy"
+  },
+  {
+   "name": "Lancy-Pont-Rouge, Gare/Étoile",
+   "lon": 6.12714,
+   "lat": 46.18757,
+   "tram": true,
+   "commune": "Lancy"
+  },
+  {
+   "name": "Lancy-Mairie",
+   "lon": 6.12188,
+   "lat": 46.18414,
+   "tram": true,
+   "commune": "Lancy"
+  },
+  {
+   "name": "Uni-Mail (O)",
+   "lon": 6.14103,
+   "lat": 46.19469,
+   "tram": true,
+   "commune": "Genève"
+  },
+  {
+   "name": "Blanche",
+   "lon": 6.14307,
+   "lat": 46.18898,
+   "tram": true,
+   "commune": "Genève"
+  },
+  {
+   "name": "Place de Neuve (J)",
+   "lon": 6.14361,
+   "lat": 46.2009,
+   "tram": true,
+   "commune": "Genève"
+  },
+  {
+   "name": "La Chapelle",
+   "lon": 6.13547,
+   "lat": 46.1711,
+   "tram": false,
+   "commune": "Lancy"
+  },
+  {
+   "name": "Préventorium",
+   "lon": 6.13298,
+   "lat": 46.173,
+   "tram": false,
+   "commune": "Lancy"
+  },
+  {
+   "name": "Ecole-Médecine",
+   "lon": 6.1377,
+   "lat": 46.19704,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "CO Renard",
+   "lon": 6.0936,
+   "lat": 46.19678,
+   "tram": false,
+   "commune": "Vernier"
+  },
+  {
+   "name": "Versoix-La Scie",
+   "lon": 6.16813,
+   "lat": 46.27455,
+   "tram": false,
+   "commune": "Versoix"
+  },
+  {
+   "name": "Place Claparède",
+   "lon": 6.15075,
+   "lat": 46.19566,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "L'Avenir-Croisée",
+   "lon": 6.23735,
+   "lat": 46.21784,
+   "tram": false,
+   "commune": "Presinge"
+  },
+  {
+   "name": "Jurets",
+   "lon": 6.23212,
+   "lat": 46.21834,
+   "tram": false,
+   "commune": "Choulex"
+  },
+  {
+   "name": "Puplinge-Marquis",
+   "lon": 6.23452,
+   "lat": 46.21339,
+   "tram": false,
+   "commune": "Puplinge"
+  },
+  {
+   "name": "Champ-Dollon-Sud",
+   "lon": 6.22108,
+   "lat": 46.21353,
+   "tram": false,
+   "commune": "Choulex"
+  },
+  {
+   "name": "Champ-Dollon",
+   "lon": 6.22328,
+   "lat": 46.21594,
+   "tram": false,
+   "commune": "Choulex"
+  },
+  {
+   "name": "Puplinge-Mairie",
+   "lon": 6.23213,
+   "lat": 46.21095,
+   "tram": false,
+   "commune": "Puplinge"
+  },
+  {
+   "name": "Maternité-Pédiatrie",
+   "lon": 6.14606,
+   "lat": 46.19128,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Vallet",
+   "lon": 6.09097,
+   "lat": 46.18497,
+   "tram": false,
+   "commune": "Onex"
+  },
+  {
+   "name": "P+R P47",
+   "lon": 6.12334,
+   "lat": 46.23969,
+   "tram": false,
+   "commune": "Le Grand-Saconnex"
+  },
+  {
+   "name": "Veyrier-Ecole",
+   "lon": 6.18316,
+   "lat": 46.16763,
+   "tram": false,
+   "commune": "Étrembières"
+  },
+  {
+   "name": "Evordes",
+   "lon": 6.13819,
+   "lat": 46.15018,
+   "tram": false,
+   "commune": "Bardonnex"
+  },
+  {
+   "name": "Pont de Sierne",
+   "lon": 6.18255,
+   "lat": 46.17894,
+   "tram": false,
+   "commune": "Étrembières"
+  },
+  {
+   "name": "Hôpital Trois-Chêne",
+   "lon": 6.21408,
+   "lat": 46.20864,
+   "tram": false,
+   "commune": "Thônex"
+  },
+  {
+   "name": "Pré-d'Orsat",
+   "lon": 6.20726,
+   "lat": 46.25636,
+   "tram": false,
+   "commune": "Collonge-Bellerive"
+  },
+  {
+   "name": "Villars",
+   "lon": 6.24051,
+   "lat": 46.29255,
+   "tram": false,
+   "commune": "Hermance"
+  },
+  {
+   "name": "Dardagny-Château",
+   "lon": 5.99489,
+   "lat": 46.1947,
+   "tram": false,
+   "commune": "Dardagny"
+  },
+  {
+   "name": "Malval-Chapelle",
+   "lon": 5.99335,
+   "lat": 46.20991,
+   "tram": false,
+   "commune": "Dardagny"
+  },
+  {
+   "name": "Bernex-Guillon",
+   "lon": 6.06084,
+   "lat": 46.17226,
+   "tram": false,
+   "commune": "Bernex"
+  },
+  {
+   "name": "Villette",
+   "lon": 6.18158,
+   "lat": 46.18161,
+   "tram": false,
+   "commune": "Étrembières"
+  },
+  {
+   "name": "Chancy-Usine",
+   "lon": 5.98115,
+   "lat": 46.15658,
+   "tram": false,
+   "commune": "Chancy"
+  },
+  {
+   "name": "Avully-Gennecy",
+   "lon": 5.99603,
+   "lat": 46.16812,
+   "tram": false,
+   "commune": "Avully"
+  },
+  {
+   "name": "Le Rolliet",
+   "lon": 6.10775,
+   "lat": 46.17065,
+   "tram": true,
+   "commune": "Plan-les-Ouates"
+  },
+  {
+   "name": "Le Nant",
+   "lon": 6.12756,
+   "lat": 46.24641,
+   "tram": false,
+   "commune": "Le Grand-Saconnex"
+  },
+  {
+   "name": "Trembley",
+   "lon": 6.1266,
+   "lat": 46.2177,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "ZIMEYSA-Gare",
+   "lon": 6.06539,
+   "lat": 46.22025,
+   "tram": false,
+   "commune": "Satigny"
+  },
+  {
+   "name": "Peney-Dessus",
+   "lon": 6.03648,
+   "lat": 46.20045,
+   "tram": false,
+   "commune": "Satigny"
+  },
+  {
+   "name": "Clinique La Colline",
+   "lon": 6.15029,
+   "lat": 46.19145,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Place des Eaux-Vives",
+   "lon": 6.15587,
+   "lat": 46.2019,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Vollandes",
+   "lon": 6.16007,
+   "lat": 46.20506,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Onex-Cité",
+   "lon": 6.09985,
+   "lat": 46.18854,
+   "tram": false,
+   "commune": "Onex"
+  },
+  {
+   "name": "Sauverny-Douane",
+   "lon": 6.12052,
+   "lat": 46.31135,
+   "tram": false,
+   "commune": "Versoix"
+  },
+  {
+   "name": "Canal de Versoix",
+   "lon": 6.15959,
+   "lat": 46.28047,
+   "tram": false,
+   "commune": "Versoix"
+  },
+  {
+   "name": "Colombières",
+   "lon": 6.16318,
+   "lat": 46.2792,
+   "tram": false,
+   "commune": "Versoix"
+  },
+  {
+   "name": "Combes Chapuis",
+   "lon": 6.12581,
+   "lat": 46.30727,
+   "tram": false,
+   "commune": "Versoix"
+  },
+  {
+   "name": "Versoix-Stand de tir",
+   "lon": 6.14315,
+   "lat": 46.29784,
+   "tram": false,
+   "commune": "Versoix"
+  },
+  {
+   "name": "Observatoire de Genève",
+   "lon": 6.13217,
+   "lat": 46.30379,
+   "tram": false,
+   "commune": "Versoix"
+  },
+  {
+   "name": "Saint-Loup",
+   "lon": 6.15441,
+   "lat": 46.28251,
+   "tram": false,
+   "commune": "Versoix"
+  },
+  {
+   "name": "Sauverny-Martinet",
+   "lon": 6.12324,
+   "lat": 46.31395,
+   "tram": false,
+   "commune": "Versoix"
+  },
+  {
+   "name": "Pré-Bouvier",
+   "lon": 6.05453,
+   "lat": 46.22234,
+   "tram": false,
+   "commune": "Satigny"
+  },
+  {
+   "name": "Zimeysa-Ouest",
+   "lon": 6.05191,
+   "lat": 46.22064,
+   "tram": false,
+   "commune": "Satigny"
+  },
+  {
+   "name": "Moulin-de-Richelien",
+   "lon": 6.13779,
+   "lat": 46.281,
+   "tram": false,
+   "commune": "Collex-Bossy"
+  },
+  {
+   "name": "Place de Neuve",
+   "lon": 6.14343,
+   "lat": 46.20095,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "ICC",
+   "lon": 6.10142,
+   "lat": 46.2263,
+   "tram": false,
+   "commune": "Meyrin"
+  },
+  {
+   "name": "Grand-Hangar",
+   "lon": 6.09969,
+   "lat": 46.22438,
+   "tram": false,
+   "commune": "Meyrin"
+  },
+  {
+   "name": "Fret",
+   "lon": 6.11862,
+   "lat": 46.23829,
+   "tram": false,
+   "commune": "Le Grand-Saconnex"
+  },
+  {
+   "name": "Palettes",
+   "lon": 6.12213,
+   "lat": 46.17702,
+   "tram": true,
+   "commune": "Lancy"
+  },
+  {
+   "name": "Bugnons",
+   "lon": 6.07739,
+   "lat": 46.23593,
+   "tram": false,
+   "commune": "Meyrin"
+  },
+  {
+   "name": "Vernes",
+   "lon": 6.0756,
+   "lat": 46.23437,
+   "tram": false,
+   "commune": "Meyrin"
+  },
+  {
+   "name": "Vernier-Gare/Croisette",
+   "lon": 6.09266,
+   "lat": 46.21904,
+   "tram": false,
+   "commune": "Vernier"
+  },
+  {
+   "name": "Champ-Claude",
+   "lon": 6.08853,
+   "lat": 46.21781,
+   "tram": false,
+   "commune": "Vernier"
+  },
+  {
+   "name": "Jardin-Alpin-Vivarium",
+   "lon": 6.08145,
+   "lat": 46.22518,
+   "tram": false,
+   "commune": "Meyrin"
+  },
+  {
+   "name": "De-Sauvage",
+   "lon": 6.1034,
+   "lat": 46.21344,
+   "tram": false,
+   "commune": "Vernier"
+  },
+  {
+   "name": "Bois-des-Frères",
+   "lon": 6.1059,
+   "lat": 46.21206,
+   "tram": false,
+   "commune": "Vernier"
+  },
+  {
+   "name": "Bernex-P+R",
+   "lon": 6.08291,
+   "lat": 46.17834,
+   "tram": true,
+   "commune": "Bernex"
+  },
+  {
+   "name": "Bernex, Pré-Marais",
+   "lon": 6.07792,
+   "lat": 46.17963,
+   "tram": true,
+   "commune": "Bernex"
+  },
+  {
+   "name": "Luchepelet",
+   "lon": 6.07301,
+   "lat": 46.17836,
+   "tram": true,
+   "commune": "Bernex"
+  },
+  {
+   "name": "Petit-Bel-Air",
+   "lon": 6.20413,
+   "lat": 46.20334,
+   "tram": false,
+   "commune": "Thônex"
+  },
+  {
+   "name": "Genève-Sécheron-Gare",
+   "lon": 6.14475,
+   "lat": 46.22344,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Appia",
+   "lon": 6.13688,
+   "lat": 46.22668,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "OMS-BIT",
+   "lon": 6.13401,
+   "lat": 46.2311,
+   "tram": false,
+   "commune": "Pregny-Chambésy"
+  },
+  {
+   "name": "Susette",
+   "lon": 6.12367,
+   "lat": 46.23762,
+   "tram": false,
+   "commune": "Le Grand-Saconnex"
+  },
+  {
+   "name": "Château-Bloch",
+   "lon": 6.09904,
+   "lat": 46.20877,
+   "tram": false,
+   "commune": "Vernier"
+  },
+  {
+   "name": "Grand-Champ",
+   "lon": 6.10138,
+   "lat": 46.2026,
+   "tram": false,
+   "commune": "Vernier"
+  },
+  {
+   "name": "Morgines",
+   "lon": 6.10952,
+   "lat": 46.19317,
+   "tram": false,
+   "commune": "Lancy"
+  },
+  {
+   "name": "Camping Bois-de-Bay",
+   "lon": 6.06494,
+   "lat": 46.20002,
+   "tram": false,
+   "commune": "Satigny"
+  },
+  {
+   "name": "Rue Carrée",
+   "lon": 6.06239,
+   "lat": 46.19864,
+   "tram": false,
+   "commune": "Satigny"
+  },
+  {
+   "name": "Terre Mousson",
+   "lon": 6.05645,
+   "lat": 46.19734,
+   "tram": false,
+   "commune": "Satigny"
+  },
+  {
+   "name": "Bois-de-Bay",
+   "lon": 6.04887,
+   "lat": 46.19782,
+   "tram": false,
+   "commune": "Satigny"
+  },
+  {
+   "name": "Morglas",
+   "lon": 6.07809,
+   "lat": 46.21848,
+   "tram": false,
+   "commune": "Vernier"
+  },
+  {
+   "name": "Delay",
+   "lon": 6.07957,
+   "lat": 46.21676,
+   "tram": false,
+   "commune": "Vernier"
+  },
+  {
+   "name": "Bouleaux",
+   "lon": 6.07353,
+   "lat": 46.20996,
+   "tram": false,
+   "commune": "Vernier"
+  },
+  {
+   "name": "Via Monnet",
+   "lon": 6.08282,
+   "lat": 46.21706,
+   "tram": false,
+   "commune": "Vernier"
+  },
+  {
+   "name": "Peney-Dessous",
+   "lon": 6.04362,
+   "lat": 46.20089,
+   "tram": false,
+   "commune": "Satigny"
+  },
+  {
+   "name": "Rouelbeau",
+   "lon": 6.21902,
+   "lat": 46.24671,
+   "tram": false,
+   "commune": "Meinier"
+  },
+  {
+   "name": "Meinier-Essert",
+   "lon": 6.22348,
+   "lat": 46.24494,
+   "tram": false,
+   "commune": "Meinier"
+  },
+  {
+   "name": "Bernex, Vailly",
+   "lon": 6.06077,
+   "lat": 46.17503,
+   "tram": true,
+   "commune": "Bernex"
+  },
+  {
+   "name": "Bernex, Hainard",
+   "lon": 6.06647,
+   "lat": 46.17607,
+   "tram": true,
+   "commune": "Bernex"
+  },
+  {
+   "name": "Avanchets-Casaï",
+   "lon": 6.112,
+   "lat": 46.22143,
+   "tram": false,
+   "commune": "Vernier"
+  },
+  {
+   "name": "Grand-Pré",
+   "lon": 6.13063,
+   "lat": 46.21561,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Voirets",
+   "lon": 6.11524,
+   "lat": 46.17324,
+   "tram": false,
+   "commune": "Lancy"
+  },
+  {
+   "name": "Manufactures",
+   "lon": 6.10365,
+   "lat": 46.16449,
+   "tram": false,
+   "commune": "Plan-les-Ouates"
+  },
+  {
+   "name": "ZIPLO",
+   "lon": 6.10305,
+   "lat": 46.16662,
+   "tram": true,
+   "commune": "Plan-les-Ouates"
+  },
+  {
+   "name": "Centenaire",
+   "lon": 6.10867,
+   "lat": 46.16969,
+   "tram": false,
+   "commune": "Plan-les-Ouates"
+  },
+  {
+   "name": "Pré-Fleuri",
+   "lon": 6.10746,
+   "lat": 46.16638,
+   "tram": false,
+   "commune": "Plan-les-Ouates"
+  },
+  {
+   "name": "Les Ouches",
+   "lon": 6.11872,
+   "lat": 46.20988,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Sonnex",
+   "lon": 6.12352,
+   "lat": 46.22857,
+   "tram": false,
+   "commune": "Le Grand-Saconnex"
+  },
+  {
+   "name": "Tourelle",
+   "lon": 6.12707,
+   "lat": 46.22421,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Moillebeau",
+   "lon": 6.12957,
+   "lat": 46.22053,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Athénée",
+   "lon": 6.14939,
+   "lat": 46.19834,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Délices",
+   "lon": 6.13217,
+   "lat": 46.20537,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Usine à Gaz",
+   "lon": 6.1081,
+   "lat": 46.20582,
+   "tram": false,
+   "commune": "Vernier"
+  },
+  {
+   "name": "Giacometti",
+   "lon": 6.11948,
+   "lat": 46.22736,
+   "tram": false,
+   "commune": "Le Grand-Saconnex"
+  },
+  {
+   "name": "Colladon",
+   "lon": 6.12364,
+   "lat": 46.22305,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "De-Joinville",
+   "lon": 6.10781,
+   "lat": 46.2246,
+   "tram": false,
+   "commune": "Meyrin"
+  },
+  {
+   "name": "Palexpo",
+   "lon": 6.11868,
+   "lat": 46.23343,
+   "tram": false,
+   "commune": "Le Grand-Saconnex"
+  },
+  {
+   "name": "Centre sportif du Blanché (Q)",
+   "lon": 6.12848,
+   "lat": 46.24093,
+   "tram": false,
+   "commune": "Le Grand-Saconnex"
+  },
+  {
+   "name": "Centre sportif du Blanché (R)",
+   "lon": 6.12848,
+   "lat": 46.24069,
+   "tram": false,
+   "commune": "Le Grand-Saconnex"
+  },
+  {
+   "name": "Grand-Saconnex-Mairie",
+   "lon": 6.12628,
+   "lat": 46.23618,
+   "tram": false,
+   "commune": "Le Grand-Saconnex"
+  },
+  {
+   "name": "Ermitage",
+   "lon": 6.1302,
+   "lat": 46.24992,
+   "tram": false,
+   "commune": "Bellevue"
+  },
+  {
+   "name": "Chambésy-Fontaine",
+   "lon": 6.14056,
+   "lat": 46.2431,
+   "tram": false,
+   "commune": "Pregny-Chambésy"
+  },
+  {
+   "name": "Foretaille",
+   "lon": 6.13474,
+   "lat": 46.24452,
+   "tram": false,
+   "commune": "Pregny-Chambésy"
+  },
+  {
+   "name": "La Fenêtre",
+   "lon": 6.13877,
+   "lat": 46.22993,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Penthes",
+   "lon": 6.13888,
+   "lat": 46.23241,
+   "tram": false,
+   "commune": "Pregny-Chambésy"
+  },
+  {
+   "name": "Pregny-Village",
+   "lon": 6.13964,
+   "lat": 46.23443,
+   "tram": false,
+   "commune": "Pregny-Chambésy"
+  },
+  {
+   "name": "Vermont",
+   "lon": 6.13835,
+   "lat": 46.21934,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Baulacre",
+   "lon": 6.13912,
+   "lat": 46.21649,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Vidollet",
+   "lon": 6.1359,
+   "lat": 46.21711,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Poste",
+   "lon": 6.14128,
+   "lat": 46.21326,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Valais",
+   "lon": 6.14125,
+   "lat": 46.21669,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Bovy-Lysberg",
+   "lon": 6.14295,
+   "lat": 46.20247,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Village-Suisse",
+   "lon": 6.13562,
+   "lat": 46.20133,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Sainte-Clotilde",
+   "lon": 6.13324,
+   "lat": 46.19947,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Onex-Marché",
+   "lon": 6.10319,
+   "lat": 46.1921,
+   "tram": false,
+   "commune": "Onex"
+  },
+  {
+   "name": "Maison Onésienne",
+   "lon": 6.10157,
+   "lat": 46.18919,
+   "tram": false,
+   "commune": "Onex"
+  },
+  {
+   "name": "Onex-Bois-Carrien",
+   "lon": 6.10079,
+   "lat": 46.19118,
+   "tram": false,
+   "commune": "Onex"
+  },
+  {
+   "name": "Gros-Chêne",
+   "lon": 6.10331,
+   "lat": 46.19011,
+   "tram": false,
+   "commune": "Onex"
+  },
+  {
+   "name": "Duret",
+   "lon": 6.10448,
+   "lat": 46.18716,
+   "tram": false,
+   "commune": "Onex"
+  },
+  {
+   "name": "Galeries du Loup",
+   "lon": 6.10129,
+   "lat": 46.18515,
+   "tram": false,
+   "commune": "Onex"
+  },
+  {
+   "name": "Gare Cornavin (K)",
+   "lon": 6.14022,
+   "lat": 46.20878,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Gare Cornavin (L)",
+   "lon": 6.13974,
+   "lat": 46.20905,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Prairie",
+   "lon": 6.13581,
+   "lat": 46.20852,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Guye",
+   "lon": 6.1235,
+   "lat": 46.20888,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Rue du Lac",
+   "lon": 6.15807,
+   "lat": 46.20391,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Genève-Plage",
+   "lon": 6.17205,
+   "lat": 46.21142,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Parc et Plage des Eaux-Vives",
+   "lon": 6.16705,
+   "lat": 46.20917,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Merle-d'Aubigné",
+   "lon": 6.16199,
+   "lat": 46.20666,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Métropole",
+   "lon": 6.15159,
+   "lat": 46.2033,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Chantepoulet",
+   "lon": 6.14346,
+   "lat": 46.20825,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "De-Chateaubriand",
+   "lon": 6.15114,
+   "lat": 46.21666,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "La Mouille",
+   "lon": 6.18333,
+   "lat": 46.16472,
+   "tram": false,
+   "commune": "Étrembières"
+  },
+  {
+   "name": "Belle-Idée-Centre",
+   "lon": 6.20921,
+   "lat": 46.20673,
+   "tram": false,
+   "commune": "Thônex"
+  },
+  {
+   "name": "Belle-Idée-Réception",
+   "lon": 6.2065,
+   "lat": 46.20529,
+   "tram": false,
+   "commune": "Thônex"
+  },
+  {
+   "name": "Castan",
+   "lon": 6.19659,
+   "lat": 46.20622,
+   "tram": false,
+   "commune": "Chêne-Bougeries"
+  },
+  {
+   "name": "Genève Eaux-Vives-Gare/Vadier",
+   "lon": 6.16989,
+   "lat": 46.20285,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "31 Décembre",
+   "lon": 6.1621,
+   "lat": 46.20169,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Montagne",
+   "lon": 6.20014,
+   "lat": 46.20548,
+   "tram": false,
+   "commune": "Chêne-Bougeries"
+  },
+  {
+   "name": "Florissant",
+   "lon": 6.15396,
+   "lat": 46.19723,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Muséum",
+   "lon": 6.15857,
+   "lat": 46.19825,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Contamines",
+   "lon": 6.15621,
+   "lat": 46.19623,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Genève-Champel-Gare/Peschier",
+   "lon": 6.15449,
+   "lat": 46.19435,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Lancy-Pont-Rouge-Gare/Étoile",
+   "lon": 6.12836,
+   "lat": 46.18724,
+   "tram": false,
+   "commune": "Carouge"
+  },
+  {
+   "name": "Lancy-Pont-Rouge-Gare/Étoile (H)",
+   "lon": 6.1279,
+   "lat": 46.18718,
+   "tram": false,
+   "commune": "Carouge"
+  },
+  {
+   "name": "Epinettes",
+   "lon": 6.13665,
+   "lat": 46.19074,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Rue des Mouettes (T)",
+   "lon": 6.1368,
+   "lat": 46.18835,
+   "tram": false,
+   "commune": "Carouge"
+  },
+  {
+   "name": "Val-d'Arve",
+   "lon": 6.15009,
+   "lat": 46.18468,
+   "tram": false,
+   "commune": "Carouge"
+  },
+  {
+   "name": "Fontenette",
+   "lon": 6.14544,
+   "lat": 46.18526,
+   "tram": false,
+   "commune": "Carouge"
+  },
+  {
+   "name": "Genève-Champel-Gare",
+   "lon": 6.15313,
+   "lat": 46.19199,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Calas",
+   "lon": 6.15251,
+   "lat": 46.19015,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Gos",
+   "lon": 6.15496,
+   "lat": 46.18808,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Miremont",
+   "lon": 6.15667,
+   "lat": 46.18916,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Crêts-de-Champel (T)",
+   "lon": 6.15858,
+   "lat": 46.18701,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Crêts-de-Champel (U)",
+   "lon": 6.15868,
+   "lat": 46.18729,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Genève-Eaux-Vives-Gare",
+   "lon": 6.1658,
+   "lat": 46.20054,
+   "tram": true,
+   "commune": "Genève"
+  },
+  {
+   "name": "Calandrini",
+   "lon": 6.17859,
+   "lat": 46.18288,
+   "tram": false,
+   "commune": "Étrembières"
+  },
+  {
+   "name": "Crêts-de-Florissant",
+   "lon": 6.17025,
+   "lat": 46.18695,
+   "tram": false,
+   "commune": "Chêne-Bougeries"
+  },
+  {
+   "name": "Vessy-Stand de Tir",
+   "lon": 6.17003,
+   "lat": 46.17376,
+   "tram": false,
+   "commune": "Veyrier"
+  },
+  {
+   "name": "Veyrier-Tournettes",
+   "lon": 6.17999,
+   "lat": 46.16339,
+   "tram": false,
+   "commune": "Étrembières"
+  },
+  {
+   "name": "Velours",
+   "lon": 6.16738,
+   "lat": 46.18954,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "La Traille",
+   "lon": 6.09442,
+   "lat": 46.18435,
+   "tram": false,
+   "commune": "Onex"
+  },
+  {
+   "name": "Berthet",
+   "lon": 6.09091,
+   "lat": 46.18321,
+   "tram": false,
+   "commune": "Confignon"
+  },
+  {
+   "name": "Cressy",
+   "lon": 6.08834,
+   "lat": 46.18228,
+   "tram": false,
+   "commune": "Bernex"
+  },
+  {
+   "name": "Aire-la-Ville-Pont-de-Peney",
+   "lon": 6.04363,
+   "lat": 46.19301,
+   "tram": false,
+   "commune": "Aire-la-Ville"
+  },
+  {
+   "name": "Aire-la-Ville-Centre",
+   "lon": 6.04389,
+   "lat": 46.18971,
+   "tram": false,
+   "commune": "Aire-la-Ville"
+  },
+  {
+   "name": "Aire-la-Ville-Treulaz",
+   "lon": 6.04543,
+   "lat": 46.18593,
+   "tram": false,
+   "commune": "Aire-la-Ville"
+  },
+  {
+   "name": "Malpertuis",
+   "lon": 6.06417,
+   "lat": 46.18224,
+   "tram": false,
+   "commune": "Bernex"
+  },
+  {
+   "name": "Aviateurs",
+   "lon": 6.12028,
+   "lat": 46.16961,
+   "tram": false,
+   "commune": "Plan-les-Ouates"
+  },
+  {
+   "name": "Communes-Réunies",
+   "lon": 6.12355,
+   "lat": 46.17122,
+   "tram": false,
+   "commune": "Plan-les-Ouates"
+  },
+  {
+   "name": "Arare",
+   "lon": 6.11136,
+   "lat": 46.16541,
+   "tram": false,
+   "commune": "Plan-les-Ouates"
+  },
+  {
+   "name": "Plan-les-Ouates-Mairie",
+   "lon": 6.11838,
+   "lat": 46.16868,
+   "tram": false,
+   "commune": "Plan-les-Ouates"
+  },
+  {
+   "name": "Vélodrome",
+   "lon": 6.11582,
+   "lat": 46.16744,
+   "tram": false,
+   "commune": "Plan-les-Ouates"
+  },
+  {
+   "name": "En Louche",
+   "lon": 6.09612,
+   "lat": 46.15767,
+   "tram": false,
+   "commune": "Perly-Certoux"
+  },
+  {
+   "name": "Perly-Mairie",
+   "lon": 6.09005,
+   "lat": 46.15544,
+   "tram": false,
+   "commune": "Perly-Certoux"
+  },
+  {
+   "name": "Perly-Village",
+   "lon": 6.09254,
+   "lat": 46.15629,
+   "tram": false,
+   "commune": "Perly-Certoux"
+  },
+  {
+   "name": "Certoux",
+   "lon": 6.08169,
+   "lat": 46.15598,
+   "tram": false,
+   "commune": "Perly-Certoux"
+  },
+  {
+   "name": "Foulon",
+   "lon": 6.08422,
+   "lat": 46.15555,
+   "tram": false,
+   "commune": "Perly-Certoux"
+  },
+  {
+   "name": "Bernex, Maison du Terroir",
+   "lon": 6.07646,
+   "lat": 46.16607,
+   "tram": false,
+   "commune": "Bernex"
+  },
+  {
+   "name": "Lully-Village",
+   "lon": 6.0724,
+   "lat": 46.16398,
+   "tram": false,
+   "commune": "Bernex"
+  },
+  {
+   "name": "Les Oulaines",
+   "lon": 6.07935,
+   "lat": 46.16856,
+   "tram": false,
+   "commune": "Bernex"
+  },
+  {
+   "name": "Croix-de-Chavant",
+   "lon": 6.08263,
+   "lat": 46.17215,
+   "tram": false,
+   "commune": "Confignon"
+  },
+  {
+   "name": "Bardonnex, Village",
+   "lon": 6.10427,
+   "lat": 46.14903,
+   "tram": false,
+   "commune": "Bardonnex"
+  },
+  {
+   "name": "Feuillat",
+   "lon": 6.11225,
+   "lat": 46.14862,
+   "tram": false,
+   "commune": "Bardonnex"
+  },
+  {
+   "name": "Charrot",
+   "lon": 6.11886,
+   "lat": 46.14775,
+   "tram": false,
+   "commune": "Bardonnex"
+  },
+  {
+   "name": "Croix-de-Rozon-Place",
+   "lon": 6.13648,
+   "lat": 46.14553,
+   "tram": false,
+   "commune": "Bardonnex"
+  },
+  {
+   "name": "Landecy-La Mûre",
+   "lon": 6.13316,
+   "lat": 46.14246,
+   "tram": false,
+   "commune": "Bardonnex"
+  },
+  {
+   "name": "Pont-de-Lully",
+   "lon": 6.07545,
+   "lat": 46.16347,
+   "tram": false,
+   "commune": "Bernex"
+  },
+  {
+   "name": "Bernex-Saule",
+   "lon": 6.06491,
+   "lat": 46.17372,
+   "tram": false,
+   "commune": "Bernex"
+  },
+  {
+   "name": "Bernex-Vuillonnex",
+   "lon": 6.07952,
+   "lat": 46.17787,
+   "tram": false,
+   "commune": "Bernex"
+  },
+  {
+   "name": "Pré-Polly",
+   "lon": 6.06785,
+   "lat": 46.16192,
+   "tram": false,
+   "commune": "Bernex"
+  },
+  {
+   "name": "Cottenets",
+   "lon": 6.05899,
+   "lat": 46.16234,
+   "tram": false,
+   "commune": "Bernex"
+  },
+  {
+   "name": "Satigny-Centre sportif",
+   "lon": 6.03561,
+   "lat": 46.21004,
+   "tram": false,
+   "commune": "Satigny"
+  },
+  {
+   "name": "Pont-de-Drize",
+   "lon": 6.14937,
+   "lat": 46.16348,
+   "tram": false,
+   "commune": "Troinex"
+  },
+  {
+   "name": "Troinex-Ville",
+   "lon": 6.14428,
+   "lat": 46.15921,
+   "tram": false,
+   "commune": "Troinex"
+  },
+  {
+   "name": "Saussac",
+   "lon": 6.14862,
+   "lat": 46.16233,
+   "tram": false,
+   "commune": "Troinex"
+  },
+  {
+   "name": "Pinchat-la-Tour",
+   "lon": 6.15276,
+   "lat": 46.17588,
+   "tram": false,
+   "commune": "Veyrier"
+  },
+  {
+   "name": "Fillion",
+   "lon": 6.14528,
+   "lat": 46.17779,
+   "tram": false,
+   "commune": "Carouge"
+  },
+  {
+   "name": "Boqueteaux",
+   "lon": 6.1758,
+   "lat": 46.16351,
+   "tram": false,
+   "commune": "Étrembières"
+  },
+  {
+   "name": "Chemin des Bois",
+   "lon": 6.1689,
+   "lat": 46.16352,
+   "tram": false,
+   "commune": "Veyrier"
+  },
+  {
+   "name": "Jeandin",
+   "lon": 6.19843,
+   "lat": 46.19022,
+   "tram": false,
+   "commune": "Thônex"
+  },
+  {
+   "name": "Cyprès",
+   "lon": 6.19702,
+   "lat": 46.18671,
+   "tram": false,
+   "commune": "Thônex"
+  },
+  {
+   "name": "Thônex-Mairie",
+   "lon": 6.19835,
+   "lat": 46.18808,
+   "tram": false,
+   "commune": "Thônex"
+  },
+  {
+   "name": "Sillons",
+   "lon": 6.21563,
+   "lat": 46.20071,
+   "tram": false,
+   "commune": "Thônex"
+  },
+  {
+   "name": "Pierre à Bochet",
+   "lon": 6.21083,
+   "lat": 46.19795,
+   "tram": false,
+   "commune": "Thônex"
+  },
+  {
+   "name": "Pont-Bochet",
+   "lon": 6.21675,
+   "lat": 46.20981,
+   "tram": false,
+   "commune": "Thônex"
+  },
+  {
+   "name": "Jumelles",
+   "lon": 6.21843,
+   "lat": 46.20761,
+   "tram": false,
+   "commune": "Thônex"
+  },
+  {
+   "name": "Choulex",
+   "lon": 6.22293,
+   "lat": 46.22292,
+   "tram": false,
+   "commune": "Choulex"
+  },
+  {
+   "name": "Petit-Miolan",
+   "lon": 6.21809,
+   "lat": 46.22036,
+   "tram": false,
+   "commune": "Choulex"
+  },
+  {
+   "name": "Les Bougeries",
+   "lon": 6.21489,
+   "lat": 46.21879,
+   "tram": false,
+   "commune": "Vandœuvres"
+  },
+  {
+   "name": "La Blanche",
+   "lon": 6.20822,
+   "lat": 46.21914,
+   "tram": false,
+   "commune": "Vandœuvres"
+  },
+  {
+   "name": "Vandoeuvres-Village",
+   "lon": 6.20305,
+   "lat": 46.22134,
+   "tram": false,
+   "commune": "Vandœuvres"
+  },
+  {
+   "name": "Chougny",
+   "lon": 6.19885,
+   "lat": 46.2188,
+   "tram": false,
+   "commune": "Vandœuvres"
+  },
+  {
+   "name": "La Blonde",
+   "lon": 6.19494,
+   "lat": 46.21574,
+   "tram": false,
+   "commune": "Vandœuvres"
+  },
+  {
+   "name": "Falquets",
+   "lon": 6.18655,
+   "lat": 46.21326,
+   "tram": false,
+   "commune": "Cologny"
+  },
+  {
+   "name": "Le-Fort",
+   "lon": 6.18101,
+   "lat": 46.20946,
+   "tram": false,
+   "commune": "Cologny"
+  },
+  {
+   "name": "Grésy",
+   "lon": 6.23035,
+   "lat": 46.20833,
+   "tram": false,
+   "commune": "Puplinge"
+  },
+  {
+   "name": "Cologny-Temple",
+   "lon": 6.18122,
+   "lat": 46.21601,
+   "tram": false,
+   "commune": "Cologny"
+  },
+  {
+   "name": "Tour-Carrée",
+   "lon": 6.18314,
+   "lat": 46.22503,
+   "tram": false,
+   "commune": "Cologny"
+  },
+  {
+   "name": "Montalègre",
+   "lon": 6.18047,
+   "lat": 46.2215,
+   "tram": false,
+   "commune": "Cologny"
+  },
+  {
+   "name": "Chemin du Righi",
+   "lon": 6.17669,
+   "lat": 46.21632,
+   "tram": false,
+   "commune": "Cologny"
+  },
+  {
+   "name": "Ruth",
+   "lon": 6.18557,
+   "lat": 46.22762,
+   "tram": false,
+   "commune": "Cologny"
+  },
+  {
+   "name": "Rippaz",
+   "lon": 6.19677,
+   "lat": 46.22866,
+   "tram": false,
+   "commune": "Cologny"
+  },
+  {
+   "name": "Fraidieu",
+   "lon": 6.18789,
+   "lat": 46.22095,
+   "tram": false,
+   "commune": "Cologny"
+  },
+  {
+   "name": "Cologny-Mairie",
+   "lon": 6.18512,
+   "lat": 46.21927,
+   "tram": false,
+   "commune": "Cologny"
+  },
+  {
+   "name": "Capite",
+   "lon": 6.20382,
+   "lat": 46.23475,
+   "tram": false,
+   "commune": "Choulex"
+  },
+  {
+   "name": "Chemin des Princes",
+   "lon": 6.20191,
+   "lat": 46.23305,
+   "tram": false,
+   "commune": "Choulex"
+  },
+  {
+   "name": "Vésenaz-Eglise",
+   "lon": 6.19908,
+   "lat": 46.23791,
+   "tram": false,
+   "commune": "Collonge-Bellerive"
+  },
+  {
+   "name": "Vésenaz-Village",
+   "lon": 6.19754,
+   "lat": 46.23939,
+   "tram": false,
+   "commune": "Collonge-Bellerive"
+  },
+  {
+   "name": "La Belotte",
+   "lon": 6.19416,
+   "lat": 46.23553,
+   "tram": false,
+   "commune": "Cologny"
+  },
+  {
+   "name": "Boissier",
+   "lon": 6.19119,
+   "lat": 46.23317,
+   "tram": false,
+   "commune": "Cologny"
+  },
+  {
+   "name": "Bois-Galland",
+   "lon": 6.21256,
+   "lat": 46.24683,
+   "tram": false,
+   "commune": "Collonge-Bellerive"
+  },
+  {
+   "name": "Bois-Caran",
+   "lon": 6.20089,
+   "lat": 46.24854,
+   "tram": false,
+   "commune": "Collonge-Bellerive"
+  },
+  {
+   "name": "Meinier-Pralys",
+   "lon": 6.22657,
+   "lat": 46.24315,
+   "tram": false,
+   "commune": "Meinier"
+  },
+  {
+   "name": "Carre-d'Amont",
+   "lon": 6.21711,
+   "lat": 46.23621,
+   "tram": false,
+   "commune": "Meinier"
+  },
+  {
+   "name": "Meinier-Tour",
+   "lon": 6.23176,
+   "lat": 46.24586,
+   "tram": false,
+   "commune": "Meinier"
+  },
+  {
+   "name": "Route de Corsinge",
+   "lon": 6.23785,
+   "lat": 46.24623,
+   "tram": false,
+   "commune": "Meinier"
+  },
+  {
+   "name": "Meinier-Eglise",
+   "lon": 6.2338,
+   "lat": 46.24652,
+   "tram": false,
+   "commune": "Meinier"
+  },
+  {
+   "name": "La Forge",
+   "lon": 6.25005,
+   "lat": 46.23239,
+   "tram": false,
+   "commune": "Jussy"
+  },
+  {
+   "name": "L'Abbaye",
+   "lon": 6.25161,
+   "lat": 46.22194,
+   "tram": false,
+   "commune": "Jussy"
+  },
+  {
+   "name": "Centre Horticole",
+   "lon": 6.25029,
+   "lat": 46.2239,
+   "tram": false,
+   "commune": "Jussy"
+  },
+  {
+   "name": "Route de Presinge",
+   "lon": 6.24726,
+   "lat": 46.2268,
+   "tram": false,
+   "commune": "Jussy"
+  },
+  {
+   "name": "Aumônes",
+   "lon": 6.23497,
+   "lat": 46.21037,
+   "tram": false,
+   "commune": "Puplinge"
+  },
+  {
+   "name": "Cara-Douane",
+   "lon": 6.24823,
+   "lat": 46.20902,
+   "tram": false,
+   "commune": "Presinge"
+  },
+  {
+   "name": "Grand-Cara",
+   "lon": 6.25178,
+   "lat": 46.21229,
+   "tram": false,
+   "commune": "Presinge"
+  },
+  {
+   "name": "Maisons-Neuves",
+   "lon": 6.23086,
+   "lat": 46.26192,
+   "tram": false,
+   "commune": "Corsier (GE)"
+  },
+  {
+   "name": "Repentance",
+   "lon": 6.22344,
+   "lat": 46.25528,
+   "tram": false,
+   "commune": "Collonge-Bellerive"
+  },
+  {
+   "name": "La Dame",
+   "lon": 6.21967,
+   "lat": 46.25085,
+   "tram": false,
+   "commune": "Collonge-Bellerive"
+  },
+  {
+   "name": "Douane d'Anières",
+   "lon": 6.23818,
+   "lat": 46.26859,
+   "tram": false,
+   "commune": "Anières"
+  },
+  {
+   "name": "Corsier-Village",
+   "lon": 6.22387,
+   "lat": 46.26296,
+   "tram": false,
+   "commune": "Corsier (GE)"
+  },
+  {
+   "name": "Baraque-à-Cloud",
+   "lon": 6.25734,
+   "lat": 46.24748,
+   "tram": false,
+   "commune": "Gy"
+  },
+  {
+   "name": "Gy-Temple",
+   "lon": 6.25801,
+   "lat": 46.2525,
+   "tram": false,
+   "commune": "Gy"
+  },
+  {
+   "name": "Gy-Poste",
+   "lon": 6.25567,
+   "lat": 46.25133,
+   "tram": false,
+   "commune": "Gy"
+  },
+  {
+   "name": "La Chêna",
+   "lon": 6.25486,
+   "lat": 46.24988,
+   "tram": false,
+   "commune": "Gy"
+  },
+  {
+   "name": "Anières-Chavannes",
+   "lon": 6.22914,
+   "lat": 46.28302,
+   "tram": false,
+   "commune": "Anières"
+  },
+  {
+   "name": "Courbes",
+   "lon": 6.2273,
+   "lat": 46.28093,
+   "tram": false,
+   "commune": "Anières"
+  },
+  {
+   "name": "Anières-Village",
+   "lon": 6.22326,
+   "lat": 46.27692,
+   "tram": false,
+   "commune": "Anières"
+  },
+  {
+   "name": "Marguerite",
+   "lon": 6.22062,
+   "lat": 46.27285,
+   "tram": false,
+   "commune": "Anières"
+  },
+  {
+   "name": "Nant-d'Aisy",
+   "lon": 6.21904,
+   "lat": 46.27076,
+   "tram": false,
+   "commune": "Anières"
+  },
+  {
+   "name": "Prés-Palais",
+   "lon": 6.21667,
+   "lat": 46.26679,
+   "tram": false,
+   "commune": "Corsier (GE)"
+  },
+  {
+   "name": "La Gabiule",
+   "lon": 6.21246,
+   "lat": 46.25996,
+   "tram": false,
+   "commune": "Collonge-Bellerive"
+  },
+  {
+   "name": "Savonnière (Hôpital de Bellerive)",
+   "lon": 6.20953,
+   "lat": 46.25824,
+   "tram": false,
+   "commune": "Collonge-Bellerive"
+  },
+  {
+   "name": "Hermance-Village",
+   "lon": 6.24405,
+   "lat": 46.30094,
+   "tram": false,
+   "commune": "Hermance"
+  },
+  {
+   "name": "Anières-Gravière",
+   "lon": 6.2372,
+   "lat": 46.28904,
+   "tram": false,
+   "commune": "Anières"
+  },
+  {
+   "name": "Sous-Chevrens",
+   "lon": 6.2343,
+   "lat": 46.28676,
+   "tram": false,
+   "commune": "Anières"
+  },
+  {
+   "name": "Anières-Foyer",
+   "lon": 6.23296,
+   "lat": 46.27175,
+   "tram": false,
+   "commune": "Anières"
+  },
+  {
+   "name": "Anières-Mairie",
+   "lon": 6.22763,
+   "lat": 46.27474,
+   "tram": false,
+   "commune": "Anières"
+  },
+  {
+   "name": "Courson",
+   "lon": 6.23589,
+   "lat": 46.28242,
+   "tram": false,
+   "commune": "Anières"
+  },
+  {
+   "name": "Châtaignières",
+   "lon": 6.29629,
+   "lat": 46.24151,
+   "tram": false,
+   "commune": "Machilly"
+  },
+  {
+   "name": "Peupliers",
+   "lon": 6.28057,
+   "lat": 46.23869,
+   "tram": false,
+   "commune": "Jussy"
+  },
+  {
+   "name": "Jussy-Château",
+   "lon": 6.27053,
+   "lat": 46.23738,
+   "tram": false,
+   "commune": "Jussy"
+  },
+  {
+   "name": "Jussy-Place",
+   "lon": 6.26555,
+   "lat": 46.23497,
+   "tram": false,
+   "commune": "Jussy"
+  },
+  {
+   "name": "La Loure",
+   "lon": 6.26147,
+   "lat": 46.23509,
+   "tram": false,
+   "commune": "Jussy"
+  },
+  {
+   "name": "Les Tuileries-Gare",
+   "lon": 6.14918,
+   "lat": 46.24971,
+   "tram": false,
+   "commune": "Bellevue"
+  },
+  {
+   "name": "Vieux-Valavran",
+   "lon": 6.14562,
+   "lat": 46.25957,
+   "tram": false,
+   "commune": "Bellevue"
+  },
+  {
+   "name": "Chênaie",
+   "lon": 6.14946,
+   "lat": 46.25842,
+   "tram": false,
+   "commune": "Bellevue"
+  },
+  {
+   "name": "Genthod-Bellevue, Gare",
+   "lon": 6.15339,
+   "lat": 46.25695,
+   "tram": false,
+   "commune": "Genthod"
+  },
+  {
+   "name": "Valavran",
+   "lon": 6.13936,
+   "lat": 46.25672,
+   "tram": false,
+   "commune": "Bellevue"
+  },
+  {
+   "name": "Roselière",
+   "lon": 6.1413,
+   "lat": 46.25451,
+   "tram": false,
+   "commune": "Bellevue"
+  },
+  {
+   "name": "Genthod-le-Haut",
+   "lon": 6.14659,
+   "lat": 46.26922,
+   "tram": false,
+   "commune": "Genthod"
+  },
+  {
+   "name": "Genthod-Rennex",
+   "lon": 6.15035,
+   "lat": 46.26755,
+   "tram": false,
+   "commune": "Genthod"
+  },
+  {
+   "name": "La Pralay",
+   "lon": 6.15837,
+   "lat": 46.26876,
+   "tram": false,
+   "commune": "Genthod"
+  },
+  {
+   "name": "Genthod-Pierre-Grise",
+   "lon": 6.14764,
+   "lat": 46.26102,
+   "tram": false,
+   "commune": "Genthod"
+  },
+  {
+   "name": "La Pelotière",
+   "lon": 6.1644,
+   "lat": 46.27442,
+   "tram": false,
+   "commune": "Versoix"
+  },
+  {
+   "name": "Malagny",
+   "lon": 6.15882,
+   "lat": 46.27081,
+   "tram": false,
+   "commune": "Genthod"
+  },
+  {
+   "name": "Reverdin",
+   "lon": 6.15042,
+   "lat": 46.19031,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Beau-Séjour",
+   "lon": 6.14987,
+   "lat": 46.1888,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Dancet",
+   "lon": 6.14233,
+   "lat": 46.19259,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Croix-en-Champagne",
+   "lon": 6.03364,
+   "lat": 46.17217,
+   "tram": false,
+   "commune": "Cartigny"
+  },
+  {
+   "name": "Les Quoattes",
+   "lon": 5.99527,
+   "lat": 46.15272,
+   "tram": false,
+   "commune": "Avusy"
+  },
+  {
+   "name": "Avusy-Village",
+   "lon": 5.99363,
+   "lat": 46.15192,
+   "tram": false,
+   "commune": "Avusy"
+  },
+  {
+   "name": "Avusy-Moulin-de-la-Grave",
+   "lon": 5.99366,
+   "lat": 46.15042,
+   "tram": false,
+   "commune": "Avusy"
+  },
+  {
+   "name": "Avusy-Creux-du-Loup",
+   "lon": 5.99577,
+   "lat": 46.15181,
+   "tram": false,
+   "commune": "Avusy"
+  },
+  {
+   "name": "Eaumorte-Hameau",
+   "lon": 6.01944,
+   "lat": 46.1634,
+   "tram": false,
+   "commune": "Avully"
+  },
+  {
+   "name": "Eaumorte-Croisée",
+   "lon": 6.02506,
+   "lat": 46.1661,
+   "tram": false,
+   "commune": "Cartigny"
+  },
+  {
+   "name": "Sézegnin-Village",
+   "lon": 6.01128,
+   "lat": 46.14418,
+   "tram": false,
+   "commune": "Avusy"
+  },
+  {
+   "name": "Sézegnin-Le Renfort",
+   "lon": 6.00944,
+   "lat": 46.14442,
+   "tram": false,
+   "commune": "Avusy"
+  },
+  {
+   "name": "La Tuilière",
+   "lon": 6.00643,
+   "lat": 46.14918,
+   "tram": false,
+   "commune": "Avusy"
+  },
+  {
+   "name": "Chemin de la Douane",
+   "lon": 6.04417,
+   "lat": 46.16153,
+   "tram": false,
+   "commune": "Laconnex"
+  },
+  {
+   "name": "Laconnex-Stand de tir",
+   "lon": 6.03789,
+   "lat": 46.15886,
+   "tram": false,
+   "commune": "Laconnex"
+  },
+  {
+   "name": "Laconnex-Village",
+   "lon": 6.0365,
+   "lat": 46.15591,
+   "tram": false,
+   "commune": "Laconnex"
+  },
+  {
+   "name": "Soral-Village",
+   "lon": 6.04347,
+   "lat": 46.14423,
+   "tram": false,
+   "commune": "Soral"
+  },
+  {
+   "name": "Sézenove-Village",
+   "lon": 6.0565,
+   "lat": 46.16428,
+   "tram": false,
+   "commune": "Bernex"
+  },
+  {
+   "name": "Sézenove-Ferrand",
+   "lon": 6.05519,
+   "lat": 46.1656,
+   "tram": false,
+   "commune": "Bernex"
+  },
+  {
+   "name": "Maisonnette",
+   "lon": 6.04889,
+   "lat": 46.16321,
+   "tram": false,
+   "commune": "Bernex"
+  },
+  {
+   "name": "Chancy-Village",
+   "lon": 5.9699,
+   "lat": 46.1501,
+   "tram": false,
+   "commune": "Chancy"
+  },
+  {
+   "name": "Chancy-Raclerets",
+   "lon": 5.97248,
+   "lat": 46.14961,
+   "tram": false,
+   "commune": "Chancy"
+  },
+  {
+   "name": "Les Bouveries",
+   "lon": 5.97526,
+   "lat": 46.15128,
+   "tram": false,
+   "commune": "Chancy"
+  },
+  {
+   "name": "Avully-Martinet",
+   "lon": 5.98653,
+   "lat": 46.15869,
+   "tram": false,
+   "commune": "Chancy"
+  },
+  {
+   "name": "Avully-Bachères",
+   "lon": 5.99225,
+   "lat": 46.16453,
+   "tram": false,
+   "commune": "Avully"
+  },
+  {
+   "name": "La Plaine-École",
+   "lon": 6.00331,
+   "lat": 46.17789,
+   "tram": false,
+   "commune": "Dardagny"
+  },
+  {
+   "name": "La Donzelle",
+   "lon": 6.00827,
+   "lat": 46.18451,
+   "tram": false,
+   "commune": "Dardagny"
+  },
+  {
+   "name": "Le Moulin",
+   "lon": 6.00736,
+   "lat": 46.18149,
+   "tram": false,
+   "commune": "Dardagny"
+  },
+  {
+   "name": "Le Roulave",
+   "lon": 5.98128,
+   "lat": 46.20132,
+   "tram": false,
+   "commune": "Dardagny"
+  },
+  {
+   "name": "Russin-Village",
+   "lon": 6.01367,
+   "lat": 46.18851,
+   "tram": false,
+   "commune": "Russin"
+  },
+  {
+   "name": "Malval-Hameau",
+   "lon": 5.98929,
+   "lat": 46.21097,
+   "tram": false,
+   "commune": "Dardagny"
+  },
+  {
+   "name": "Malval-Centre Nature",
+   "lon": 5.99618,
+   "lat": 46.21616,
+   "tram": false,
+   "commune": "Dardagny"
+  },
+  {
+   "name": "La Chaumaz",
+   "lon": 6.00228,
+   "lat": 46.20462,
+   "tram": false,
+   "commune": "Russin"
+  },
+  {
+   "name": "Dardagny-Les Tilleuls",
+   "lon": 5.99747,
+   "lat": 46.19116,
+   "tram": false,
+   "commune": "Dardagny"
+  },
+  {
+   "name": "Chêne-Bourg-Gare/Tour",
+   "lon": 6.20018,
+   "lat": 46.1958,
+   "tram": false,
+   "commune": "Thônex"
+  },
+  {
+   "name": "Pédiatrie",
+   "lon": 6.14879,
+   "lat": 46.1899,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Versoix-Bourg",
+   "lon": 6.16749,
+   "lat": 46.27713,
+   "tram": false,
+   "commune": "Versoix"
+  },
+  {
+   "name": "Versoix-Gare",
+   "lon": 6.16517,
+   "lat": 46.27992,
+   "tram": false,
+   "commune": "Versoix"
+  },
+  {
+   "name": "Versoix-Lachenal",
+   "lon": 6.16309,
+   "lat": 46.28378,
+   "tram": false,
+   "commune": "Versoix"
+  },
+  {
+   "name": "Versoix-Argand",
+   "lon": 6.16072,
+   "lat": 46.28594,
+   "tram": false,
+   "commune": "Versoix"
+  },
+  {
+   "name": "Montfleury",
+   "lon": 6.16297,
+   "lat": 46.29128,
+   "tram": false,
+   "commune": "Versoix"
+  },
+  {
+   "name": "Collège du Léman",
+   "lon": 6.15631,
+   "lat": 46.29063,
+   "tram": false,
+   "commune": "Versoix"
+  },
+  {
+   "name": "Versoix-Centre sportif",
+   "lon": 6.15567,
+   "lat": 46.29566,
+   "tram": false,
+   "commune": "Versoix"
+  },
+  {
+   "name": "Ecogia",
+   "lon": 6.15412,
+   "lat": 46.29182,
+   "tram": false,
+   "commune": "Versoix"
+  },
+  {
+   "name": "Collex-Ecole",
+   "lon": 6.12524,
+   "lat": 46.27211,
+   "tram": false,
+   "commune": "Collex-Bossy"
+  },
+  {
+   "name": "Crest-d'El",
+   "lon": 6.13031,
+   "lat": 46.26649,
+   "tram": false,
+   "commune": "Bellevue"
+  },
+  {
+   "name": "Collex-Centre",
+   "lon": 6.12238,
+   "lat": 46.27002,
+   "tram": false,
+   "commune": "Collex-Bossy"
+  },
+  {
+   "name": "Planet",
+   "lon": 6.12757,
+   "lat": 46.2581,
+   "tram": false,
+   "commune": "Bellevue"
+  },
+  {
+   "name": "Nant d'Avril",
+   "lon": 6.05678,
+   "lat": 46.22572,
+   "tram": false,
+   "commune": "Satigny"
+  },
+  {
+   "name": "Pré-de-la-Fontaine",
+   "lon": 6.05545,
+   "lat": 46.22426,
+   "tram": false,
+   "commune": "Satigny"
+  },
+  {
+   "name": "Sézegnin-Mairie d'Avusy",
+   "lon": 6.00721,
+   "lat": 46.14478,
+   "tram": false,
+   "commune": "Avusy"
+  },
+  {
+   "name": "Puplinge-Frémis",
+   "lon": 6.22888,
+   "lat": 46.2119,
+   "tram": false,
+   "commune": "Puplinge"
+  },
+  {
+   "name": "Puplinge-Brolliets",
+   "lon": 6.23348,
+   "lat": 46.2145,
+   "tram": false,
+   "commune": "Puplinge"
+  },
+  {
+   "name": "Pointe à la Bise",
+   "lon": 6.19356,
+   "lat": 46.24489,
+   "tram": false,
+   "commune": "Collonge-Bellerive"
+  },
+  {
+   "name": "Lullier-Plantais",
+   "lon": 6.25968,
+   "lat": 46.22995,
+   "tram": false,
+   "commune": "Jussy"
+  },
+  {
+   "name": "Les Mévaux",
+   "lon": 6.26548,
+   "lat": 46.22995,
+   "tram": false,
+   "commune": "Jussy"
+  },
+  {
+   "name": "Petit-Lullier",
+   "lon": 6.26798,
+   "lat": 46.23294,
+   "tram": false,
+   "commune": "Jussy"
+  },
+  {
+   "name": "Bel-Air (C)",
+   "lon": 6.14299,
+   "lat": 46.20493,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Tunnel Routier",
+   "lon": 6.12336,
+   "lat": 46.24398,
+   "tram": false,
+   "commune": "Le Grand-Saconnex"
+  },
+  {
+   "name": "Belle-Cour",
+   "lon": 6.10507,
+   "lat": 46.17947,
+   "tram": false,
+   "commune": "Onex"
+  },
+  {
+   "name": "Vandoeuvres-Salle Communale",
+   "lon": 6.20484,
+   "lat": 46.22333,
+   "tram": false,
+   "commune": "Vandœuvres"
+  },
+  {
+   "name": "Petray",
+   "lon": 6.20681,
+   "lat": 46.24552,
+   "tram": false,
+   "commune": "Collonge-Bellerive"
+  },
+  {
+   "name": "Le Soleil",
+   "lon": 6.22824,
+   "lat": 46.25954,
+   "tram": false,
+   "commune": "Corsier (GE)"
+  },
+  {
+   "name": "Champvigny",
+   "lon": 6.03488,
+   "lat": 46.22053,
+   "tram": false,
+   "commune": "Satigny"
+  },
+  {
+   "name": "Landecy",
+   "lon": 6.13069,
+   "lat": 46.14395,
+   "tram": false,
+   "commune": "Bardonnex"
+  },
+  {
+   "name": "Horloge Fleurie",
+   "lon": 6.15009,
+   "lat": 46.20461,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Bernex-Luchepelet",
+   "lon": 6.07299,
+   "lat": 46.17785,
+   "tram": false,
+   "commune": "Bernex"
+  },
+  {
+   "name": "Bernex-Vailly",
+   "lon": 6.05925,
+   "lat": 46.17488,
+   "tram": false,
+   "commune": "Bernex"
+  },
+  {
+   "name": "Nant-de-Crève-Coeur",
+   "lon": 6.16154,
+   "lat": 46.27464,
+   "tram": false,
+   "commune": "Versoix"
+  },
+  {
+   "name": "La Plaine-Gare",
+   "lon": 5.99966,
+   "lat": 46.1785,
+   "tram": false,
+   "commune": "Dardagny"
+  },
+  {
+   "name": "Belle-Terre-Ecole",
+   "lon": 6.21043,
+   "lat": 46.202,
+   "tram": false,
+   "commune": "Thônex"
+  },
+  {
+   "name": "Belle-Terre Place du Traité-de-Turin",
+   "lon": 6.21323,
+   "lat": 46.2035,
+   "tram": false,
+   "commune": "Thônex"
+  },
+  {
+   "name": "Belle-Terre-Traité-de-Turin",
+   "lon": 6.21428,
+   "lat": 46.20427,
+   "tram": false,
+   "commune": "Thônex"
+  },
+  {
+   "name": "Belle-Terre-Place-de-l'Araire",
+   "lon": 6.21803,
+   "lat": 46.20609,
+   "tram": false,
+   "commune": "Thônex"
+  },
+  {
+   "name": "Centre sportif du Blanché",
+   "lon": 6.13066,
+   "lat": 46.24227,
+   "tram": false,
+   "commune": "Pregny-Chambésy"
+  },
+  {
+   "name": "Grand-Saconnex-Temple",
+   "lon": 6.12761,
+   "lat": 46.23449,
+   "tram": false,
+   "commune": "Le Grand-Saconnex"
+  },
+  {
+   "name": "Chambésy-Pierrière",
+   "lon": 6.14852,
+   "lat": 46.23776,
+   "tram": false,
+   "commune": "Pregny-Chambésy"
+  },
+  {
+   "name": "Etang-Place",
+   "lon": 6.1046,
+   "lat": 46.21642,
+   "tram": false,
+   "commune": "Vernier"
+  },
+  {
+   "name": "Genève-Aéroport, gare routière",
+   "lon": 6.10951,
+   "lat": 46.23026,
+   "tram": false,
+   "commune": "Le Grand-Saconnex"
+  },
+  {
+   "name": "Bellevue-Limites",
+   "lon": 6.14342,
+   "lat": 46.2611,
+   "tram": false,
+   "commune": "Bellevue"
+  },
+  {
+   "name": "Genthod-Centre ornithologique",
+   "lon": 6.14621,
+   "lat": 46.26444,
+   "tram": false,
+   "commune": "Genthod"
+  },
+  {
+   "name": "Genthod-Chênes",
+   "lon": 6.14872,
+   "lat": 46.26481,
+   "tram": false,
+   "commune": "Genthod"
+  },
+  {
+   "name": "John Knox",
+   "lon": 6.13322,
+   "lat": 46.23579,
+   "tram": false,
+   "commune": "Le Grand-Saconnex"
+  },
+  {
+   "name": "Palud",
+   "lon": 6.13576,
+   "lat": 46.2371,
+   "tram": false,
+   "commune": "Pregny-Chambésy"
+  },
+  {
+   "name": "Route de Malval",
+   "lon": 5.98496,
+   "lat": 46.19976,
+   "tram": false,
+   "commune": "Dardagny"
+  },
+  {
+   "name": "Etang Casa-Bamba",
+   "lon": 6.10302,
+   "lat": 46.21896,
+   "tram": false,
+   "commune": "Vernier"
+  },
+  {
+   "name": "Pointe de la Jonction",
+   "lon": 6.12611,
+   "lat": 46.20117,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Meyrin",
+   "lon": 6.04599,
+   "lat": 46.23123,
+   "tram": false,
+   "commune": "Satigny"
+  },
+  {
+   "name": "Bois-de-By",
+   "lon": 6.04055,
+   "lat": 46.14003,
+   "tram": false,
+   "commune": "Soral"
+  },
+  {
+   "name": "Soral-Douane",
+   "lon": 6.03613,
+   "lat": 46.13707,
+   "tram": false,
+   "commune": "Soral"
+  },
+  {
+   "name": "Pont-de-Peney",
+   "lon": 6.04449,
+   "lat": 46.19334,
+   "tram": false,
+   "commune": "Aire-la-Ville"
+  },
+  {
+   "name": "Morillons",
+   "lon": 6.13134,
+   "lat": 46.23076,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Rilliet",
+   "lon": 6.14454,
+   "lat": 46.25129,
+   "tram": false,
+   "commune": "Bellevue"
+  },
+  {
+   "name": "Richelien",
+   "lon": 6.14644,
+   "lat": 46.28294,
+   "tram": false,
+   "commune": "Versoix"
+  },
+  {
+   "name": "Marais-Long",
+   "lon": 6.09053,
+   "lat": 46.23681,
+   "tram": false,
+   "commune": "Meyrin"
+  },
+  {
+   "name": "Stierlin",
+   "lon": 6.09277,
+   "lat": 46.23827,
+   "tram": false,
+   "commune": "Meyrin"
+  },
+  {
+   "name": "BLDG 39.",
+   "lon": 6.05413,
+   "lat": 46.23028,
+   "tram": false,
+   "commune": "Meyrin"
+  },
+  {
+   "name": "Grands-Esserts",
+   "lon": 6.16247,
+   "lat": 46.17652,
+   "tram": false,
+   "commune": "Veyrier"
+  },
+  {
+   "name": "Bochère",
+   "lon": 6.16423,
+   "lat": 46.1786,
+   "tram": false,
+   "commune": "Veyrier"
+  },
+  {
+   "name": "Centre sportif",
+   "lon": 6.16489,
+   "lat": 46.18352,
+   "tram": false,
+   "commune": "Veyrier"
+  },
+  {
+   "name": "Gradelle",
+   "lon": 6.1805,
+   "lat": 46.20489,
+   "tram": false,
+   "commune": "Chêne-Bougeries"
+  },
+  {
+   "name": "Palexpo (T)",
+   "lon": 6.11834,
+   "lat": 46.23343,
+   "tram": false,
+   "commune": "Le Grand-Saconnex"
+  },
+  {
+   "name": "Petit Train Jardin Anglais",
+   "lon": 6.15046,
+   "lat": 46.20505,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Petit Train Jet d'Eau",
+   "lon": 6.1575,
+   "lat": 46.20568,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Petit Train Baby Plage",
+   "lon": 6.16288,
+   "lat": 46.20848,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Petit Train Parc des Eaux-Vives",
+   "lon": 6.16759,
+   "lat": 46.20933,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Mini Train Rotonde du Mont-Blanc",
+   "lon": 6.15017,
+   "lat": 46.20883,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Mini Train La Perle du Lac",
+   "lon": 6.15301,
+   "lat": 46.21988,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Mini Train La Fontaine",
+   "lon": 6.1511,
+   "lat": 46.22052,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Bains des Pâquis",
+   "lon": 6.15277,
+   "lat": 46.21145,
+   "tram": false,
+   "commune": "Genève"
+  },
+  {
+   "name": "Creux-de-Genthod, gare",
+   "lon": 6.1614,
+   "lat": 46.26353,
+   "tram": false,
+   "commune": "Genthod"
+  },
+  {
+   "name": "Rigaud",
+   "lon": 6.18701,
+   "lat": 46.20412,
+   "tram": false,
+   "commune": "Chêne-Bougeries"
+  },
+  {
+   "name": "Vandoeuvres, Sous Pressy",
+   "lon": 6.20978,
+   "lat": 46.22707,
+   "tram": false,
+   "commune": "Vandœuvres"
   }
  ]
 }
