@@ -268,11 +268,12 @@ export function ask(q: string) {
     ? `L'arrêt ${c.X.arret}, à ${c.addr.commune}.${c.addr.num ? ` C'est à la hauteur du ${c.addr.rue} ${c.addr.num}.` : ''}`
     : q === 'ou'
     ? (c.addr.hw ? `Je suis sur l'autoroute, vers la jonction de ${c.addr.rue.replace(/^.*jonction de /, '')}.` : `C'est ${c.addr.rue} ${c.addr.num}, à ${c.addr.commune}.`)
+    : q === 'tel' && c.pro ? "C'est le 022 802 002, la régulation."
     : q === 'tel' ? `C'est le 07${Math.floor(rnd(6, 10))} ${Math.floor(rnd(100, 999))} ${Math.floor(rnd(10, 99))} ${Math.floor(rnd(10, 99))}.`
     : reponse(c, q) || pick1(["Je ne sais pas, venez vite s'il vous plaît !", 'Aucune idée… faites vite !', "Je n'en sais rien, moi !", 'Euh… je ne vois pas d\'ici.']);
   c.log.push({ w: 'c', t: ans });
   if (q === 'ou') c.vague = false;
-  else if (q === 'tel') c.tel = ans.replace(/^C'est le |\.$/g, '');
+  else if (q === 'tel') c.tel = ans.match(/0[\d ]+\d/)![0];
   else if (reponse(c, q)) c.infos.push(reponse(c, q)!);
   if (!questionsDispo(c).length && !c.engaged) c.log.push({ w: 'i', t: 'Vous avez les informations utiles : choisissez le motif et engagez.' });
   ev.voix(ans, c); ev.tout();
@@ -442,12 +443,17 @@ function questionPartenaire() {
   const L = S.ligne!;
   L.opts = []; L.txt = ''; L.txt2 = '';
   if (L.etape === 0) ditPart(L, pick1(["C'est pour quelle adresse ?", 'Oui, quelle adresse ?', "Je t'écoute, c'est où ?"]));
-  else if (L.etape === 1) ditPart(L, pick1(["D'accord. Et tu as besoin de nous pour quoi ?", 'Noté. Il te faut quoi de notre part ?', "Ok, et c'est pour quoi exactement ?"]));
+  else if (L.etape === 1) {
+    // Le besoin se choisit dans une liste ; seules les données (adresse, ligne, véhicule) se tapent
+    ditPart(L, pick1(["D'accord. Et tu as besoin de nous pour quoi ?", 'Noté. Il te faut quoi de notre part ?', "Ok, et c'est pour quoi exactement ?"]));
+    const b = bonBesoin(L);
+    L.opts = shuffle([b, ...shuffle(DEMANDES_PART[L.q].filter((x) => x !== b)).slice(0, 2)]);
+  }
   else if (L.etape === 2 && avecVehicule(L)) ditPart(L, pick1(['Quelle ligne et quel numéro de véhicule ?', "C'est quel véhicule ? J'ai besoin de la ligne et du numéro.", 'Tu as le numéro du véhicule ?']));
 }
 /** Étape en cours de la ligne partenaire : ce que l'opérateur doit taper. */
 export const etapeLigne = (L: Ligne2): 'adresse' | 'besoin' | 'vehicule' | null =>
-  L.appelant || L.fini || !L.log.length ? null : L.etape === 0 ? 'adresse' : L.etape === 1 ? 'besoin' : L.etape === 2 && avecVehicule(L) ? 'vehicule' : null;
+  L.appelant || L.fini || !L.log.length ? null : L.etape === 0 ? 'adresse' : L.etape === 1 ? null : L.etape === 2 && avecVehicule(L) ? 'vehicule' : null;
 export function repondrePartenaire(rep: string) {
   const L = S.ligne; if (!L) return;
   L.log.push({ w: 'o', t: rep });
@@ -467,7 +473,7 @@ export function repondrePartenaire(rep: string) {
   }
   const bon = L.etape === 0 ? bonneAdresse(L) : L.etape === 1 ? bonBesoin(L) : bonVehicule(L);
   if (rep !== bon) {
-    L.txt = ''; L.txt2 = '';
+    L.txt = ''; L.txt2 = ''; L.opts = L.opts.filter((o) => o !== rep);
     L.err++; L.I.pen.ligne = (L.I.pen.ligne || 0) + 1;
     L.opts = L.opts.filter((o) => o !== rep);
     ditPart(L, L.etape === 0 ? "T'es sûr ? J'ai rien qui correspond à ça de mon côté…" : "Hmm, ça colle pas avec ce que tu m'as dit. Tu peux vérifier ?");
