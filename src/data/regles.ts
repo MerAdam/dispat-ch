@@ -19,9 +19,10 @@ export const TY: Record<string, [string, number, number, boolean?]> = {
   MOTO: ['Motard', 55, 1],
   BRI: ["Brigade d'intervention", 45, 2],
   CHIEN: ['Maître-chien', 45, 2],
+  PM: ['Police municipale', 45, 1],
 };
 /** Un moyen de type k peut être remplacé par ces types. */
-export const EQ: Record<string, string[]> = { TP: ['TP', 'VOL'] };
+export const EQ: Record<string, string[]> = { TP: ['TP', 'VOL'], PM: ['PM', 'PAT'] };
 export const fits = (k: string, t: string) => k === t || (EQ[k] || []).includes(t);
 
 export interface Motif { id: string; l: string; need: Record<string, number>; d: number; p: Poste; kw: string }
@@ -61,19 +62,19 @@ const MOT_SRC: Record<Poste, [string, string, Record<string, number>, number, st
   '117': [
     ['camb', 'Cambriolage en cours', { PAT: 2, CHIEN: 1 }, 14, 'cambriolage vol effraction voleur'],
     ['volar', "Vol à l'arraché", { PAT: 1 }, 10, 'vol arrache sac telephone'],
-    ['accm', 'Accident, dégâts matériels', { PAT: 1 }, 10, 'accident degats materiels constat accrochage'],
+    ['accm', 'Accident, dégâts matériels', { PM: 1 }, 10, 'accident degats materiels constat accrochage'],
     ['bag', 'Bagarre sur la voie publique', { PAT: 2 }, 10, 'bagarre rixe coups violence'],
     ['viod', 'Violences domestiques', { PAT: 2 }, 15, 'violence domestique conjugale dispute cris'],
     ['agrt', 'Agression dans les transports publics', { PAT: 2 }, 12, 'agression bus tram transports tpg'],
-    ['ivre', 'Personne ivre ou perturbatrice', { PAT: 1 }, 8, 'ivre alcool perturbateur'],
-    ['tap', 'Tapage nocturne', { PAT: 1 }, 6, 'tapage bruit musique voisins fete'],
+    ['ivre', 'Personne ivre ou perturbatrice', { PM: 1 }, 8, 'ivre alcool perturbateur'],
+    ['tap', 'Tapage nocturne', { PM: 1 }, 6, 'tapage bruit musique voisins fete'],
     ['disp', 'Personne disparue', { PAT: 1, CHIEN: 1 }, 18, 'disparition personne disparue alzheimer enfant'],
     ['arme', 'Personne armée menaçante', { BRI: 1, PAT: 2 }, 15, 'arme couteau pistolet menace'],
     ['ctr', 'Véhicule à contresens', { MOTO: 1, PAT: 1 }, 10, 'contresens autoroute circulation'],
     ['susp', 'Individu suspect', { PAT: 1 }, 8, 'suspect rode individu louche'],
     ['fuite', 'Délit de fuite', { PAT: 1 }, 10, 'delit fuite accident parti renverse plaque'],
-    ['etal', "Vol à l'étalage", { PAT: 1 }, 8, 'vol etalage magasin vigile retenu supermarche'],
-    ['vand', 'Dommages à la propriété', { PAT: 1 }, 8, 'vandalisme dommages degradation casse tags vitre'],
+    ['etal', "Vol à l'étalage", { PM: 1 }, 8, 'vol etalage magasin vigile retenu supermarche'],
+    ['vand', 'Dommages à la propriété', { PM: 1 }, 8, 'vandalisme dommages degradation casse tags vitre'],
     ['stup', 'Trafic de stupéfiants', { PAT: 2 }, 10, 'drogue deal dealer trafic stupefiants'],
     ['harc', 'Menaces ou harcèlement', { PAT: 1 }, 10, 'menace harcelement suit insulte ex'],
     ['excv', 'Conduite dangereuse', { PAT: 1, MOTO: 1 }, 10, 'conduite dangereuse vitesse rodeo zigzag'],

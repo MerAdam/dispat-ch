@@ -310,7 +310,9 @@ export function tickAppel(dt: number) {
 export const libre = (u: Unite) => (u.st === 'dispo' || u.st === 'retour') && u.apres == null;
 export function propose(need: Record<string, number>, to: LngLat, p: Poste) {
   const out: Unite[] = [], av = UL.filter((u) => u.po === p && libre(u));
-  for (const k in need) av.filter((u) => fits(k, u.t) && !out.includes(u)).sort((a, b) => eta(a, to) - eta(b, to)).slice(0, need[k]).forEach((u) => out.push(u));
+  // La police municipale d'abord ; une patrouille cantonale seulement si elle est bien plus près
+  const cle = (k: string, u: Unite) => eta(u, to) + (k === 'PM' && u.t !== 'PM' ? 4 : 0);
+  for (const k in need) av.filter((u) => fits(k, u.t) && !out.includes(u)).sort((a, b) => cle(k, a) - cle(k, b)).slice(0, need[k]).forEach((u) => out.push(u));
   return out.map((u) => u.id);
 }
 export function send(u: Unite, I: Inter) {
@@ -543,7 +545,7 @@ export function mettreEnAttente(id: string, I: Inter) {
 export const ACHATS: Record<Poste, [string, number][]> = {
   '118': [['VOL', 80], ['TP', 150], ['ECH', 200], ['DES', 200]],
   '144': [['AMB', 150], ['SMUR', 250]],
-  '117': [['MOTO', 80], ['PAT', 100], ['CHIEN', 150], ['BRI', 200]],
+  '117': [['PM', 70], ['MOTO', 80], ['PAT', 100], ['CHIEN', 150], ['BRI', 200]],
 };
 /** Ajoute un moyen à la caserne qui a déjà ce type (sinon la première du poste). */
 function ajouterMoyen(t: string, p: Poste): Unite {

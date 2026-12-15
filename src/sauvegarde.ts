@@ -33,7 +33,7 @@ export function valeur(s: Sauvegarde) {
 export const PERMANENTS: Record<Poste, [string, number, number][]> = {
   '118': [['TP', 900, 5], ['ECH', 1200, 2], ['DES', 800, 2], ['VOL', 400, 4], ['CH', 700, 1]],
   '144': [['AMB', 600, 8], ['SMUR', 900, 3], ['HELI', 2500, 1]],
-  '117': [['PAT', 500, 10], ['CHIEN', 600, 3], ['MOTO', 400, 4], ['BRI', 1500, 1]],
+  '117': [['PAT', 500, 10], ['CHIEN', 600, 3], ['MOTO', 400, 4], ['BRI', 1500, 1], ['PM', 350, 6]],
 };
 export function acheterPermanent(p: Poste, t: string): boolean {
   const x = PERMANENTS[p].find(([k]) => k === t); if (!x) return false;
