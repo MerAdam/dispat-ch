@@ -6,6 +6,7 @@ import * as jeu from './jeu';
 import { S, step, installerBases, tickAppel, tickLigne } from './jeu';
 import { creerCarte, dessinerUnites } from './carte';
 import { initCompte } from './compte';
+import * as piper from './piper';
 import { brancherUI, renderAll, hud, showIntro } from './ui';
 
 async function demarrer() {
@@ -18,6 +19,7 @@ async function demarrer() {
   installerBases(construireBases());
   // Accès de test depuis la console du navigateur
   (window as unknown as { __jeu: typeof jeu }).__jeu = jeu;
+  (window as unknown as { __piper: typeof piper }).__piper = piper;
   creerCarte(document.querySelector('#map') as HTMLElement);
   brancherUI();
   renderAll();
