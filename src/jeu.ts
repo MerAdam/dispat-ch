@@ -342,6 +342,8 @@ function partenairesRequis(c: Appel): Partenaire[] {
   if (FERME_ROUTE.includes(c.tpl.m) && (c.addr.f & 8) && !c.tpl.tpg && !pa.includes('TPG')) pa.push('TPG');
   // Incident dans un bus ou un tram signalé par le chauffeur : la régulation TPG doit savoir que le véhicule est immobilisé
   if (c.tpl.tpg && !/^Régulation TPG/.test(c.open) && !pa.includes('TPG')) pa.push('TPG');
+  // Personne disparue : les TPG passent un avis de recherche à leurs conducteurs
+  if (c.tpl.m === 'disp' && !pa.includes('TPG')) pa.push('TPG');
   return pa;
 }
 /** Raccrocher : si rien n'a été engagé, l'appel est clôturé sans suite. */
@@ -426,6 +428,7 @@ export function tickLigne() {
 function bonneAdresse(L: Ligne2) { return fmtA(L.I.ch); }
 /** Ce que le partenaire doit savoir pour cette intervention. */
 export function besoinPart(I: Inter, q: Partenaire) {
+  if (q === 'TPG' && I.c.tpl.m === 'disp') return 'Avis de recherche à diffuser aux conducteurs';
   if (q === 'TPG') return I.c.tpl.tpg ? 'Véhicule immobilisé, ligne interrompue' : 'Route fermée, dévier les lignes';
   return BESOIN_PART[I.c.tpl.m]?.[q] || DEMANDES_PART[q][0];
 }
@@ -474,6 +477,7 @@ export function repondrePartenaire(rep: string) {
   if (L.etape >= etapes(L)) {
     ditPart(L, L.q === 'TPG' ? (avecVehicule(L)
       ? pick1([`Compris, je bloque la ligne ${L.I.c.X.ligne} et j'envoie un régulateur sur place pour le véhicule ${L.I.c.X.vehicule}.`, `D'accord, on met en place des bus de remplacement sur la ${L.I.c.X.ligne}. Tiens-nous au courant quand le véhicule peut repartir.`])
+      : L.I.c.tpl.m === 'disp' ? pick1(["Ok, je passe l'avis de recherche à tous les conducteurs du secteur. On te rappelle si un conducteur signale quelque chose.", "C'est noté, on fait l'annonce sur le réseau. Je te tiens au courant."])
       : pick1(["Bien reçu, on dévie les lignes du secteur. Préviens-nous à la réouverture.", "Ok, je fais passer l'info aux conducteurs, on contourne. Merci."])) : pick1(["C'est noté, on s'en occupe. Merci !", "Bien reçu, on envoie quelqu'un.", "D'accord, c'est pris en compte. Bonne fin d'intervention.", 'Ok, on gère de notre côté. Merci pour l\'info.']));
     L.opts = []; L.fini = true;
     notify(L.I, L.q);
