@@ -10,6 +10,7 @@ import { centrerSur, dessinerMarques, vueCanton, suivre, onArretSuivi } from './
 import { dire, initSon, couperVoix } from './son';
 import { PIPER, chargerPiper } from './piper';
 import { jouerSon, CHOIX_SONS, tonaliteAttente } from './sons';
+import { ICONES } from './icones';
 import { SAVE, PERMANENTS, acheterPermanent } from './sauvegarde';
 import { COMPTE, connecter, connecterAvec, deconnecter, FOURNISSEURS } from './compte';
 import { METEOS, EVENEMENTS, DIFFICULTES } from './data/ambiance';
@@ -288,8 +289,12 @@ export function hud() {
   if (ae.textContent !== am) { ae.textContent = am; ae.className = S.evt ? 'evt' : ''; }
   const h = (S.now % 86400) / 3600, nuit = h < 6.5 || h >= 20;
   const temp = Math.round(S.temp + 3 * Math.cos(((h - 15) / 24) * 2 * Math.PI) - 1);
-  const mt = `${S.meteo.id === 'clair' && nuit ? '🌙' : S.meteo.ico} ${temp} °C · 💨 ${S.vent} km/h`, me = $('#meteo');
-  if (me.textContent !== mt) { me.textContent = mt; me.title = S.meteo.nom; }
+  const ico = S.meteo.id === 'clair' && nuit ? 'nuit' : S.meteo.id, me = $('#meteo') as HTMLElement & { _m?: string };
+  const cle = `${ico}|${temp}|${S.vent}`;
+  if (me._m !== cle) {
+    me._m = cle; me.title = S.meteo.nom;
+    me.innerHTML = `<span class="mi">${ICONES[ico]}</span><span class="mi">${ICONES.thermo}<b>${temp} °C</b></span><span class="mi">${ICONES.vent}<b>${S.vent} km/h</b></span>`;
+  }
   const ct = $('#ctime'), c = S.A[S.poste]; if (ct && c) ct.textContent = dur(S.now - c.pick!);
   renderTabs(); renderQueue(); renderInters(); renderRes(); renderDemandes(); dessinerMarques();
   if (S.det != null && !S.reinf) renderDet();
