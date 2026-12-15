@@ -108,17 +108,9 @@ function motifHTML(c: Appel) {
 
 const infosHTML = (c: Appel) => `${c.tpl.tpg && c.X.vehicule ? `<dt>TPG</dt><dd>Ligne ${esc(c.X.ligne)}, véhicule ${esc(c.X.vehicule)}${c.X.arret ? `, arrêt ${esc(c.X.arret)}` : ''}</dd>` : ''}${c.tel ? `<dt>Rappel</dt><dd>${esc(c.tel)}</dd>` : ''}${c.infos.length ? `<dt>Précisions</dt><dd><ul class="pr">${c.infos.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></dd>` : ''}`;
 let aideOuverte = false;
-/** Aide de la fiche : abréviations, et indice de motif contre 5 points. */
-const ABREV: [string, string][] = [
-  ['VL / PL', 'Véhicule léger (voiture) / poids lourd'], ['2 roues', 'Moto, scooter, vélo'], ['CTA', 'Centre de traitement des alarmes (118)'],
-  ['CECAL', 'Centrale de la police (117)'], ['SIG', 'Services industriels : gaz, eau, électricité'], ['TPG', 'Transports publics genevois'],
-  ['EMS', 'Établissement médico-social (home)'], ['ACR', 'Arrêt cardio-respiratoire'], ['AVC', 'Accident vasculaire cérébral'],
-  ['AVP', 'Accident de la voie publique'], ['Départ-type', 'Moyens prévus d\'office pour ce motif'],
-];
+/** Aide de la fiche : indice de motif contre 5 points. */
 function aideHTML(c: Appel) {
-  const types = Object.entries(TY).filter(([k]) => UL.some((u) => u.po === c.p && u.t === k));
-  return `<div class="aide"><dl>${types.map(([k, t]) => `<dt>${k}</dt><dd>${esc(t[0])}</dd>`).join('')}${ABREV.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
-    ${c.indice ? `<p class="info">Indice : ${isNul(c.tpl.m) ? 'clôturer sans suite' : `« ${esc(MOT[c.tpl.m].l)} »`}</p>` : `<button class="mini" id="indice">Indice sur le motif (−5 pts)</button>`}</div>`;
+  return `<div class="aide">${c.indice ? `<p class="info">Indice : ${isNul(c.tpl.m) ? 'clôturer sans suite' : `« ${esc(MOT[c.tpl.m].l)} »`}</p>` : `<button class="mini" id="indice">Indice sur le motif (−5 pts)</button>`}</div>`;
 }
 function ficheHTML(c: Appel) {
   const p = c.p;
@@ -495,6 +487,11 @@ export function showIntro() {
     <div class="mtete"><span class="logo">dispat<i>CH</i></span><span class="mbank"><b>${SAVE.banque.toLocaleString('fr-CH')}</b> pts en banque</span></div>
     ${compteHTML()}
     <div class="mpostes" role="group" aria-label="Poste">${POSTES.map((q) => `<button data-poste="${q}" class="${q === p ? 'on' : ''}" style="--c:${COUL[q]}" aria-pressed="${q === p}"><b>${q}</b><span>${SOUS[q][0]}</span></button>`).join('')}</div>
+    <div class="mopts">
+      <label>Début du service<select id="mheure">${Array.from({ length: 24 }, (_, h) => `<option value="${h}" ${h === choix.heure ? 'selected' : ''}>${String(h).padStart(2, '0')}:00</option>`).join('')}</select></label>
+      <label>Météo<select id="mmeteo">${METEOS.map((m) => `<option value="${m.id}" ${m.id === choix.meteo ? 'selected' : ''}>${m.nom}</option>`).join('')}</select></label>
+      <label>Gros événement<select id="mevt"><option value="alea" ${choix.evt === 'alea' ? 'selected' : ''}>Peut-être (surprise)</option><option value="aucun" ${choix.evt === 'aucun' ? 'selected' : ''}>Aucun</option>${EVENEMENTS.map((e) => `<option value="${e.id}" ${e.id === choix.evt ? 'selected' : ''}>${e.nom}</option>`).join('')}</select></label>
+    </div>
     <div class="msous">${SOUS[p][1]} · flotte de ${flotte} moyens</div>
     <div class="mperm"><h3>Moyens permanents</h3>
       ${PERMANENTS[p].map(([t, prix, max]) => {
@@ -505,11 +502,6 @@ export function showIntro() {
     </div>
     <details class="maide"><summary>Comment jouer</summary><ol><li>Décroche : la fenêtre d'appel s'ouvre. Pose les questions, elles s'enchaînent selon les réponses.</li><li>Tape la rue et le numéro (par exemple « lausanne 45 ») et choisis l'adresse.</li><li>Tape un mot pour trouver le motif : le départ-type s'affiche, ajuste les moyens.</li><li>Engage le départ, dis à l'appelant que les secours arrivent, puis raccroche. Un appelant paniqué doit d'abord être calmé.</li><li>« Fin de service » verse tes points à la banque. Pour changer de poste, reviens à ce menu.</li></ol>
       <p>Version de développement. Carte et adresses réelles (OpenStreetMap). Moyens et procédures simplifiés et en partie fictifs, sans lien avec les services officiels.</p></details>
-    <div class="mopts">
-      <label>Début du service<select id="mheure">${Array.from({ length: 24 }, (_, h) => `<option value="${h}" ${h === choix.heure ? 'selected' : ''}>${String(h).padStart(2, '0')}:00</option>`).join('')}</select></label>
-      <label>Météo<select id="mmeteo">${METEOS.map((m) => `<option value="${m.id}" ${m.id === choix.meteo ? 'selected' : ''}>${m.nom}</option>`).join('')}</select></label>
-      <label>Gros événement<select id="mevt"><option value="alea" ${choix.evt === 'alea' ? 'selected' : ''}>Peut-être (surprise)</option><option value="aucun" ${choix.evt === 'aucun' ? 'selected' : ''}>Aucun</option>${EVENEMENTS.map((e) => `<option value="${e.id}" ${e.id === choix.evt ? 'selected' : ''}>${e.nom}</option>`).join('')}</select></label>
-    </div>
     <button class="mgo" id="start">Prendre le service au ${p}</button>
   </div>
   <div class="mchips"><span>Genève · ${G.adresses.length.toLocaleString('fr-CH')} adresses</span><span>${nbBases} bases · poste ${p}</span></div>`;

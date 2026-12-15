@@ -386,6 +386,8 @@ function demande(I: Inter, type: Demande['type'], texte: string, q?: Partenaire,
 /** Aviser un partenaire = l'appeler : la ligne s'ouvre tout de suite, ou après celle en cours. */
 export function aviser(I: Inter, q: Partenaire) {
   if (I.parts.includes(q) || (S.ligne && S.ligne.I === I && S.ligne.q === q) || S.aAppeler.some((x) => x.I === I && x.q === q)) return;
+  // Le porte-parole n'est pas un service d'urgence : on le prévient d'un clic, sans appel
+  if (q === 'PRESSE') { notify(I, q); radio(I.p, 'Porte-parole informé, il gère les journalistes.', 'ok', 'CTA'); ev.tout(); return; }
   S.aAppeler.push({ I, q });
   if (!S.ligne) ligneSuivante();
   ev.tout();
@@ -670,6 +672,7 @@ function scoreOf(I: Inter) {
   const need = Object.values(m.need).reduce((a, b) => a + b, 0), ex = I.units.length - need;
   if (ex > 0 && !I.pen.nul) { const x = Math.min(20, ex * 5); s -= x; why.push(`${ex} moyen(s) en trop (−${x})`); }
   if (MINOR.includes(m.id) && I.units.some((id) => U[id].t === 'VOL')) { s += 10; why.push('volontaires engagés, les pros restent libres (+10)'); }
+  if (I.parts.includes('PRESSE')) { s += 10; why.push('porte-parole prévenu (+10)'); }
   if (!why.length) why.push('traitement parfait');
   return { s: Math.max(0, s), why };
 }

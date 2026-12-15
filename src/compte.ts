@@ -26,7 +26,7 @@ export async function initCompte(onChange: () => void) {
 async function ouvrir(id: string, email: string) {
   COMPTE.id = id; COMPTE.email = email;
   const { data, error } = await sb!.from('profils').select('banque, moyens').eq('id', id).maybeSingle();
-  if (error) { COMPTE.msg = 'Impossible de lire ta sauvegarde en ligne.'; return; }
+  if (error) { console.warn('Supabase', error); COMPTE.msg = /PGRST205|42P01|does not exist|schema cache/.test(error.code + error.message) ? "La table des sauvegardes n'existe pas encore : lance le SQL dans Supabase (SQL Editor)." : `Impossible de lire ta sauvegarde en ligne (${error.code || ''} ${error.message}).`; return; }
   const local: Sauvegarde = JSON.parse(JSON.stringify(SAVE));
   const lie = localStorage.getItem(LIE) === id;
   if (data && (lie || valeur(data as Sauvegarde) >= valeur(local))) remplacer(data as Sauvegarde);
@@ -36,7 +36,7 @@ async function ouvrir(id: string, email: string) {
 async function envoyer() {
   if (!sb || !COMPTE.id) return;
   const { error } = await sb.from('profils').upsert({ id: COMPTE.id, banque: SAVE.banque, moyens: SAVE.moyens, maj: new Date().toISOString() });
-  if (error) { COMPTE.msg = 'Sauvegarde en ligne impossible pour le moment.'; changement(); }
+  if (error) { console.warn('Supabase', error); COMPTE.msg = `Sauvegarde en ligne impossible (${error.code || ''} ${error.message}).`; changement(); }
 }
 const FR: [RegExp, string][] = [
   [/invalid login/i, 'E-mail ou mot de passe incorrect.'], [/already registered|already exists/i, 'Un compte existe déjà avec cet e-mail : connecte-toi.'],
