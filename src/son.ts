@@ -1,6 +1,7 @@
 // Sonnerie (Web Audio) et voix des appelants (synthèse vocale du navigateur).
 import type { Poste } from './data/regles';
 import { lireALaSuisse } from './nombres';
+import { direPiper, taire, locuteur, type Reglage } from './piper';
 
 let ac: AudioContext | null = null;
 let voices: SpeechSynthesisVoice[] = [];
@@ -8,9 +9,13 @@ const lv = () => { try { voices = speechSynthesis.getVoices().filter((v) => /^fr
 try { lv(); speechSynthesis.onvoiceschanged = lv; } catch { /* pas de synthèse */ }
 
 export function initSon() { try { ac = new AudioContext(); } catch { /* pas de son */ } }
-export function couperVoix() { try { speechSynthesis.cancel(); } catch { /* rien */ } }
+export function couperVoix() { taire(); try { speechSynthesis.cancel(); } catch { /* rien */ } }
 /** Lit une phrase avec la voix attribuée à l'appelant (choix stable entre 0 et 1). */
-export function dire(t: string, pitch: number, rate: number, choix = 0) {
+export function dire(t: string, pitch: number, rate: number, choix = 0, piper?: { genre?: 'h' | 'f'; variation?: number }) {
+  const texte = lireALaSuisse(t.replace(/^\(.*?\)\s*/, ''));
+  // Voix Piper quand elle est chargée : un locuteur par appelant, vitesse selon son état
+  const r: Reglage = { locuteur: locuteur(choix, piper?.genre), vitesse: rate, variation: piper?.variation };
+  if (direPiper(texte, r)) { try { speechSynthesis.cancel(); } catch { /* rien */ } return; }
   try {
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(lireALaSuisse(t.replace(/^\(.*?\)\s*/, '')));

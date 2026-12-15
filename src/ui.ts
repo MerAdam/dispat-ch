@@ -8,6 +8,7 @@ import {
 import { LIGNE, DEMANDES_PART } from './data/regles';
 import { centrerSur, dessinerMarques, vueCanton, suivre, onArretSuivi } from './carte';
 import { dire, bip, initSon, couperVoix } from './son';
+import { PIPER, chargerPiper } from './piper';
 import { SAVE, PERMANENTS, acheterPermanent } from './sauvegarde';
 import { COMPTE, connecter, connecterAvec, deconnecter, FOURNISSEURS } from './compte';
 import { METEOS, EVENEMENTS } from './data/ambiance';
@@ -303,9 +304,10 @@ export function brancherUI() {
   ev.radio = (p) => { if (p === S.poste) renderRadio(); };
   ev.tout = renderAll;
   ev.sonnerie = (p) => bip(p);
-  ev.voix = (t, c) => { if (S.voice) dire(t, c.pitch, c.rate, c.voix); };
+  // Vitesse et intonation suivent l'état de l'appelant : un paniqué parle vite et de façon heurtée
+  ev.voix = (t, c) => { if (S.voice) dire(t, c.pitch, c.rate, c.voix, { genre: c.genre, variation: 1 + 0.2 * c.stress }); };
   ev.silence = couperVoix;
-  ev.voixLigne = (t, q) => { if (S.voice) dire(t, 1, 1.08, { '117': 0.15, '144': 0.35, '118': 0.55, SIG: 0.75, TPG: 0.9, PRESSE: 0.45 }[q]); };
+  ev.voixLigne = (t, q) => { if (S.voice) dire(t, 1, 1.05, { '117': 0.15, '144': 0.35, '118': 0.55, SIG: 0.75, TPG: 0.9, PRESSE: 0.45 }[q]); };
   $('#res').addEventListener('click', (e) => {
     const t = e.target as HTMLElement;
     const b = t.closest<HTMLElement>('[data-buy]'); if (b) { acheter(b.dataset.buy!); return; }
@@ -421,7 +423,7 @@ export function brancherUI() {
     if (go) { const I = S.inters.find((I) => I.id === +go.dataset.go!); if (I) { S.det = I.id; S.reinf = null; S.suivi = null; renderAll(); centrerSur(I.target); } }
   });
   $('#pause').onclick = () => { S.pause = !S.pause; $('#pause').textContent = S.pause ? 'Reprendre' : 'Pause'; };
-  $('#voice').onclick = () => { S.voice = !S.voice; $('#voice').textContent = 'Voix : ' + (S.voice ? 'oui' : 'non'); if (!S.voice) couperVoix(); };
+  $('#voice').onclick = () => { S.voice = !S.voice; boutonVoix(); if (!S.voice) couperVoix(); else chargerPiper(boutonVoix); };
   $('#end').onclick = () => { S.pause = true; $('#pause').textContent = 'Reprendre'; showEnd(); };
   $('#canton').onclick = () => vueCanton();
 }
@@ -513,9 +515,16 @@ export function showIntro() {
   ov.querySelectorAll<HTMLElement>('[data-perm]').forEach((b) => (b.onclick = () => { if (acheterPermanent(p, b.dataset.perm!)) showIntro(); }));
   $('#start').onclick = () => {
     initSon(); ov.className = ''; document.body.classList.remove('enmenu');
+    if (S.voice) chargerPiper(boutonVoix);
     demarrer(p, choix); requestAnimationFrame(() => vueCanton());
     window.addEventListener('pagehide', () => encaisser());
   };
+}
+/** Bouton Voix : montre le chargement de la voix Piper (la voix du navigateur sert en attendant). */
+function boutonVoix() {
+  const b = $('#voice');
+  b.textContent = !S.voice ? 'Voix : non' : PIPER.etat === 'charge' ? `Voix : ${PIPER.pct} %` : 'Voix : oui';
+  b.title = PIPER.etat === 'charge' ? 'Téléchargement de la voix réaliste (une seule fois, environ 75 Mo). En attendant, voix du navigateur.' : PIPER.etat === 'erreur' ? 'Voix réaliste indisponible, voix du navigateur.' : '';
 }
 /** Encadré du compte joueur dans le menu (absent tant que Supabase n'est pas configuré). */
 function compteHTML() {

@@ -54,22 +54,37 @@ export async function chargerPiper(onChange: () => void = () => {}) {
 
 /** Texte → identifiants de phonèmes (espeak-ng compilé en WebAssembly, chargé une seule fois). */
 let phon: Promise<Phonemiseur> | null = null, sortie: ((d: string) => void) | null = null, erreur: ((m: string) => void) | null = null;
-let file: Promise<unknown> = Promise.resolve();
-function phonemes(texte: string): Promise<number[]> {
-  phon = phon || window.createPiperPhonemize!({
-    print: (d: string) => sortie?.(d), printErr: (m: string) => erreur?.(m),
-    locateFile: (u: string) => BASE + (u.endsWith('.wasm') ? 'piper_phonemize.wasm' : u.endsWith('.data') ? 'piper_phonemize.data' : u),
-  });
-  // Une phrase à la fois (le phonémiseur écrit son résultat sur sa sortie standard)
-  const r = file.then(() => phon!).then((mod) => new Promise<number[]>((ok, ko) => {
+let file: Promise<unknown> = Promise.resolve(), usages = 0;
+const nouveauPhon = () => window.createPiperPhonemize!({
+  print: (d: string) => sortie?.(d), printErr: (m: string) => erreur?.(m),
+  locateFile: (u: string) => BASE + (u.endsWith('.wasm') ? 'piper_phonemize.wasm' : u.endsWith('.data') ? 'piper_phonemize.data' : u),
+});
+function unePhrase(texte: string): Promise<number[]> {
+  // Le phonémiseur s'use (mémoire) : on le recrée régulièrement
+  if (!phon || ++usages > 25) { phon = nouveauPhon(); usages = 0; }
+  return phon.then((mod) => new Promise<number[]>((ok, ko) => {
     sortie = (d) => { sortie = null; ok(JSON.parse(d).phoneme_ids); };
     erreur = (m) => { if (/error/i.test(m)) { sortie = null; ko(new Error(m)); } };
-    mod.callMain(['-l', cfg.espeak.voice, '--input', JSON.stringify([{ text: texte }]), '--espeak_data', '/espeak-ng-data']);
+    try { mod.callMain(['-l', cfg.espeak.voice, '--input', JSON.stringify([{ text: texte }]), '--espeak_data', '/espeak-ng-data']); } catch (e) { sortie = null; ko(e); }
   }));
+}
+function phonemes(texte: string): Promise<number[]> {
+  // Une phrase à la fois ; en cas de plantage, un phonémiseur neuf et on réessaie une fois
+  const r = file.then(() => unePhrase(texte).catch(() => { phon = null; return unePhrase(texte); }));
   file = r.catch(() => {});
   return r;
 }
 
+/** Locuteurs classés par hauteur de voix (fichier produit par le workflow « Voix Piper »). */
+let POOLS: { graves: number[]; aigues: number[] } | null = null;
+fetch(new URL('data/voix-mls.json', document.baseURI)).then((r) => (r.ok ? r.json() : null)).then((j) => (POOLS = j)).catch(() => {});
+/** Choix stable d'un locuteur (0–124) à partir d'un nombre entre 0 et 1, voix grave (h) ou aiguë (f) si on le sait. */
+export function locuteur(choix: number, genre?: 'h' | 'f') {
+  const g = genre || (choix < 0.5 ? 'h' : 'f');
+  const L = POOLS ? (g === 'h' ? POOLS.graves : POOLS.aigues) : [];
+  const k = Math.floor(choix * 9973);
+  return L.length ? L[k % L.length] : k % 125;
+}
 export interface Reglage { locuteur: number; vitesse: number; variation?: number }
 /** Synthèse : renvoie l'audio brut (mono) et sa fréquence d'échantillonnage. */
 export async function synthese(texte: string, r: Reglage): Promise<{ pcm: Float32Array; sr: number }> {

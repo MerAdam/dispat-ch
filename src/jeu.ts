@@ -32,6 +32,8 @@ export interface Appel {
   /** Intervention à laquelle le joueur a rattaché l'appel. */
   attache?: number;
   voix: number;
+  /** Voix grave (h) ou aiguë (f) quand le texte le laisse deviner (« mon mari »…). */
+  genre?: 'h' | 'f';
   /** Réponses déjà tirées (pour que l'appelant reste cohérent). */
   rep: Record<string, string>;
   /** Panique : 0 calme, 1 stressé, 2 paniqué. */
@@ -170,7 +172,7 @@ export function newCall(p: Poste, tpl?: Scenario, addr?: Adresse, vague?: boolea
   const c: Appel = {
     id: S.seq++, p, tpl, addr, ring: S.now, log: [], asked: new Set(), addrSel: null, motif: '', sel: new Set(), selKey: '',
     parts: new Set(), pitch: rnd(0.8, 1.3) + stress * 0.12, rate: rnd(0.95, 1.15) + stress * 0.12, open,
-    vague, calme: 0, nag: 0, added: [], infos: [], rassure: false, voix: Math.random(), rep: {}, stress, X, ql, pro: regul, ...extra,
+    vague, calme: 0, nag: 0, added: [], infos: [], rassure: false, voix: Math.random(), rep: {}, stress, X, ql, pro: regul, genre: /mon mari|mon compagnon|mon copain|je suis enceinte/i.test(open) ? 'f' : /ma femme|ma compagne|ma copine/i.test(open) ? 'h' : undefined, ...extra,
   };
   S.Q[p].push(c);
   ev.sonnerie(p);
@@ -211,7 +213,7 @@ function rappel(I: Inter) {
     o: (L) => `C'est encore moi ! J'ai appelé tout à l'heure pour ${m}, ${L}. Toujours personne, qu'est-ce qui se passe ?`,
     a: { ...I.c.tpl.a, quoi: "C'est toujours pareil, et ça empire ! Ils arrivent quand ?" },
   };
-  newCall(I.p, tpl, I.c.addr, false, { lien: I.id, rappel: true, pitch: I.c.pitch, rate: I.c.rate, voix: I.c.voix, stress: Math.min(2, I.c.stress + 1), X: I.c.X });
+  newCall(I.p, tpl, I.c.addr, false, { lien: I.id, rappel: true, pitch: I.c.pitch, rate: I.c.rate, voix: I.c.voix, genre: I.c.genre, stress: Math.min(2, I.c.stress + 1), X: I.c.X });
 }
 /** On a raccroché sans dire à l'appelant que les secours arrivaient : il rappelle pour savoir. */
 function rappelConf(I: Inter) {
