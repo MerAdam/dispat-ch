@@ -132,9 +132,10 @@ function ficheHTML(c: Appel) {
     if (c.selKey !== key) { c.sel = new Set(propose(MOT[c.motif].need, to, p)); c.selKey = key; }
     dep = `<p class="dt">Départ-type : ${departType(MOT[c.motif].need)}</p>
       <div class="mvs">${[...c.sel].map((id) => ligneMoyen(id, to, true)).join('') || '<p class="mute">Aucun moyen sélectionné.</p>'}</div>
+      ${attenteHTML(p, null, missing(MOT[c.motif].need, [...c.sel, ...c.att].map((id) => U[id])), c.sel, c.att)}
       ${ajoutMoyen(c.sel, to, p)}
       ${partsHTML(p, (q) => (c.parts.has(q) ? 'checked' : ''))}
-      <button class="go" id="eng" ${c.sel.size ? '' : 'disabled'}>Engager le départ</button>`;
+      <button class="go" id="eng" ${c.sel.size || c.att.size ? '' : 'disabled'}>Engager le départ</button>`;
   } else if (c.motif && isNul(c.motif)) dep = `<p class="info">Aucun moyen à engager pour ce motif.</p>`;
   else dep = `<p class="mute">Adresse et motif renseignés, le départ-type s'affiche ici.</p>`;
   const pres = c.addrSel ? intersProches(c.addrSel.p, p) : [];
@@ -146,10 +147,11 @@ function ficheHTML(c: Appel) {
 }
 
 /** Types réclamés sans aucun moyen libre : le prochain qui se libère, à réserver. */
-function attenteHTML(I: Inter, manque: [string, number][], sel: Set<string>) {
-  const libres = UL.filter((u) => u.po === I.p && libre(u) && !sel.has(u.id));
-  return manque.filter(([k]) => !libres.some((u) => fits(k, u.t))).map(([k]) => {
-    const L = UL.filter((u) => u.po === I.p && fits(k, u.t) && !libre(u) && u.apres == null && u.I !== I.id).sort((a, b) => libreDans(a) - libreDans(b));
+function attenteHTML(p: Poste, interId: number | null, manque: [string, number][], sel: Set<string>, att?: Set<string>) {
+  const libres = UL.filter((u) => u.po === p && libre(u) && !sel.has(u.id));
+  const deja = att ? [...att].map((id) => `<div class="attbox ok"><b>${id} en attente</b><span>Il partira sur cette intervention dès la fin de sa mission en cours (dans ${dyn('lib' + id, mins(libreDans(U[id])))} environ).</span><button class="mini" data-attx="${id}">Retirer</button></div>`).join('') : '';
+  return deja + manque.filter(([k]) => !libres.some((u) => fits(k, u.t))).map(([k]) => {
+    const L = UL.filter((u) => u.po === p && fits(k, u.t) && !libre(u) && u.apres == null && u.I !== interId && !att?.has(u.id)).sort((a, b) => libreDans(a) - libreDans(b));
     const u = L[0];
     return `<div class="attbox"><b>Aucun ${esc(TY[k][0].toLowerCase())} disponible.</b>${u ? `<span>Prochain libre : ${u.id} (${esc(u.b.name)}) dans ${dyn('lib' + u.id, mins(libreDans(u)))} environ.</span><button class="mini" data-att="${u.id}">Le mettre en attente pour cette inter</button>` : '<span>Aucun moyen de ce type au poste.</span>'}</div>`;
   }).join('');
@@ -167,7 +169,7 @@ function renfortHTML() {
     ${demande.length ? `<p class="recobox">Demandé sur place : ${demande.map(([k, n]) => `${n} × ${esc(TY[k][0])}`).join(', ')}</p>` : '<p class="mute">Aucun moyen demandé par le chef d\'intervention.</p>'}
     <h3>À envoyer</h3>
     <div class="mvs">${[...R.sel].map((id) => ligneMoyen(id, I.target, true)).join('') || '<p class="mute">Cliquez sur un moyen ci-dessous pour l\'ajouter.</p>'}</div>
-    ${attenteHTML(I, manque, R.sel)}
+    ${attenteHTML(p, I.id, manque, R.sel)}
     <h3>Disponibles</h3>
     <div class="mvs">${L.map((u) => `<div class="mv add${reco(u) ? ' reco' : ''}" data-addu="${u.id}" title="Ajouter"><span class="tag p${u.po}">${u.t}</span><span>${u.id} <small>${esc(u.b.name)}${reco(u) ? ', recommandé' : ''}</small></span><i>${mmss(eta(u, I.target))}</i><b class="plus">+</b></div>`).join('') || '<p class="mute">Plus aucun moyen disponible.</p>'}</div>
     ${partsHTML(p, (q) => (I.parts.includes(q) ? 'checked disabled' : R.parts.has(q) ? 'checked' : ''))}
@@ -380,7 +382,11 @@ export function brancherUI() {
     const rfw = t.closest<HTMLElement>('[data-rf]'); if (rfw) { ouvrirRenfort(+rfw.dataset.rf!); return; }
     if (bid === 'rfgo') renfort();
     const an = t.closest<HTMLElement>('[data-annul]'); if (an) { annulerMoyen(an.dataset.annul!); return; }
-    const at = t.closest<HTMLElement>('[data-att]'); if (at && S.reinf) { mettreEnAttente(at.dataset.att!, S.reinf.I); renderDet(); return; }
+    const at = t.closest<HTMLElement>('[data-att]');
+    if (at && at.closest('#detw') && S.reinf) { mettreEnAttente(at.dataset.att!, S.reinf.I); renderDet(); return; }
+    // Départ initial : le moyen indisponible est réservé, il partira dès qu'il sera libre
+    if (at && c && !c.engaged) { c.att.add(at.dataset.att!); renderWin(); return; }
+    const ax = t.closest<HTMLElement>('[data-attx]'); if (ax && c) { c.att.delete(ax.dataset.attx!); renderWin(); return; }
     const au = t.closest<HTMLElement>('[data-addu]'); if (au && S.reinf) { S.reinf.sel.add(au.dataset.addu!); renderDet(); return; }
     const pr = t.closest<HTMLElement>('[data-prec]'); if (pr && c) { c.prec = c.prec === pr.dataset.prec ? undefined : pr.dataset.prec; agir(c); renderWin(); }
   };

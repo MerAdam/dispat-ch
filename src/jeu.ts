@@ -24,7 +24,7 @@ export interface Ligne { w: 'c' | 'o' | 'i'; t: string }
 export interface Appel {
   id: number; p: Poste; tpl: Scenario; addr: Adresse; ring: number; pick?: number; log: Ligne[];
   asked: Set<string>; addrSel: Adresse | null; adrTxt?: string; motTxt?: string; motif: string; sel: Set<string>; selKey: string;
-  parts: Set<Partenaire>; pitch: number; rate: number; open: string;
+  parts: Set<Partenaire>; /** Moyens indisponibles réservés : ils partiront dès qu'ils seront libres. */ att: Set<string>; pitch: number; rate: number; open: string;
   vague: boolean; engaged?: number; calme: number; nag: number; added: string[];
   tel?: string; infos: string[]; rassure: boolean;
   /** Intervention réelle à laquelle cet appel se rapporte (doublon ou rappel). */
@@ -175,7 +175,7 @@ export function newCall(p: Poste, tpl?: Scenario, addr?: Adresse, vague?: boolea
     ql.rassure = pick1(["C'est noté, on t'envoie du monde.", 'Ok, une équipe part, elle arrive vers toi.', "Bien reçu, on engage. Je te tiens au courant."]);
   }
   const c: Appel = {
-    id: S.seq++, p, tpl, addr, ring: S.now, log: [], asked: new Set(), addrSel: null, motif: '', sel: new Set(), selKey: '',
+    id: S.seq++, p, tpl, addr, ring: S.now, log: [], asked: new Set(), addrSel: null, motif: '', sel: new Set(), selKey: '', att: new Set(),
     parts: new Set(), pitch: rnd(0.8, 1.3) + stress * 0.12, rate: rnd(0.95, 1.15) + stress * 0.12, open,
     vague, calme: 0, nag: 0, added: [], infos: [], rassure: false, voix: Math.random(), rep: {}, stress, X, ql, pro: regul, genre: /mon mari|mon compagnon|mon copain|je suis enceinte/i.test(open) ? 'f' : /ma femme|ma compagne|ma copine/i.test(open) ? 'h' : undefined, ...extra,
   };
@@ -327,12 +327,13 @@ export function notify(I: Inter, q: Partenaire) {
   S.demandes = S.demandes.filter((d) => !(d.I === I && d.type === 'part' && d.q === q));
 }
 export function engage() {
-  const p = S.poste, c = S.A[p]; if (!c || !c.sel.size || !c.addrSel) return;
+  const p = S.poste, c = S.A[p]; if (!c || !(c.sel.size || c.att.size) || !c.addrSel) return;
   const a = c.addrSel;
   const I: Inter = { id: c.id, p, c, target: a.p, ch: a, units: [], parts: [], t0: S.now, pen: {}, st: 'run', pa: partenairesRequis(c) };
   I.pa144 = !!c.tpl.pa?.includes('144') && c.p !== '144' && !I.pa.includes('144');
   S.inters.push(I);
   [...c.sel].forEach((id) => send(U[id], I));
+  [...c.att].forEach((id) => (libre(U[id]) ? send(U[id], I) : mettreEnAttente(id, I)));
   radio(p, `Départ engagé « ${MOT[c.motif].l} » : ${[...c.sel].join(', ')}. ${fmtA(a)}.`, undefined, 'CTA');
   [...c.parts].forEach((q) => aviser(I, q));
   c.engaged = I.id; c.calme = 0; c.nag = 0;
