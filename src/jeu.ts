@@ -186,7 +186,7 @@ export function newCall(p: Poste, tpl?: Scenario, addr?: Adresse, vague?: boolea
 /** Choisit un scénario en tenant compte de l'heure, de la météo et de l'événement en cours. */
 function tirerScenario(p: Poste): Scenario {
   const h = heureBoost(Math.floor((S.now % 86400) / 3600)).boost, m = S.meteo.boost, e = S.evt?.boost || {};
-  const L = SCEN[p], w = L.map((s) => (h[s.m] ?? 1) * (m[s.m] ?? 1) * (e[s.m] ?? 1));
+  const L = SCEN[p], w = L.map((s) => (s.w ?? 1) * (h[s.m] ?? 1) * (m[s.m] ?? 1) * (e[s.m] ?? 1));
   let r = Math.random() * w.reduce((a, b) => a + b, 0);
   for (let i = 0; i < L.length; i++) { r -= w[i]; if (r <= 0) return L[i]; }
   return L[L.length - 1];

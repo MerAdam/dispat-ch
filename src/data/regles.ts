@@ -71,6 +71,13 @@ const MOT_SRC: Record<Poste, [string, string, Record<string, number>, number, st
     ['arme', 'Personne armée menaçante', { BRI: 1, PAT: 2 }, 15, 'arme couteau pistolet menace'],
     ['ctr', 'Véhicule à contresens', { MOTO: 1, PAT: 1 }, 10, 'contresens autoroute circulation'],
     ['susp', 'Individu suspect', { PAT: 1 }, 8, 'suspect rode individu louche'],
+    ['fuite', 'Délit de fuite', { PAT: 1 }, 10, 'delit fuite accident parti renverse plaque'],
+    ['etal', "Vol à l'étalage", { PAT: 1 }, 8, 'vol etalage magasin vigile retenu supermarche'],
+    ['vand', 'Dommages à la propriété', { PAT: 1 }, 8, 'vandalisme dommages degradation casse tags vitre'],
+    ['stup', 'Trafic de stupéfiants', { PAT: 2 }, 10, 'drogue deal dealer trafic stupefiants'],
+    ['harc', 'Menaces ou harcèlement', { PAT: 1 }, 10, 'menace harcelement suit insulte ex'],
+    ['excv', 'Conduite dangereuse', { PAT: 1, MOTO: 1 }, 10, 'conduite dangereuse vitesse rodeo zigzag'],
+    ['escr', 'Escroquerie en cours', { PAT: 1 }, 12, 'escroquerie arnaque faux policier neveu argent'],
     ['n117', "Pas d'engagement, appel non fondé", {}, 0, 'non fonde faux appel cles renseignement'],
   ],
 };
@@ -148,14 +155,18 @@ export const QM: Record<string, Record<string, string[]>> = {
   viod: { arme: ["Est-ce qu'il a une arme ou un objet dangereux ?"], desc: ["Pouvez-vous me décrire l'auteur ?"] },
   accm: { desc: ["Vous avez la description du véhicule ou la plaque ?"] },
   ctr: { desc: ['Quel type de véhicule ? Quelle couleur ?'] },
+  excv: { desc: ['Quel type de véhicule ? Vous avez la plaque ?'] },
+  fuite: { desc: ['Vous avez la plaque ou la description du véhicule ?'] },
+  escr: { desc: ['Pouvez-vous décrire la personne qui doit venir ?'] },
+  stup: { desc: ['Pouvez-vous décrire les personnes ?'] },
   conv: { age: ["Quel âge a l'enfant ?", 'Il a quel âge ?'] },
   accou: { cons: ['Elle est consciente ? Elle respire bien ?'], age: ['Quel âge a-t-elle ? Premier bébé ?'] },
 };
 /** Questions qui n'ont pas de sens pour ce motif. */
-export const QCACHE: Record<string, string[]> = { disp: ['arme'], tap: ['arme'], accm: ['arme'], ctr: ['arme'], n117: ['arme'], susp: [] };
+export const QCACHE: Record<string, string[]> = { disp: ['arme'], tap: ['arme'], accm: ['arme'], ctr: ['arme'], excv: ['arme'], fuite: ['arme'], escr: ['arme'], n117: ['arme'], susp: [] };
 /** Information indispensable : si on ne l'a pas demandée, les équipes la réclament. */
 export const REQ: Record<string, string> = {
-  disp: 'desc', volar: 'desc', camb: 'desc', agrt: 'desc', susp: 'desc', arme: 'arme', viod: 'arme',
+  disp: 'desc', volar: 'desc', camb: 'desc', agrt: 'desc', susp: 'desc', fuite: 'desc', stup: 'desc', arme: 'arme', viod: 'arme',
   acr: 'cons', avp: 'cons', mal: 'cons', avc: 'cons', f_app: 'vict', inc: 'vict', gaz: 'det',
 };
 export const INFO_DEM: Record<string, string> = {
@@ -166,7 +177,7 @@ export const INFO_DEM: Record<string, string> = {
   det: "On a besoin de précisions sur ce qui se passe sur place.",
 };
 /** Motifs où l'appelant n'a aucune raison de paniquer. */
-export const CALMES = ['n118', 'n144', 'n117', 'tap', 'accm', 'ivre', 'susp', 'hydro', 'alarm', 'fumee', 'anim', 'arbre', 'f_pou'];
+export const CALMES = ['n118', 'n144', 'n117', 'etal', 'vand', 'tap', 'accm', 'ivre', 'susp', 'hydro', 'alarm', 'fumee', 'anim', 'arbre', 'f_pou'];
 export type Partenaire = Poste | 'SIG' | 'TPG' | 'PRESSE';
 /** Phrase d'accueil de l'opérateur. */
 export const ACCUEIL: Record<Poste, string> = { '118': "118 pompiers, j'écoute ?", '144': "144 urgences sanitaires, j'écoute ?", '117': "Police, 117, j'écoute ?" };
@@ -263,5 +274,7 @@ export interface Scenario {
   /** L'appelant est lui-même la personne concernée (on lui dit « vous »). */
   moi?: boolean;
   xf?: boolean;
+  /** Poids de base au tirage (1 par défaut, plus petit = plus rare). */
+  w?: number;
 }
 export { SCEN } from './scenarios';
