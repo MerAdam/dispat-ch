@@ -2,6 +2,7 @@
 import { POSTES, TY, MOT, SCEN, PN, fits, isNul, MINOR, QS, ACCUEIL, IMPATIENCE, RASSURER, REPONSE_OK, REPONSE_DEGEN, ATTENTE_ENGAGE, ATTENTE_FIN, CALMER, QV, QMOI, QM, QCACHE, REQ, INFO_DEM, CALMES, CALME_OK, CALME_KO, PANIQUE, RAPPEL_CONF, PREC, FERME_ROUTE, type Poste, type Partenaire, type Scenario, type LieuX } from './data/regles';
 import { G, adresseAuHasard, adresseProche, lieuX, fmtA, arretAuHasard, type Adresse, type Base, type LngLat } from './data/lieux';
 import { SAVE, sauver } from './sauvegarde';
+import { METEOS, EVENEMENTS, heureBoost, type Meteo, type Evenement } from './data/ambiance';
 import { tempsRoute, trajet, surTrajet, type Trajet } from './routage';
 import { DEMANDES_PART, BESOIN_PART, LIGNE } from './data/regles';
 
@@ -41,6 +42,8 @@ export interface Appel {
   X: LieuX;
   /** Formulation des questions, tirée au hasard pour cet appel. */
   ql: Record<string, string>;
+  /** L'opérateur a demandé l'indice du motif (−5). */
+  indice?: boolean;
 }
 export interface Inter {
   id: number; p: Poste; c: Appel; target: LngLat; ch: Adresse; units: string[]; parts: Partenaire[];
@@ -77,6 +80,11 @@ export const S = {
   det: null as number | null,
   /** Véhicule suivi par la carte. */
   suivi: null as string | null,
+  meteo: METEOS[0] as Meteo,
+  /** Gros événement en cours, et réglage choisi dans le menu. */
+  evt: null as null | (Evenement & { fin: number }),
+  evtMode: 'alea' as string,
+  evtA: 0,
 };
 
 /** Le rendu s'abonne ici pour être prévenu des changements. */
@@ -115,7 +123,10 @@ function partir(u: Unite, to: LngLat, delai: number) {
 
 /* ---------- Appels ---------- */
 export function newCall(p: Poste, tpl?: Scenario, addr?: Adresse, vague?: boolean, extra?: Partial<Appel>) {
-  tpl = tpl || pick1(SCEN[p]);
+  tpl = tpl || tirerScenario(p);
+  // Pendant un gros événement, beaucoup d'appels viennent de là-bas
+  const E = S.evt;
+  if (!addr && E && !tpl.tpg && tpl.pool !== 'hw' && E.boost[tpl.m] && Math.random() < 0.7) addr = adresseProche(E.p, E.rayon, undefined, 0) || undefined;
   let X: LieuX;
   if (tpl.tpg && !addr) {
     const ar = arretAuHasard(/tram/i.test(tpl.o('', { ligne: '', vehicule: '', arret: '' })));
@@ -148,6 +159,14 @@ export function newCall(p: Poste, tpl?: Scenario, addr?: Adresse, vague?: boolea
   S.Q[p].push(c);
   ev.sonnerie(p);
   ev.appel(p);
+}
+/** Choisit un scénario en tenant compte de l'heure, de la météo et de l'événement en cours. */
+function tirerScenario(p: Poste): Scenario {
+  const h = heureBoost(Math.floor((S.now % 86400) / 3600)).boost, m = S.meteo.boost, e = S.evt?.boost || {};
+  const L = SCEN[p], w = L.map((s) => (h[s.m] ?? 1) * (m[s.m] ?? 1) * (e[s.m] ?? 1));
+  let r = Math.random() * w.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < L.length; i++) { r -= w[i]; if (r <= 0) return L[i]; }
+  return L[L.length - 1];
 }
 /** Lignes TPG réelles (trams et bus urbains). */
 const TRAMS = ['12', '14', '15', '17', '18'];
@@ -311,6 +330,7 @@ export function raccrocher() {
   if (c.attache != null) {
     const ok = c.lien === c.attache, why: string[] = [];
     let s = pickPen(c, ok ? 100 : 0, why);
+    if (c.indice) { s -= 5; why.push('indice de motif utilisé (−5)'); }
     why.push(ok ? (c.rappel ? 'rappel rattaché à son intervention' : 'doublon bien rattaché') : 'appel rattaché à la mauvaise intervention');
     s = Math.max(0, s);
     S.score += s; S.done.push({ l: (c.rappel ? 'Rappel : ' : 'Doublon : ') + MOT[c.tpl.m].l, a: fmtA(c.addr), s, why, p: c.p });
@@ -520,7 +540,8 @@ export function closeNo() {
   const p = S.poste, c = S.A[p]; if (!c) return;
   const why: string[] = [];
   let s = pickPen(c, 100, why);
-  if (!isNul(c.tpl.m)) { s = 0; why.push('appel urgent clôturé sans engagement'); } else why.push('appel non fondé bien identifié');
+  if (!isNul(c.tpl.m)) { s = 0; why.push('appel urgent clôturé sans engagement (−100)'); } else why.push('appel non fondé bien identifié');
+  if (c.indice) { s = Math.max(0, s - 5); why.push('indice de motif utilisé (−5)'); }
   S.score += s; S.done.push({ l: MOT[c.tpl.m].l, a: fmtA(c.addr), s, why, p });
   radio(p, `Appel clôturé sans suite (${s} pts).`, s ? 'ok' : 'warn', 'CTA');
   S.A[p] = null; ev.silence(); ev.tout();
@@ -608,6 +629,7 @@ function scoreOf(I: Inter) {
   if (I.pen.info) { s -= 5; why.push("il a fallu rappeler l'appelant pour une info indispensable (−5)"); }
   if (I.pen.infoKo) { s -= 15; why.push('info réclamée par les équipes jamais transmise (−15)'); }
   if (I.pen.annulee) { s = 0; why.push("mission annulée faute d'informations (0 pt)"); }
+  if (c.indice) { s -= 5; why.push('indice de motif utilisé (−5)'); }
   if (I.pen.conf) { s -= 10; why.push("secours non confirmés à l'appelant (−10)"); }
   if (nonAvises) { s -= 15 * nonAvises; why.push(`partenaire non avisé (−${15 * nonAvises})`); }
   if (I.pen.ligne) { s -= 10 * I.pen.ligne; why.push(`mauvaise info donnée au partenaire (−${10 * I.pen.ligne})`); }
@@ -646,7 +668,18 @@ export function radio(p: Poste, m: string, k?: 'ok' | 'warn', de = 'CTA') {
 export function step() {
   for (const p of POSTES) {
     if (!S.multi && p !== S.poste) continue;
-    if (S.now >= S.next[p]) { if (S.Q[p].length < 3 && !(Math.random() < 0.25 && doublon(p))) newCall(p); S.next[p] = S.now + rnd(150, 320) * (p === S.poste ? 1 : 1.8); }
+    if (S.now >= S.next[p]) {
+      if (S.Q[p].length < (S.evt ? 5 : 3) && !(Math.random() < 0.25 && doublon(p))) newCall(p);
+      const rythme = heureBoost(Math.floor((S.now % 86400) / 3600)).rythme * S.meteo.rythme * (S.evt?.rythme || 1);
+      S.next[p] = S.now + rnd(150, 320) / rythme;
+    }
+  }
+  // Gros événement : il démarre une fois dans le service, dure un moment, puis se termine
+  if (S.evt && S.now > S.evt.fin) { radio(S.poste, `Fin de l'événement « ${S.evt.nom} », retour au calme.`, 'ok', 'CTA'); S.evt = null; ev.tout(); }
+  else if (!S.evt && S.evtA && S.now > S.evtA) {
+    S.evtA = 0;
+    const E = S.evtMode === 'alea' ? pick1(EVENEMENTS) : EVENEMENTS.find((e) => e.id === S.evtMode);
+    if (E) { S.evt = { ...E, fin: S.now + E.duree * 60 }; radio(S.poste, `${E.nom} : ${E.annonce} Attendez-vous à une vague d'appels.`, 'warn', 'CTA'); ev.tout(); }
   }
   for (const u of UL) {
     if (u.st !== 'route' && u.st !== 'retour') continue;
@@ -660,11 +693,21 @@ export function step() {
 }
 
 /** Prise de service sur un poste, avec les moyens achetés pour de bon. */
-export function demarrer(p: Poste) {
+export function demarrer(p: Poste, o: { heure: number; meteo: string; evt: string }) {
   S.poste = p; S.multi = false; S.run = true;
+  S.now = o.heure * 3600; S.meteo = METEOS.find((m) => m.id === o.meteo) || METEOS[0];
+  S.evtMode = o.evt; S.evtA = o.evt === 'aucun' ? 0 : S.now + rnd(12, 35) * 60;
+  if (o.evt === 'alea' && Math.random() < 0.35) S.evtA = 0;
   for (const [t, n] of Object.entries(SAVE.moyens[p])) for (let i = 0; i < n; i++) ajouterMoyen(t, p);
   S.next = { '118': 1e12, '144': 1e12, '117': 1e12 }; S.next[p] = S.now + 20;
   radio(p, 'Prise de service. Bonne garde !', 'ok', 'CTA');
+  ev.tout();
+}
+/** Indice : le motif attendu, contre 5 points. */
+export function demanderIndice() {
+  const c = S.A[S.poste]; if (!c || c.indice) return;
+  c.indice = true;
+  c.log.push({ w: 'i', t: isNul(c.tpl.m) ? "Indice : rien ne justifie d'engager des moyens, clôturez sans suite. (−5)" : `Indice : le motif est « ${MOT[c.tpl.m].l} ». (−5)` });
   ev.tout();
 }
 /** Points du service versés à la banque (une seule fois, même si on reprend après le bilan). */

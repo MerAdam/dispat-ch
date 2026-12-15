@@ -3,12 +3,13 @@ import { POSTES, MOTL, MOT, PARTS, PN, NAME, TY, PREC, isNul, fits, type Poste, 
 import { fmtA, chercher, norm, G, type LngLat } from './data/lieux';
 import {
   S, U, UL, eta, dur, mins, clock, pickCall, ask, propose, engage, closeNo, renfort, raccrocher, demarrer,
-  encaisser, questionsDispo, agir, missing, besoin, aviser, aPrevenir, couverts, libre, libreDans, annulerMoyen, mettreEnAttente, acheter, ACHATS, ev, rattacher, intersProches, appelerPartenaire, rappelerAppelant, annulerMission, repondrePartenaire, finLigne, type Inter, type Appel, type Demande,
+  encaisser, demanderIndice, questionsDispo, agir, missing, besoin, aviser, aPrevenir, couverts, libre, libreDans, annulerMoyen, mettreEnAttente, acheter, ACHATS, ev, rattacher, intersProches, appelerPartenaire, rappelerAppelant, annulerMission, repondrePartenaire, finLigne, type Inter, type Appel, type Demande,
 } from './jeu';
 import { LIGNE } from './data/regles';
 import { centrerSur, dessinerMarques, vueCanton, suivre, onArretSuivi } from './carte';
 import { dire, bip, initSon, couperVoix } from './son';
 import { SAVE, PERMANENTS, acheterPermanent } from './sauvegarde';
+import { METEOS, EVENEMENTS } from './data/ambiance';
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector(s) as T;
 const esc = (s: unknown) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
@@ -105,6 +106,19 @@ function motifHTML(c: Appel) {
 }
 
 const infosHTML = (c: Appel) => `${c.tpl.tpg && c.X.vehicule ? `<dt>TPG</dt><dd>Ligne ${esc(c.X.ligne)}, véhicule ${esc(c.X.vehicule)}${c.X.arret ? `, arrêt ${esc(c.X.arret)}` : ''}</dd>` : ''}${c.tel ? `<dt>Rappel</dt><dd>${esc(c.tel)}</dd>` : ''}${c.infos.length ? `<dt>Précisions</dt><dd><ul class="pr">${c.infos.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></dd>` : ''}`;
+let aideOuverte = false;
+/** Aide de la fiche : abréviations, et indice de motif contre 5 points. */
+const ABREV: [string, string][] = [
+  ['VL / PL', 'Véhicule léger (voiture) / poids lourd'], ['2 roues', 'Moto, scooter, vélo'], ['CTA', 'Centre de traitement des alarmes (118)'],
+  ['CECAL', 'Centrale de la police (117)'], ['SIG', 'Services industriels : gaz, eau, électricité'], ['TPG', 'Transports publics genevois'],
+  ['EMS', 'Établissement médico-social (home)'], ['ACR', 'Arrêt cardio-respiratoire'], ['AVC', 'Accident vasculaire cérébral'],
+  ['AVP', 'Accident de la voie publique'], ['Départ-type', 'Moyens prévus d\'office pour ce motif'],
+];
+function aideHTML(c: Appel) {
+  const types = Object.entries(TY).filter(([k]) => UL.some((u) => u.po === c.p && u.t === k));
+  return `<div class="aide"><dl>${types.map(([k, t]) => `<dt>${k}</dt><dd>${esc(t[0])}</dd>`).join('')}${ABREV.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+    ${c.indice ? `<p class="info">Indice : ${isNul(c.tpl.m) ? 'clôturer sans suite' : `« ${esc(MOT[c.tpl.m].l)} »`}</p>` : `<button class="mini" id="indice">Indice sur le motif (−5 pts)</button>`}</div>`;
+}
 function ficheHTML(c: Appel) {
   const p = c.p;
   if (c.engaged) {
@@ -131,7 +145,7 @@ function ficheHTML(c: Appel) {
   const ratt = pres.length ? `<div class="ratt"><b>Intervention${pres.length > 1 ? 's' : ''} en cours tout près</b>${pres.map(({ I, d }) => `<div><span>${esc(MOT[I.c.motif].l)}, ${esc(fmtA(I.ch))} <small>à ${d} m</small></span><button class="mini" data-ratt="${I.id}">Rattacher</button></div>`).join('')}<small>Même événement ? Rattachez l'appel au lieu d'engager un nouveau départ.</small></div>` : '';
   const prec = c.motif && PREC[c.motif]
     ? `<div class="prec"><span>Précision</span>${PREC[c.motif].map((x) => `<button class="${c.prec === x ? 'on' : ''}" data-prec="${esc(x)}">${esc(x)}</button>`).join('')}</div>` : '';
-  return `<h3>Fiche</h3>${c.rappel ? '<p class="warnbox">Rappel : l\'appelant dit avoir déjà appelé.</p>' : ''}<dl><dt>Adresse</dt>${adr}${infosHTML(c)}</dl>${ratt}<h3>Motif</h3>${motifHTML(c)}${prec}${dep}
+  return `<h3 class="fh">Fiche <button class="mini aideb${aideOuverte ? ' on' : ''}" id="aide" aria-expanded="${aideOuverte}">? Aide</button></h3>${aideOuverte ? aideHTML(c) : ''}${c.rappel ? '<p class="warnbox">Rappel : l\'appelant dit avoir déjà appelé.</p>' : ''}<dl><dt>Adresse</dt>${adr}${infosHTML(c)}</dl>${ratt}<h3>Motif</h3>${motifHTML(c)}${prec}${dep}
     <button class="sans" id="nul">✕ Clore sans suite <small>(faux appel, erreur, simple renseignement…)</small></button>`;
 }
 
@@ -248,6 +262,8 @@ export function renderAll() {
 }
 export function hud() {
   $('#clk').textContent = clock(S.now); $('#sc').textContent = S.score + ' pts';
+  const am = `${S.meteo.nom}${S.evt ? ` · ${S.evt.nom}` : ''}`, ae = $('#amb');
+  if (ae.textContent !== am) { ae.textContent = am; ae.className = S.evt ? 'evt' : ''; }
   const ct = $('#ctime'), c = S.A[S.poste]; if (ct && c) ct.textContent = dur(S.now - c.pick!);
   renderTabs(); renderQueue(); renderInters(); renderRes(); renderDemandes(); dessinerMarques();
   if (S.det != null && !S.reinf) renderDet();
@@ -313,6 +329,8 @@ export function brancherUI() {
     const rm = t.closest<HTMLElement>('[data-rm]');
     if (rm) { if (rm.closest('#detw') && S.reinf) S.reinf.sel.delete(rm.dataset.rm!); else c?.sel.delete(rm.dataset.rm!); renderWin(); return; }
     if (bid === 'adrmod' && c) { c.adrTxt = c.addrSel ? `${c.addrSel.rue} ${c.addrSel.num}`.trim() : ''; c.addrSel = null; renderWin(); dessinerMarques(); $('#adr')?.focus(); return; }
+    if (bid === 'aide') { aideOuverte = !aideOuverte; renderWin(); return; }
+    if (bid === 'indice') { demanderIndice(); return; }
     if (bid === 'eng') engage();
     if (bid === 'nul') closeNo();
     if (bid === 'racc' || bid === 'racc2') raccrocher();
@@ -417,6 +435,7 @@ function rendreRadioAjustable() {
 }
 
 /* ---------- Écrans ---------- */
+const choix: { heure: number; meteo: string; evt: string } = { heure: 8, meteo: 'clair', evt: 'alea', ...JSON.parse(localStorage.getItem('dispatch.choix') || '{}') };
 let choixPoste: Poste = (localStorage.getItem('dispatch.poste') as Poste) || '118';
 const SOUS: Record<Poste, [string, string]> = { '118': ['Pompiers', 'Feu, sauvetage, technique'], '144': ['Ambulances', 'Urgences sanitaires'], '117': ['Police', 'Sécurité, circulation'] };
 const COUL: Record<Poste, string> = { '118': '#e5392e', '144': '#f2c230', '117': '#4a8ef5' };
@@ -444,24 +463,52 @@ export function showIntro() {
     </div>
     <details class="maide"><summary>Comment jouer</summary><ol><li>Décroche : la fenêtre d'appel s'ouvre. Pose les questions, elles s'enchaînent selon les réponses.</li><li>Tape la rue et le numéro (par exemple « lausanne 45 ») et choisis l'adresse.</li><li>Tape un mot pour trouver le motif : le départ-type s'affiche, ajuste les moyens.</li><li>Engage le départ, dis à l'appelant que les secours arrivent, puis raccroche. Un appelant paniqué doit d'abord être calmé.</li><li>« Fin de service » verse tes points à la banque. Pour changer de poste, reviens à ce menu.</li></ol>
       <p>Version de développement. Carte et adresses réelles (OpenStreetMap). Moyens et procédures simplifiés et en partie fictifs, sans lien avec les services officiels.</p></details>
+    <div class="mopts">
+      <label>Début du service<select id="mheure">${Array.from({ length: 24 }, (_, h) => `<option value="${h}" ${h === choix.heure ? 'selected' : ''}>${String(h).padStart(2, '0')}:00</option>`).join('')}</select></label>
+      <label>Météo<select id="mmeteo">${METEOS.map((m) => `<option value="${m.id}" ${m.id === choix.meteo ? 'selected' : ''}>${m.nom}</option>`).join('')}</select></label>
+      <label>Gros événement<select id="mevt"><option value="alea" ${choix.evt === 'alea' ? 'selected' : ''}>Peut-être (surprise)</option><option value="aucun" ${choix.evt === 'aucun' ? 'selected' : ''}>Aucun</option>${EVENEMENTS.map((e) => `<option value="${e.id}" ${e.id === choix.evt ? 'selected' : ''}>${e.nom}</option>`).join('')}</select></label>
+    </div>
     <button class="mgo" id="start">Prendre le service au ${p}</button>
   </div>
   <div class="mchips"><span>Genève · ${G.adresses.length.toLocaleString('fr-CH')} adresses</span><span>${nbBases} bases · poste ${p}</span></div>`;
   ov.className = 'on menu';
   ov.querySelectorAll<HTMLElement>('[data-poste]').forEach((b) => (b.onclick = () => { choixPoste = b.dataset.poste as Poste; localStorage.setItem('dispatch.poste', choixPoste); showIntro(); }));
+  for (const [id, k] of [['#mheure', 'heure'], ['#mmeteo', 'meteo'], ['#mevt', 'evt']] as const)
+    $<HTMLSelectElement>(id).onchange = (e) => { const v = (e.target as HTMLSelectElement).value; (choix as Record<string, string | number>)[k] = k === 'heure' ? +v : v; localStorage.setItem('dispatch.choix', JSON.stringify(choix)); };
   ov.querySelectorAll<HTMLElement>('[data-perm]').forEach((b) => (b.onclick = () => { if (acheterPermanent(p, b.dataset.perm!)) showIntro(); }));
   $('#start').onclick = () => {
     initSon(); ov.className = ''; document.body.classList.remove('enmenu');
-    demarrer(p); requestAnimationFrame(() => vueCanton());
+    demarrer(p, choix); requestAnimationFrame(() => vueCanton());
     window.addEventListener('pagehide', () => encaisser());
   };
 }
+/** Familles d'erreurs pour le bilan. */
+const ERREURS: [RegExp, string][] = [
+  [/décroché après/, 'Décroché trop tard'], [/engagement après/, 'Engagement trop lent'], [/motif choisi/, 'Mauvais motif'],
+  [/précision/, 'Précision du motif'], [/mauvaise adresse/, 'Mauvaise adresse'], [/manquant/, 'Pas assez de moyens au départ'],
+  [/en trop/, 'Trop de moyens engagés'], [/partenaire non avisé/, 'Services non avisés'], [/mauvaise info/, 'Mauvaises infos aux partenaires'],
+  [/rappeler \(|a dû rappeler|non confirmés/, "Appelant pas tenu au courant"], [/doublon/, 'Doublons non rattachés'], [/urgent clôturé/, 'Appel urgent clos sans suite'],
+  [/non fondé/, 'Moyens engagés pour rien'], [/info|rappeler l'appelant|faute d'informations/, 'Questions indispensables oubliées'],
+  [/annulé/, 'Moyens annulés en route'], [/indice/, 'Indices utilisés'], [/mauvaise intervention/, 'Mauvais rattachement'],
+];
 function showEnd() {
   const ov = $('#ov');
   const d = encaisser();
-  const n = S.done.length, avg = n ? Math.round(S.score / n) : 0;
-  ov.innerHTML = `<div class="card"><h1>Bilan du service</h1><p><b>${S.score} pts</b> sur ${n} appel${n > 1 ? 's' : ''} traité${n > 1 ? 's' : ''}, moyenne ${avg} pts.</p>
-  ${n ? `<table class="res">${S.done.map((d) => `<tr><td>${d.p}</td><td><b>${esc(d.l)}</b><br><span class="small">${esc(d.a)}<br>${d.why.map(esc).join(' · ')}</span></td><td>${d.s}</td></tr>`).join('')}</table>` : '<p class="mute">Aucun appel terminé pour l’instant.</p>'}
+  const appels = S.done.filter((x) => !x.l.startsWith('Achat'));
+  const n = appels.length, avg = n ? Math.round(appels.reduce((t, x) => t + x.s, 0) / n) : 0;
+  const parfaits = appels.filter((x) => x.s >= 100).length;
+  // Erreurs regroupées par type, triées par points perdus
+  const cat = new Map<string, { n: number; pts: number }>();
+  for (const x of appels) for (const w of x.why) {
+    const m = w.match(/\(−(\d+)\)/); if (!m) continue;
+    const k = ERREURS.find(([re]) => re.test(w))?.[1] || w.replace(/\s*\(−\d+\)/, '');
+    const e = cat.get(k) || { n: 0, pts: 0 }; e.n++; e.pts += +m[1]; cat.set(k, e);
+  }
+  const top = [...cat].sort((a, b) => b[1].pts - a[1].pts);
+  ov.innerHTML = `<div class="card bilan"><h1>Bilan du service</h1>
+  <div class="stats"><div><b>${S.score}</b><span>points</span></div><div><b>${n}</b><span>appel${n > 1 ? 's' : ''} traité${n > 1 ? 's' : ''}</span></div><div><b>${avg}</b><span>moyenne / appel</span></div><div><b>${parfaits}</b><span>sans faute</span></div></div>
+  ${top.length ? `<h3>Points à travailler</h3><ul class="travail">${top.map(([k, e]) => `<li><span>${esc(k)}</span><em>${e.n}×</em><b>−${e.pts}</b></li>`).join('')}</ul>` : n ? '<p class="info">Aucune erreur, service parfait !</p>' : ''}
+  ${n ? `<h3>Détail des appels</h3><table class="res">${appels.map((d) => `<tr class="${d.s >= 100 ? 'okr' : d.s < 50 ? 'kor' : ''}"><td>${d.p}</td><td><b>${esc(d.l)}</b><br><span class="small">${esc(d.a)}<br>${d.why.map((w) => (/\(−/.test(w) ? `<span class="err">${esc(w)}</span>` : esc(w))).join(' · ')}</span></td><td>${d.s}</td></tr>`).join('')}</table>` : '<p class="mute">Aucun appel terminé pour l’instant.</p>'}
   <p class="banque"><span>Banque</span><b>${SAVE.banque.toLocaleString('fr-CH')} pts</b><small>${d > 0 ? `+${d} pts versés pour ce service.` : d < 0 ? `${d} pts retirés depuis le dernier bilan.` : 'Rien de nouveau à verser.'}</small></p>
   <div class="row"><button class="go" id="back">Reprendre le service</button><button id="menu">Terminer et retour au menu</button></div></div>`;
   ov.className = 'on';

@@ -307,3 +307,20 @@ body.enmenu #mapw{height:100vh}
 .mgo:hover{filter:brightness(1.1)}
 .mchips{position:absolute;right:32px;bottom:44px;display:flex;gap:10px;font-size:14px;color:var(--mu)}
 .mchips span{padding:8px 12px;border-radius:8px;background:var(--pn);border:1px solid var(--ln)}
+#amb{color:var(--mu);font-size:14px}#amb.evt{color:#111;background:var(--wa);padding:3px 8px;border-radius:6px;font-weight:700;animation:hl 1.4s infinite}
+.fh{display:flex;align-items:center;justify-content:space-between}
+.aideb.on{border-color:var(--acc);color:var(--ink)}
+.aide{background:#0d1419;border:1px solid var(--ln);border-radius:8px;padding:10px;margin-bottom:12px;font-size:13px}
+.aide dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:0 0 8px}.aide dt{font-weight:700;color:var(--ink)}.aide dd{margin:0;color:var(--mu)}
+.mopts{display:grid;grid-template-columns:92px minmax(0,1fr) minmax(0,1.6fr);gap:8px;flex-shrink:0}
+.mopts label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mu);font-weight:600}
+.mopts select{font-size:14px;min-height:36px}
+.bilan{max-width:780px}
+.bilan .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.bilan .stats div{background:#0d1419;border:1px solid var(--ln);border-radius:10px;padding:10px;text-align:center}
+.bilan .stats b{display:block;font:700 30px/1 "Barlow Condensed",sans-serif}.bilan .stats span{font-size:13px;color:var(--mu)}
+.bilan h3{font:700 16px Barlow,sans-serif;margin:16px 0 8px}
+.travail{list-style:none;margin:0;padding:0}
+.travail li{display:grid;grid-template-columns:1fr auto 60px;gap:10px;padding:7px 10px;border-bottom:1px solid var(--ln)}
+.travail em{font-style:normal;color:var(--mu)}.travail b{color:#ff8a80;text-align:right}
+.res .err{color:#ff8a80}.res tr.okr td:last-child{color:var(--ok);font-weight:700}.res tr.kor td:last-child{color:#ff8a80;font-weight:700}
