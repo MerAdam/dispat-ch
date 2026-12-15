@@ -77,7 +77,12 @@ function phonemes(texte: string): Promise<number[]> {
 
 /** Locuteurs classés par hauteur de voix (fichier produit par le workflow « Voix Piper »). */
 let POOLS: { graves: number[]; aigues: number[] } | null = null;
-fetch(new URL('data/voix-mls.json', document.baseURI)).then((r) => (r.ok ? r.json() : null)).then((j) => (POOLS = j)).catch(() => {});
+// On écarte les voix entre deux (150–178 Hz) pour qu'une femme ne parle pas avec une voix d'homme, et inversement
+fetch(new URL('data/voix-mls.json', document.baseURI)).then((r) => (r.ok ? r.json() : null)).then((j: { hz: Record<string, number> } | null) => {
+  if (!j) return;
+  const L = Object.entries(j.hz).filter(([, h]) => h > 0);
+  POOLS = { graves: L.filter(([, h]) => h < 150).map(([i]) => +i), aigues: L.filter(([, h]) => h > 178).map(([i]) => +i) };
+}).catch(() => {});
 /** Choix stable d'un locuteur (0–124) à partir d'un nombre entre 0 et 1, voix grave (h) ou aiguë (f) si on le sait. */
 export function locuteur(choix: number, genre?: 'h' | 'f') {
   const g = genre || (choix < 0.5 ? 'h' : 'f');
@@ -86,8 +91,14 @@ export function locuteur(choix: number, genre?: 'h' | 'f') {
   return L.length ? L[k % L.length] : k % 125;
 }
 export interface Reglage { locuteur: number; vitesse: number; variation?: number }
-/** Synthèse : renvoie l'audio brut (mono) et sa fréquence d'échantillonnage. */
-export async function synthese(texte: string, r: Reglage): Promise<{ pcm: Float32Array; sr: number }> {
+let fileSynth: Promise<unknown> = Promise.resolve();
+/** Synthèse : renvoie l'audio brut (mono) et sa fréquence d'échantillonnage (une phrase à la fois). */
+export function synthese(texte: string, r: Reglage): Promise<{ pcm: Float32Array; sr: number }> {
+  const p = fileSynth.then(() => synth1(texte, r));
+  fileSynth = p.catch(() => {});
+  return p;
+}
+async function synth1(texte: string, r: Reglage): Promise<{ pcm: Float32Array; sr: number }> {
   const ids = await phonemes(texte.trim());
   const inf = cfg.inference;
   // vitesse > 1 : parle plus vite (length_scale plus petit) ; variation : intonation plus irrégulière (stress)
@@ -102,20 +113,28 @@ export async function synthese(texte: string, r: Reglage): Promise<{ pcm: Float3
   return { pcm: out.output.data as Float32Array, sr: cfg.audio.sample_rate };
 }
 
-let ac: AudioContext | null = null, enCours: AudioBufferSourceNode | null = null, jeton = 0;
+let ac: AudioContext | null = null, enCours: AudioBufferSourceNode[] = [], jeton = 0;
 /** Coupe la phrase en cours (et celles en préparation). */
-export function taire() { jeton++; try { enCours?.stop(); } catch { /* déjà fini */ } enCours = null; }
-/** Dit une phrase ; renvoie false si la voix n'est pas prête (le jeu utilise alors la voix du navigateur). */
+export function taire() { jeton++; for (const x of enCours) { try { x.stop(); } catch { /* déjà fini */ } } enCours = []; }
+/** Dit un texte ; renvoie false si la voix n'est pas prête (le jeu utilise alors la voix du navigateur).
+ *  Le texte est découpé en phrases : la première part dès qu'elle est prête, les suivantes s'enchaînent. */
 export function direPiper(texte: string, r: Reglage, volume = 1): boolean {
   if (PIPER.etat !== 'pret') return false;
   taire();
   const j = jeton;
-  synthese(texte, r).then(({ pcm, sr }) => {
-    if (j !== jeton) return;
-    ac = ac || new AudioContext();
-    const b = ac.createBuffer(1, pcm.length, sr); b.copyToChannel(pcm as Float32Array<ArrayBuffer>, 0);
-    const s = ac.createBufferSource(), g = ac.createGain(); g.gain.value = volume;
-    s.buffer = b; s.connect(g).connect(ac.destination); s.start(); enCours = s;
-  }).catch((e) => console.warn('Piper', e));
+  const phrases = texte.match(/[^.!?…]+[.!?…]*/g)?.map((x) => x.trim()).filter((x) => /\p{L}|\d/u.test(x)) || [texte];
+  ac = ac || new AudioContext();
+  let fin = 0;
+  const prets = phrases.map((x) => synthese(x, r));
+  (async () => {
+    for (const p of prets) {
+      const { pcm, sr } = await p; if (j !== jeton) return;
+      const b = ac!.createBuffer(1, pcm.length, sr); b.copyToChannel(pcm as Float32Array<ArrayBuffer>, 0);
+      const src = ac!.createBufferSource(), g = ac!.createGain(); g.gain.value = volume;
+      src.buffer = b; src.connect(g).connect(ac!.destination);
+      const t = Math.max(ac!.currentTime + 0.02, fin); src.start(t); fin = t + b.duration + 0.08;
+      enCours.push(src);
+    }
+  })().catch((e) => console.warn('Piper', e));
   return true;
 }

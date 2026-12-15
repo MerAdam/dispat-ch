@@ -35,6 +35,12 @@ const fs = require('fs');
     }
     return L;
   });
+  const premier = await p.evaluate(async () => {
+    const t = performance.now();
+    await window.__piper.synthese('Allô, vite !', { locuteur: 3, vitesse: 1.3, variation: 1.4 });
+    return Math.round(performance.now() - t);
+  });
+  console.log('Première phrase courte prête en', premier, 'ms');
   const graves = res.filter((r) => r.hz && r.hz < 165).map((r) => r.i), aigues = res.filter((r) => r.hz >= 165).map((r) => r.i);
   console.table(res);
   console.log('Temps de calcul moyen :', Math.round(res.reduce((a, r) => a + r.calcul, 0) / res.length), 'ms par phrase');
@@ -42,4 +48,3 @@ const fs = require('fs');
   console.log(`${graves.length} voix graves, ${aigues.length} voix aiguës`);
   await b.close();
 })();
-// relance
