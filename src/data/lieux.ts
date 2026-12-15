@@ -118,7 +118,9 @@ export function adresseAuHasard(pool: Pool, lieu?: Lieu): Adresse {
 export const lieuX = (a: Adresse): LieuX => ({ eau: a.eau ? (/^(le|la|les|l')/i.test(a.eau) ? a.eau.replace(/^Le /, 'le ').replace(/^La /, 'la ').replace(/^L'/, "l'") : a.eau) : undefined });
 
 /** Un arrêt TPG pour un appel de chauffeur (à défaut, une adresse près d'un arrêt). */
-export function arretAuHasard(): { nom: string; tram: boolean; addr: Adresse } {
+export function arretAuHasard(tram = false): { nom: string; tram: boolean; addr: Adresse } {
+  const L = tram ? G.arrets.filter((a) => a.tram) : G.arrets;
+  if (L.length) return L[Math.floor(Math.random() * L.length)];
   if (G.arrets.length) return G.arrets[Math.floor(Math.random() * G.arrets.length)];
   const a = adresseAuHasard('u', 'arret');
   return { nom: a.rue, tram: false, addr: a };

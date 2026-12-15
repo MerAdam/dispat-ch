@@ -387,7 +387,7 @@ export function showIntro() {
   <p class="small">Astuce : pour les petits feux et les inondations, les volontaires (VOL) suffisent et laissent les pros disponibles.</p>
   <label><input type="checkbox" id="multi"> Les appels arrivent aussi sur les postes que je ne regarde pas (difficile)</label>
   <div class="row"><button class="go" id="start">Prendre le service</button></div>
-  <p class="small">Version de développement. Carte et adresses réelles (OpenStreetMap, ${G.adresses.length.toLocaleString('fr-CH')} adresses). Moyens et procédures simplifiés et en partie fictifs, sans lien avec les services officiels. Les véhicules roulent encore à vol d'oiseau.</p></div>`;
+  <p class="small">Version de développement. Carte et adresses réelles (OpenStreetMap, ${G.adresses.length.toLocaleString('fr-CH')} adresses). Moyens et procédures simplifiés et en partie fictifs, sans lien avec les services officiels. Les véhicules suivent les grands axes, puis finissent à vol d'oiseau.</p></div>`;
   ov.className = 'on';
   $('#start').onclick = () => { initSon(); ov.className = ''; demarrer($<HTMLInputElement>('#multi').checked); };
 }

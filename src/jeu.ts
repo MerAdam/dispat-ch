@@ -112,7 +112,7 @@ export function newCall(p: Poste, tpl?: Scenario, addr?: Adresse, vague?: boolea
   tpl = tpl || pick1(SCEN[p]);
   let X: LieuX;
   if (tpl.tpg && !addr) {
-    const ar = arretAuHasard();
+    const ar = arretAuHasard(/tram/i.test(tpl.o('', { ligne: '', vehicule: '', arret: '' })));
     addr = ar.addr;
     X = { ...lieuX(addr), ...xTPG(ar.nom, ar.tram) };
     vague = true;
