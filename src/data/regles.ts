@@ -98,7 +98,7 @@ export const QS: Record<Poste, [string, string][]> = {
   '144': [['ou', 'Où êtes-vous exactement ?'], ['quoi', 'Que se passe-t-il ?'], ['cons', 'La personne est-elle consciente ? Respire-t-elle ?'], ['age', 'Quel âge a la personne ?'], ['tel', 'Votre numéro de rappel ?']],
   '117': [['ou', 'Où êtes-vous exactement ?'], ['quoi', 'Que se passe-t-il ?'], ['arme', 'Voyez-vous une arme ?'], ['desc', 'Pouvez-vous décrire les personnes ?'], ['tel', 'Votre numéro de rappel ?']],
 };
-export type Partenaire = Poste | 'SIG' | 'TPG';
+export type Partenaire = Poste | 'SIG' | 'TPG' | 'PRESSE';
 /** Phrase d'accueil de l'opérateur. */
 export const ACCUEIL: Record<Poste, string> = { '118': "118 pompiers, j'écoute ?", '144': "144 urgences sanitaires, j'écoute ?", '117': "Police, 117, j'écoute ?" };
 /** Ce que dit l'appelant quand on ne fait rien. */
@@ -141,6 +141,7 @@ export const DEMANDES_PART: Record<Partenaire, string[]> = {
   '144': ['Blessé à prendre en charge', 'Personne intoxiquée par la fumée', 'Personne en arrêt cardiaque', 'Personne en malaise'],
   '118': ['Désincarcération', 'Feu à éteindre', 'Ouverture de porte', 'Sauvetage d\'animal'],
   SIG: ['Coupure du gaz', "Coupure de l'eau", "Coupure de l'électricité"],
+  PRESSE: ["Intervention d'envergure, journalistes sur place", 'Simple information, rien à communiquer', "Demande d'interview d'un témoin"],
   TPG: ['Route fermée, dévier les lignes', 'Retards à prévoir, route ouverte', 'Véhicule TPG à évacuer'],
 };
 /** Bonne réponse selon le motif réel et le partenaire. */
@@ -162,10 +163,10 @@ export const BESOIN_PART: Record<string, Partial<Record<Partenaire, string>>> = 
 };
 /** Motifs qui ferment la route : s'il y a des lignes TPG tout près, il faut les prévenir. */
 export const FERME_ROUTE = ['inc', 'avp', 'arbre', 'hydro', 'f_veh', 'accm'];
-export const LIGNE: Record<Partenaire, string> = { '117': 'CECAL police', '144': 'Centrale 144', '118': 'CTA 118 pompiers', SIG: 'Piquet SIG', TPG: 'Régulation TPG' };
+export const LIGNE: Record<Partenaire, string> = { '117': 'CECAL police', '144': 'Centrale 144', '118': 'CTA 118 pompiers', SIG: 'Piquet SIG', TPG: 'Régulation TPG', PRESSE: 'Porte-parole de piquet' };
 
 export const PARTS: Record<Poste, Partenaire[]> = { '118': ['144', '117', 'SIG', 'TPG'], '144': ['118', '117', 'TPG'], '117': ['118', '144', 'TPG'] };
-export const PN: Record<Partenaire, string> = { '118': 'Pompiers 118', '144': 'Sanitaire 144', '117': 'Police 117', SIG: 'SIG, gaz et eau', TPG: 'TPG' };
+export const PN: Record<Partenaire, string> = { '118': 'Pompiers 118', '144': 'Sanitaire 144', '117': 'Police 117', SIG: 'SIG, gaz et eau', TPG: 'TPG', PRESSE: 'Porte-parole' };
 export const NAME: Record<Poste, string> = { '118': 'Pompiers', '144': 'Sanitaire', '117': 'Police' };
 
 /** Où peut avoir lieu l'appel : u = zone urbaine, r = campagne, hw = autoroute. */

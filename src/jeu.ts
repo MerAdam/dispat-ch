@@ -378,6 +378,9 @@ export function repondrePartenaire(rep: string) {
 }
 export function finLigne() { S.ligne = null; ev.silence(); ligneSuivante(); ev.tout(); }
 
+/** Services requis pas encore avisés (ni en ligne, ni en attente d'appel). */
+export const aPrevenir = (I: Inter) => I.pa.filter((q) => !I.parts.includes(q) && !(S.ligne && S.ligne.I === I && S.ligne.q === q) && !S.aAppeler.some((x) => x.I === I && x.q === q));
+
 /* ---------- Annuler, mettre en attente, acheter des moyens ---------- */
 /** Moyens qui comptent pour une intervention : engagés, plus ceux réservés pour après leur mission. */
 export const couverts = (I: Inter) => UL.filter((u) => u.I === I.id || u.apres === I.id);
@@ -487,6 +490,13 @@ function upInter(I: Inter) {
     for (const q of I.pa.filter((q) => !I.parts.includes(q))) {
       const t = `Prévenir ${PN[q]} (${(BESOIN_PART[m.id]?.[q] || DEMANDES_PART[q][0]).toLowerCase()}).`;
       radio(I.p, `Demandons ${PN[q]} sur place.`, 'warn', chef); demande(I, 'part', t, q);
+    }
+    // Grosse intervention : du monde, des journalistes… il faut prévenir le porte-parole
+    const gros = Object.values(besoin(I)).reduce((a, b) => a + b, 0) >= 4 || ['gaz', 'arme', 'avp', 'inc', 'f_app'].includes(m.id);
+    if (gros && !I.pa.includes('PRESSE') && Math.random() < 0.3) {
+      I.pa.push('PRESSE');
+      radio(I.p, 'Beaucoup de curieux et des journalistes sur place, prévenez le porte-parole.', 'warn', chef);
+      demande(I, 'part', "Prévenir le porte-parole (intervention d'envergure, journalistes sur place).", 'PRESSE');
     }
     // Parfois le feu est plus important que prévu
     if (/^f_|brous/.test(m.id) && Math.random() < 0.2) {

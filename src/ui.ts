@@ -3,7 +3,7 @@ import { POSTES, MOTL, MOT, PARTS, PN, NAME, TY, PREC, isNul, fits, type Poste, 
 import { fmtA, chercher, norm, G, type LngLat } from './data/lieux';
 import {
   S, U, UL, eta, dur, mins, clock, pickCall, ask, propose, engage, closeNo, renfort, raccrocher, demarrer, changerPoste,
-  questionsDispo, agir, missing, besoin, couverts, libre, libreDans, annulerMoyen, mettreEnAttente, acheter, ACHATS, ev, rattacher, intersProches, appelerPartenaire, repondrePartenaire, finLigne, type Inter, type Appel,
+  questionsDispo, agir, missing, besoin, aviser, aPrevenir, couverts, libre, libreDans, annulerMoyen, mettreEnAttente, acheter, ACHATS, ev, rattacher, intersProches, appelerPartenaire, repondrePartenaire, finLigne, type Inter, type Appel,
 } from './jeu';
 import { LIGNE } from './data/regles';
 import { centrerSur, dessinerMarques, vueCanton, suivre, onArretSuivi } from './carte';
@@ -45,7 +45,7 @@ function status(I: Inter) {
 function renderInters() {
   const L = S.inters.filter((I) => I.p === S.poste && I.st === 'run');
   memoDyn($('#inters'), L.length
-    ? L.map((I) => `<div class="it" data-go="${I.id}"><b>${esc(MOT[I.c.motif].l)}</b><span>${esc(fmtA(I.ch))}</span><div class="chips">${I.units.map((id) => U[id]).map((u) => `<em class="s-${u.I === I.id ? u.st : 'retour'}" data-u-go="${u.id}">${u.id}</em>`).join('')}</div><small>${dyn('i' + I.id, status(I))}</small><button data-rf="${I.id}">Renforcer</button></div>`).join('')
+    ? L.map((I) => { const pv = S.A[S.poste] === I.c ? [] : aPrevenir(I); return `<div class="it${pv.length ? ' avis' : ''}" data-go="${I.id}"><b>${esc(MOT[I.c.motif].l)}</b><span>${esc(fmtA(I.ch))}</span><div class="chips">${I.units.map((id) => U[id]).map((u) => `<em class="s-${u.I === I.id ? u.st : 'retour'}" data-u-go="${u.id}">${u.id}</em>`).join('')}</div><small>${dyn('i' + I.id, status(I))}</small><button data-rf="${I.id}">Renforcer</button>${pv.length ? `<div class="pv"><span>Prévenir :</span>${pv.map((q) => `<button data-pv="${q}" data-pvi="${I.id}">☎ ${esc(PN[q])}</button>`).join('')}</div>` : ''}</div>`; }).join('')
     : '<p class="mute">Aucune intervention en cours.</p>');
 }
 
@@ -176,7 +176,7 @@ function renderLigne() {
   memo(e, ligneHTML());
   const ch = $('#lchat'); if (ch) ch.scrollTop = ch.scrollHeight;
 }
-const PREV: Record<string, string> = { '117': 'Prévenir la police', '144': 'Prévenir le 144', '118': 'Prévenir les pompiers', SIG: 'Prévenir les SIG', TPG: 'Prévenir les TPG' };
+const PREV: Record<string, string> = { '117': 'Prévenir la police', '144': 'Prévenir le 144', '118': 'Prévenir les pompiers', SIG: 'Prévenir les SIG', TPG: 'Prévenir les TPG', PRESSE: 'Prévenir le porte-parole' };
 export function renderDemandes() {
   const L = S.demandes.filter((d) => d.I.p === S.poste);
   const e = $('#dem');
@@ -261,7 +261,7 @@ export function brancherUI() {
   ev.sonnerie = (p) => bip(p);
   ev.voix = (t, c) => { if (S.voice) dire(t, c.pitch, c.rate, c.voix); };
   ev.silence = couperVoix;
-  ev.voixLigne = (t, q) => { if (S.voice) dire(t, 1, 1.08, { '117': 0.15, '144': 0.35, '118': 0.55, SIG: 0.75, TPG: 0.9 }[q]); };
+  ev.voixLigne = (t, q) => { if (S.voice) dire(t, 1, 1.08, { '117': 0.15, '144': 0.35, '118': 0.55, SIG: 0.75, TPG: 0.9, PRESSE: 0.45 }[q]); };
   $('#res').addEventListener('click', (e) => {
     const t = e.target as HTMLElement;
     const b = t.closest<HTMLElement>('[data-buy]'); if (b) { acheter(b.dataset.buy!); return; }
@@ -349,6 +349,8 @@ export function brancherUI() {
   });
   $('#inters').addEventListener('click', (e) => {
     const t = e.target as HTMLElement;
+    const pv = t.closest<HTMLElement>('[data-pv]');
+    if (pv) { const I = S.inters.find((I) => I.id === +pv.dataset.pvi!); if (I) aviser(I, pv.dataset.pv as Partenaire); return; }
     const rf = t.closest<HTMLElement>('[data-rf]');
     if (rf) { ouvrirRenfort(+rf.dataset.rf!); return; }
     const go = t.closest<HTMLElement>('[data-go]');
