@@ -456,7 +456,7 @@ function questionPartenaire() {
   // L'opérateur doit retaper lui-même les données (adresse, besoin, véhicule) : plus de choix proposés
   const L = S.ligne!;
   L.opts = []; L.txt = ''; L.txt2 = '';
-  if (L.etape === 0) ditPart(L, pick1(["C'est pour quelle adresse ?", 'Oui, quelle adresse ?', "Je t'écoute, c'est où ?"]));
+  if (L.etape === 0) ditPart(L, pick1(["C'est pour quelle adresse ?", 'Oui, quelle adresse ?', "C'est où ?"]));
   else if (L.etape === 1) {
     // Le besoin se choisit dans une liste ; seules les données (adresse, ligne, véhicule) se tapent
     ditPart(L, pick1(["D'accord. Et tu as besoin de nous pour quoi ?", 'Noté. Il te faut quoi de notre part ?', "Ok, et c'est pour quoi exactement ?"]));
