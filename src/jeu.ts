@@ -284,6 +284,8 @@ export function engage() {
 function partenairesRequis(c: Appel): Partenaire[] {
   const pa = (c.tpl.pa || []).filter((q) => q !== c.p);
   if (FERME_ROUTE.includes(c.tpl.m) && (c.addr.f & 8) && !c.tpl.tpg && !pa.includes('TPG')) pa.push('TPG');
+  // Incident dans un bus ou un tram signalé par le chauffeur : la régulation TPG doit savoir que le véhicule est immobilisé
+  if (c.tpl.tpg && !/^Régulation TPG/.test(c.open) && !pa.includes('TPG')) pa.push('TPG');
   return pa;
 }
 /** Raccrocher : si rien n'a été engagé, l'appel est clôturé sans suite. */
@@ -342,7 +344,16 @@ export function tickLigne() {
   ev.tout();
 }
 function bonneAdresse(L: Ligne2) { return fmtA(L.I.ch); }
-function bonBesoin(L: Ligne2) { return BESOIN_PART[L.I.c.tpl.m]?.[L.q] || DEMANDES_PART[L.q][0]; }
+/** Ce que le partenaire doit savoir pour cette intervention. */
+export function besoinPart(I: Inter, q: Partenaire) {
+  if (q === 'TPG') return I.c.tpl.tpg ? 'Véhicule immobilisé, ligne interrompue' : 'Route fermée, dévier les lignes';
+  return BESOIN_PART[I.c.tpl.m]?.[q] || DEMANDES_PART[q][0];
+}
+function bonBesoin(L: Ligne2) { return besoinPart(L.I, L.q); }
+/** Les TPG veulent savoir quel véhicule est bloqué. */
+const avecVehicule = (L: Ligne2) => L.q === 'TPG' && !!L.I.c.tpl.tpg && !!L.I.c.X.vehicule;
+const bonVehicule = (L: Ligne2) => `Ligne ${L.I.c.X.ligne}, véhicule ${L.I.c.X.vehicule}`;
+const etapes = (L: Ligne2) => (avecVehicule(L) ? 3 : 2);
 function questionPartenaire() {
   const L = S.ligne!; const I = L.I;
   if (L.etape === 0) {
@@ -354,6 +365,12 @@ function questionPartenaire() {
     ditPart(L, pick1(["D'accord. Et vous avez besoin de nous pour quoi ?", 'Noté. Il vous faut quoi de notre part ?', "Ok, et c'est pour quoi exactement ?"]));
     const b = bonBesoin(L);
     L.opts = shuffle([b, ...shuffle(DEMANDES_PART[L.q].filter((x) => x !== b)).slice(0, 2)]);
+  } else if (L.etape === 2 && avecVehicule(L)) {
+    ditPart(L, pick1(['Quelle ligne et quel numéro de véhicule ?', "C'est quel véhicule ? J'ai besoin de la ligne et du numéro.", 'Vous avez le numéro du véhicule ?']));
+    const X = I.c.X, tram = /^1[2-8]$/.test(X.ligne || '');
+    const leurres = [0, 1, 2, 3].map(() => `Ligne ${X.ligne}, véhicule ${tram ? Math.floor(rnd(801, 899)) : Math.floor(rnd(101, 499))}`)
+      .concat([`Ligne ${tram ? pick1(['12', '14', '15', '17', '18'].filter((l) => l !== X.ligne)) : pick1(['3', '7', '10', '19', '33'].filter((l) => l !== X.ligne))}, véhicule ${X.vehicule}`]);
+    L.opts = shuffle([bonVehicule(L), ...shuffle([...new Set(leurres)].filter((x) => x !== bonVehicule(L))).slice(0, 2)]);
   } else {
     L.opts = [];
   }
@@ -361,7 +378,7 @@ function questionPartenaire() {
 export function repondrePartenaire(rep: string) {
   const L = S.ligne; if (!L) return;
   L.log.push({ w: 'o', t: rep });
-  const bon = L.etape === 0 ? bonneAdresse(L) : bonBesoin(L);
+  const bon = L.etape === 0 ? bonneAdresse(L) : L.etape === 1 ? bonBesoin(L) : bonVehicule(L);
   if (rep !== bon) {
     L.err++; L.I.pen.ligne = (L.I.pen.ligne || 0) + 1;
     L.opts = L.opts.filter((o) => o !== rep);
@@ -369,8 +386,10 @@ export function repondrePartenaire(rep: string) {
     ev.tout(); return;
   }
   L.etape++;
-  if (L.etape >= 2) {
-    ditPart(L, pick1(["C'est noté, on s'en occupe. Merci !", "Bien reçu, on envoie quelqu'un.", "D'accord, c'est pris en compte. Bonne fin d'intervention.", 'Ok, on gère de notre côté. Merci pour l\'info.']));
+  if (L.etape >= etapes(L)) {
+    ditPart(L, L.q === 'TPG' ? (avecVehicule(L)
+      ? pick1([`Compris, je bloque la ligne ${L.I.c.X.ligne} et j'envoie un régulateur sur place pour le véhicule ${L.I.c.X.vehicule}.`, `D'accord, on met en place des bus de remplacement sur la ${L.I.c.X.ligne}. Tenez-nous au courant quand le véhicule peut repartir.`])
+      : pick1(["Bien reçu, on dévie les lignes du secteur. Prévenez-nous à la réouverture.", "Ok, je fais passer l'info aux conducteurs, on contourne. Merci."])) : pick1(["C'est noté, on s'en occupe. Merci !", "Bien reçu, on envoie quelqu'un.", "D'accord, c'est pris en compte. Bonne fin d'intervention.", 'Ok, on gère de notre côté. Merci pour l\'info.']));
     L.opts = []; L.fini = true;
     notify(L.I, L.q);
   } else questionPartenaire();
@@ -488,7 +507,7 @@ function upInter(I: Inter) {
       radio(I.p, t, 'warn', chef); demande(I, 'moyens', t);
     }
     for (const q of I.pa.filter((q) => !I.parts.includes(q))) {
-      const t = `Prévenir ${PN[q]} (${(BESOIN_PART[m.id]?.[q] || DEMANDES_PART[q][0]).toLowerCase()}).`;
+      const t = `Prévenir ${PN[q]} (${besoinPart(I, q).toLowerCase()}).`;
       radio(I.p, `Demandons ${PN[q]} sur place.`, 'warn', chef); demande(I, 'part', t, q);
     }
     // Grosse intervention : du monde, des journalistes… il faut prévenir le porte-parole

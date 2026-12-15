@@ -101,7 +101,7 @@ function motifHTML(c: Appel) {
     <select id="mot"><option value="">…ou choisir dans la liste</option>${MOTL[p].map((m) => `<option value="${m.id}" ${c.motif === m.id ? 'selected' : ''}>${esc(m.l)}</option>`).join('')}</select>`;
 }
 
-const infosHTML = (c: Appel) => `${c.tel ? `<dt>Rappel</dt><dd>${esc(c.tel)}</dd>` : ''}${c.infos.length ? `<dt>Précisions</dt><dd><ul class="pr">${c.infos.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></dd>` : ''}`;
+const infosHTML = (c: Appel) => `${c.tpl.tpg && c.X.vehicule ? `<dt>TPG</dt><dd>Ligne ${esc(c.X.ligne)}, véhicule ${esc(c.X.vehicule)}${c.X.arret ? `, arrêt ${esc(c.X.arret)}` : ''}</dd>` : ''}${c.tel ? `<dt>Rappel</dt><dd>${esc(c.tel)}</dd>` : ''}${c.infos.length ? `<dt>Précisions</dt><dd><ul class="pr">${c.infos.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></dd>` : ''}`;
 function ficheHTML(c: Appel) {
   const p = c.p;
   if (c.engaged) {

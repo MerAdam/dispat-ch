@@ -142,7 +142,7 @@ export const DEMANDES_PART: Record<Partenaire, string[]> = {
   '118': ['Désincarcération', 'Feu à éteindre', 'Ouverture de porte', 'Sauvetage d\'animal'],
   SIG: ['Coupure du gaz', "Coupure de l'eau", "Coupure de l'électricité"],
   PRESSE: ["Intervention d'envergure, journalistes sur place", 'Simple information, rien à communiquer', "Demande d'interview d'un témoin"],
-  TPG: ['Route fermée, dévier les lignes', 'Retards à prévoir, route ouverte', 'Véhicule TPG à évacuer'],
+  TPG: ['Route fermée, dévier les lignes', 'Véhicule immobilisé, ligne interrompue', 'Arrêt à déplacer provisoirement', 'Retards à prévoir, route ouverte', 'Passagers à transborder dans un autre véhicule'],
 };
 /** Bonne réponse selon le motif réel et le partenaire. */
 export const BESOIN_PART: Record<string, Partial<Record<Partenaire, string>>> = {
