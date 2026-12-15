@@ -18,7 +18,7 @@ concurrency:
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -28,7 +28,7 @@ jobs:
         timeout-minutes: 10
         run: sudo apt-get install -y -qq osmium-tool || (sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool)
       - name: Télécharger l'extrait Suisse
-        timeout-minutes: 25
+        timeout-minutes: 60
         run: |
           # Plusieurs sources possibles : on garde la première qui donne un vrai fichier
           for u in \
@@ -36,7 +36,7 @@ jobs:
             https://download.openstreetmap.fr/extracts/europe/switzerland.osm.pbf \
             https://download.openstreetmap.fr/extracts/europe/switzerland-latest.osm.pbf ; do
             echo "Essai : $u"
-            curl -fsSL --retry 3 --max-time 900 -A "dispatch-data-build/1.0 (GitHub Actions)" -o ch.osm.pbf "$u" || true
+            curl -fsSL --retry 5 --retry-all-errors -C - --speed-limit 20000 --speed-time 120 -A "dispatch-data-build/1.0 (GitHub Actions)" -o ch.osm.pbf "$u" || true
             ls -l ch.osm.pbf || true
             if [ -f ch.osm.pbf ] && [ $(stat -c %s ch.osm.pbf) -gt 50000000 ]; then echo "OK : $u"; exit 0; fi
             head -c 400 ch.osm.pbf 2>/dev/null; echo
