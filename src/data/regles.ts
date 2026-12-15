@@ -98,6 +98,51 @@ export const QS: Record<Poste, [string, string][]> = {
   '144': [['ou', 'Où êtes-vous exactement ?'], ['quoi', 'Que se passe-t-il ?'], ['cons', 'La personne est-elle consciente ? Respire-t-elle ?'], ['age', 'Quel âge a la personne ?'], ['tel', 'Votre numéro de rappel ?']],
   '117': [['ou', 'Où êtes-vous exactement ?'], ['quoi', 'Que se passe-t-il ?'], ['arme', 'Voyez-vous une arme ?'], ['desc', 'Pouvez-vous décrire les personnes ?'], ['tel', 'Votre numéro de rappel ?']],
 };
+/** Façons variées de poser chaque question (une est tirée au hasard pour chaque appel). */
+export const QV: Record<string, string[]> = {
+  ou: ['Où êtes-vous exactement ?', "Quelle est l'adresse exacte ?", 'Vous êtes à quelle adresse ?', "Donnez-moi l'adresse précise, s'il vous plaît."],
+  quoi: ['Que se passe-t-il ?', 'Racontez-moi ce qui se passe.', "Qu'est-ce qui s'est passé exactement ?", "D'accord, expliquez-moi la situation."],
+  tel: ['Votre numéro de rappel ?', 'À quel numéro puis-je vous rappeler ?', 'Donnez-moi un numéro où vous joindre, au cas où.'],
+  vict: ['Y a-t-il des blessés ou des personnes bloquées ?', "Quelqu'un est blessé ou coincé ?", "Il reste des gens à l'intérieur ?"],
+  det: ['Décrivez-moi ce que vous voyez.', "Qu'est-ce que vous voyez d'où vous êtes ?", 'Comment ça évolue ?'],
+  cons: ['La personne est-elle consciente ? Respire-t-elle ?', "Est-ce qu'elle vous répond ? Elle respire normalement ?", 'Elle est réveillée ? Elle respire ?'],
+  age: ['Quel âge a la personne ?', 'Elle a quel âge, environ ?'],
+  arme: ['Voyez-vous une arme ?', "Est-ce qu'il y a une arme ou un objet dangereux ?", 'Ils sont armés ?'],
+  desc: ['Pouvez-vous décrire les personnes ?', 'À quoi ressemblent-ils ? Vêtements, taille…', 'Vous pouvez me donner un signalement ?'],
+};
+/** Quand l'appelant parle de lui-même : on lui dit « vous ». */
+export const QMOI: Record<string, string[]> = {
+  cons: ['Comment vous sentez-vous ? Vous arrivez à respirer ?', 'Vous respirez normalement ? Vous vous sentez partir ?', 'Vous êtes seul ? Comment ça va, là, tout de suite ?'],
+  age: ['Quel âge avez-vous ?', 'Vous avez quel âge ?'],
+  vict: ['Vous êtes blessé ?'],
+};
+/** Questions propres à un motif. */
+export const QM: Record<string, Record<string, string[]>> = {
+  disp: { desc: ['Décrivez-moi la personne disparue : âge, vêtements, signes particuliers ?', 'Comment est-elle habillée ? À quoi ressemble-t-elle ?'] },
+  volar: { desc: ["À quoi ressemblait l'auteur ? Il est parti par où ?", "Vous pouvez décrire le voleur et sa direction de fuite ?"] },
+  camb: { desc: ['Vous voyez les auteurs ? Vous pouvez les décrire ?'] },
+  viod: { arme: ["Est-ce qu'il a une arme ou un objet dangereux ?"], desc: ["Pouvez-vous me décrire l'auteur ?"] },
+  accm: { desc: ["Vous avez la description du véhicule ou la plaque ?"] },
+  ctr: { desc: ['Quel type de véhicule ? Quelle couleur ?'] },
+  conv: { age: ["Quel âge a l'enfant ?", 'Il a quel âge ?'] },
+  accou: { cons: ['Elle est consciente ? Elle respire bien ?'], age: ['Quel âge a-t-elle ? Premier bébé ?'] },
+};
+/** Questions qui n'ont pas de sens pour ce motif. */
+export const QCACHE: Record<string, string[]> = { disp: ['arme'], tap: ['arme'], accm: ['arme'], ctr: ['arme'], n117: ['arme'], susp: [] };
+/** Information indispensable : si on ne l'a pas demandée, les équipes la réclament. */
+export const REQ: Record<string, string> = {
+  disp: 'desc', volar: 'desc', camb: 'desc', agrt: 'desc', susp: 'desc', arme: 'arme', viod: 'arme',
+  acr: 'cons', avp: 'cons', mal: 'cons', avc: 'cons', f_app: 'vict', inc: 'vict', gaz: 'det',
+};
+export const INFO_DEM: Record<string, string> = {
+  desc: "Il nous faut un signalement : à quoi ressemble la personne recherchée ?",
+  arme: "Avant d'entrer, on doit savoir : l'individu est-il armé ?",
+  cons: "L'équipe se prépare : la victime est-elle consciente, elle respire ?",
+  vict: "Y a-t-il encore des personnes à l'intérieur ou bloquées ?",
+  det: "On a besoin de précisions sur ce qui se passe sur place.",
+};
+/** Motifs où l'appelant n'a aucune raison de paniquer. */
+export const CALMES = ['n118', 'n144', 'n117', 'tap', 'accm', 'ivre', 'susp', 'hydro', 'alarm', 'fumee', 'anim', 'arbre', 'f_pou'];
 export type Partenaire = Poste | 'SIG' | 'TPG' | 'PRESSE';
 /** Phrase d'accueil de l'opérateur. */
 export const ACCUEIL: Record<Poste, string> = { '118': "118 pompiers, j'écoute ?", '144': "144 urgences sanitaires, j'écoute ?", '117': "Police, 117, j'écoute ?" };
@@ -191,6 +236,8 @@ export interface Scenario {
   stress?: number;
   /** Appel d'un chauffeur ou de la régulation TPG, depuis un arrêt. */
   tpg?: boolean;
+  /** L'appelant est lui-même la personne concernée (on lui dit « vous »). */
+  moi?: boolean;
   xf?: boolean;
 }
 export { SCEN } from './scenarios';

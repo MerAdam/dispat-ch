@@ -3,7 +3,7 @@ import { POSTES, MOTL, MOT, PARTS, PN, NAME, TY, PREC, isNul, fits, type Poste, 
 import { fmtA, chercher, norm, G, type LngLat } from './data/lieux';
 import {
   S, U, UL, eta, dur, mins, clock, pickCall, ask, propose, engage, closeNo, renfort, raccrocher, demarrer,
-  encaisser, questionsDispo, agir, missing, besoin, aviser, aPrevenir, couverts, libre, libreDans, annulerMoyen, mettreEnAttente, acheter, ACHATS, ev, rattacher, intersProches, appelerPartenaire, repondrePartenaire, finLigne, type Inter, type Appel,
+  encaisser, questionsDispo, agir, missing, besoin, aviser, aPrevenir, couverts, libre, libreDans, annulerMoyen, mettreEnAttente, acheter, ACHATS, ev, rattacher, intersProches, appelerPartenaire, rappelerAppelant, annulerMission, repondrePartenaire, finLigne, type Inter, type Appel, type Demande,
 } from './jeu';
 import { LIGNE } from './data/regles';
 import { centrerSur, dessinerMarques, vueCanton, suivre, onArretSuivi } from './carte';
@@ -167,9 +167,9 @@ function renfortHTML() {
 
 function ligneHTML() {
   const L = S.ligne!, sonne = !L.log.length;
-  return `<header class="wh"><b>☎ ${esc(LIGNE[L.q])}</b><span class="${sonne ? 'sonne' : 'com'}">${sonne ? 'Ça sonne…' : L.fini ? 'Terminé, vous pouvez raccrocher' : 'En communication'}${S.aAppeler.length ? ` · ${S.aAppeler.length} autre${S.aAppeler.length > 1 ? 's' : ''} à appeler` : ''}</span></header>
+  return `<header class="wh"><b>☎ ${L.appelant ? "Rappel de l'appelant" : esc(LIGNE[L.q])}</b><span class="${sonne ? 'sonne' : 'com'}">${sonne ? 'Ça sonne…' : L.fini ? 'Terminé, vous pouvez raccrocher' : 'En communication'}${S.aAppeler.length ? ` · ${S.aAppeler.length} autre${S.aAppeler.length > 1 ? 's' : ''} à appeler` : ''}</span></header>
   <div class="lb"><p class="mute">Pour : ${esc(MOT[L.I.c.motif].l)}, ${esc(L.I.ch.commune)}</p><div class="chat" id="lchat">${L.log.map((l) => `<p class="${l.w}">${esc(l.t)}</p>`).join('')}</div>
-  <div class="qs">${L.opts.map((o) => `<button data-rep="${esc(o)}">${L.etape === 0 ? 'Donner l\'adresse : ' : ''}${esc(o)}</button>`).join('')}</div>
+  <div class="qs">${L.opts.map((o) => `<button data-rep="${esc(o)}">${L.etape === 0 && !L.appelant ? 'Donner l\'adresse : ' : ''}${esc(o)}</button>`).join('')}</div>
   <button class="racc" id="lfin">Raccrocher</button></div>`;
 }
 function renderLigne() {
@@ -185,7 +185,14 @@ export function renderDemandes() {
   const e = $('#dem');
   e.className = L.length ? 'on' : '';
   memoDyn(e, L.length ? `<header><b>Renforts</b><span>${L.length} en attente</span></header>` + L.map((d) => `<div class="dm"><p>${esc(d.texte)}</p><small>${esc(MOT[d.I.c.motif].l)} · ${esc(d.I.ch.commune)} · ${dyn('d' + d.id, dur(S.now - d.t))}</small>
-    <div>${d.type === 'part' ? `<button data-dpart="${d.id}">☎ ${PREV[d.q!]}</button>` : `<button data-rf="${d.I.id}">Engager des moyens</button>`}<button data-go="${d.I.id}">Voir l'inter</button></div></div>`).join('') : '');
+    <div>${d.type === 'part' ? `<button data-dpart="${d.id}">☎ ${PREV[d.q!]}</button>` : d.type === 'info' ? infoBoutons(d) : `<button data-rf="${d.I.id}">Engager des moyens</button>`}<button data-go="${d.I.id}">Voir l'inter</button></div></div>`).join('') : '');
+}
+/** Info réclamée par les équipes : la demander en ligne, rappeler l'appelant, ou annuler la mission. */
+function infoBoutons(d: Demande) {
+  const c = d.I.c;
+  if (S.A[S.poste] === c) return '<span class="mute">Pose la question à l\'appelant, il est encore en ligne.</span>';
+  return (c.tel ? `<button data-drap="${d.id}">☎ Rappeler l'appelant (${esc(c.tel)})</button>` : '<span class="mute">Pas de numéro de rappel.</span>')
+    + `<button data-dann="${d.I.id}" class="annul">Annuler la mission (0 pt)</button>`;
 }
 
 function etatMoyen(u: (typeof UL)[number], I: Inter) {
@@ -346,6 +353,10 @@ export function brancherUI() {
       if (d) appelerPartenaire(d);
       return;
     }
+    const ra = t.closest<HTMLElement>('[data-drap]');
+    if (ra) { const d = S.demandes.find((d) => d.id === +ra.dataset.drap!); if (d) rappelerAppelant(d); return; }
+    const an = t.closest<HTMLElement>('[data-dann]');
+    if (an) { const I = S.inters.find((I) => I.id === +an.dataset.dann!); if (I) annulerMission(I); return; }
     const rf = t.closest<HTMLElement>('[data-rf]'); if (rf) { ouvrirRenfort(+rf.dataset.rf!); return; }
     const go = t.closest<HTMLElement>('[data-go]'); if (go) { const I = S.inters.find((I) => I.id === +go.dataset.go!); if (I) { S.det = I.id; S.reinf = null; renderAll(); centrerSur(I.target); } }
   });

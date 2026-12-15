@@ -108,7 +108,8 @@ const pos = (e) => (e.type === 'node' ? [e.lon, e.lat] : e.center ? [e.center.lo
 const r5 = (v) => Math.round(v * 1e5) / 1e5;
 
 // 1. Communes (polygones, pour savoir dans quelle commune tombe une adresse)
-const comRel = R.filter((r) => r.tags.boundary === 'administrative' && r.tags.admin_level === '8').map(avecGeom)
+// Communes suisses seulement (les communes françaises voisines ont un code INSEE)
+const comRel = R.filter((r) => r.tags.boundary === 'administrative' && r.tags.admin_level === '8' && !r.tags['ref:INSEE'] && !/^FR/.test(r.tags['ISO3166-2'] || '')).map(avecGeom)
   .filter((r) => { const pi = pointInterieur(segsOf(r)); return pi && enGE(pi[0], pi[1]); });
 const communes = comRel
   .filter((r) => r.tags && r.tags.name)

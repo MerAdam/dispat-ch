@@ -136,12 +136,41 @@ export function adresseProche(p: LngLat, m: number, sauf?: Adresse, min = 60): A
  * Recherche d'adresse façon centrale : « lausanne 45 », « rue de lausanne 45 genève »…
  * Sans numéro, propose des rues ; avec numéro, propose des adresses.
  */
+/** Abréviations courantes des noms de rues. */
+const ABR: Record<string, string> = {
+  bd: 'boulevard', bld: 'boulevard', boul: 'boulevard', rte: 'route', rt: 'route', av: 'avenue', ave: 'avenue', ch: 'chemin', chem: 'chemin',
+  pl: 'place', r: 'rue', q: 'quai', imp: 'impasse', prom: 'promenade', sq: 'square', st: 'saint', ste: 'sainte', pt: 'pont', all: 'allee', crt: 'carrefour', esp: 'esplanade',
+};
+let VOCAB: string[] | null = null;
+/** Distance d'édition (fautes de frappe : lettre en trop, en moins, changée ou inversée). */
+function dist(a: string, b: string) {
+  const m = a.length, n = b.length, d: number[][] = Array.from({ length: m + 1 }, (_, i) => [i, ...Array(n).fill(0)]);
+  for (let j = 1; j <= n; j++) d[0][j] = j;
+  for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) {
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+  }
+  return d[m][n];
+}
+/** Mot de rue le plus proche d'un mot mal tapé (ou de son début, si on est en train de taper). */
+function corriger(m: string): string {
+  if (m.length < 4 || G.rues.some((r) => r.key.includes(m))) return m;
+  if (!VOCAB) VOCAB = [...new Set(G.rues.flatMap((r) => r.key.split(' ')).filter((w) => w.length >= 3))];
+  const max = m.length <= 5 ? 1 : 2;
+  let best = m, bd = max + 1;
+  for (const w of VOCAB) {
+    if (Math.abs(w.length - m.length) > max && w.length < m.length) continue;
+    const d = Math.min(dist(m, w), w.length > m.length ? dist(m, w.slice(0, m.length)) + 0.5 : 99);
+    if (d < bd) { bd = d; best = w.length > m.length && d !== dist(m, w) ? w.slice(0, m.length) : w; }
+  }
+  return best;
+}
 export function chercher(txt: string): { rues: Rue[]; adresses: Adresse[] } {
   const v = norm(txt.trim());
   if (v.length < 2) return { rues: [], adresses: [] };
-  const toks = v.split(/[\s,]+/).filter(Boolean);
+  const toks = v.split(/[\s,.]+/).filter(Boolean).map((t) => ABR[t] || t);
   const num = toks.find((t) => /^\d+[a-z]?$/.test(t));
-  const mots = toks.filter((t) => t !== num);
+  const mots = toks.filter((t) => t !== num).map(corriger);
   if (!mots.length) return { rues: [], adresses: [] };
   const rues = G.rues.filter((r) => mots.every((m) => r.key.includes(m)));
   // Les rues qui commencent par le texte tapé d'abord
