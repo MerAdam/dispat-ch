@@ -232,7 +232,7 @@ export const BESOIN_PART: Record<string, Partial<Record<Partenaire, string>>> = 
 };
 /** Motifs qui ferment la route : s'il y a des lignes TPG tout près, il faut les prévenir. */
 export const FERME_ROUTE = ['inc', 'avp', 'arbre', 'hydro', 'f_veh', 'accm'];
-export const LIGNE: Record<Partenaire, string> = { '117': 'CECAL police', '144': 'Centrale 144', '118': 'CTA 118 pompiers', SIG: 'Piquet SIG', TPG: 'Régulation TPG', PRESSE: 'Porte-parole de piquet' };
+export const LIGNE: Record<Partenaire, string> = { '117': 'CECAL police', '144': 'Centrale 144', '118': 'CTA 118 pompiers', SIG: 'Piquet SIG', TPG: 'Centrale de régulation TPG', PRESSE: 'Porte-parole de piquet' };
 
 export const PARTS: Record<Poste, Partenaire[]> = { '118': ['144', '117', 'SIG', 'TPG'], '144': ['118', '117', 'TPG'], '117': ['118', '144', 'TPG'] };
 export const PN: Record<Partenaire, string> = { '118': 'Pompiers 118', '144': 'Sanitaire 144', '117': 'Police 117', SIG: 'SIG, gaz et eau', TPG: 'TPG', PRESSE: 'Porte-parole' };

@@ -420,7 +420,9 @@ export function annulerMission(I: Inter) {
   close(I); ev.tout();
 }
 export function appelerPartenaire(d: Demande) { aviser(d.I, d.q!); }
-const ditPart = (L: Ligne2, t: string) => { L.log.push({ w: 'c', t }); if (L.appelant) ev.voix(t, L.I.c); else ev.voixLigne(t, L.q); };
+// Quand le partenaire décroche, sa présentation et sa question sont lues d'une traite (sinon la 2e coupe la 1re)
+let tampon: string[] | null = null;
+const ditPart = (L: Ligne2, t: string) => { L.log.push({ w: 'c', t }); if (tampon) { tampon.push(t); return; } if (L.appelant) ev.voix(t, L.I.c); else ev.voixLigne(t, L.q); };
 /** Appelé à chaque image : le partenaire décroche après quelques sonneries. */
 export function tickLigne() {
   const L = S.ligne; if (!L || L.log.length || performance.now() < L.dec) return;
@@ -431,8 +433,11 @@ export function tickLigne() {
     L.opts = shuffle([c.ql[q], ...shuffle(autres).slice(0, 2).map((k) => c.ql[k])]);
     ev.tout(); return;
   }
+  tampon = [];
   ditPart(L, `${LIGNE[L.q]}, j'écoute.`);
   questionPartenaire();
+  const dit = tampon.join(' '); tampon = null;
+  ev.voixLigne(dit, L.q);
   ev.tout();
 }
 function bonneAdresse(L: Ligne2) { return fmtA(L.I.ch); }
@@ -491,7 +496,7 @@ export function repondrePartenaire(rep: string) {
   L.etape++;
   if (L.etape >= etapes(L)) {
     ditPart(L, L.q === 'TPG' ? (avecVehicule(L)
-      ? pick1([`Compris, je bloque la ligne ${L.I.c.X.ligne} et j'envoie un régulateur sur place pour le véhicule ${L.I.c.X.vehicule}.`, `D'accord, on met en place des bus de remplacement sur la ${L.I.c.X.ligne}. Tiens-nous au courant quand le véhicule peut repartir.`])
+      ? pick1([`Compris, je bloque la ligne ${L.I.c.X.ligne} et j'envoie ${pick1(['une voiture d\'intervention', 'une voiture radio'])} sur place pour le véhicule ${L.I.c.X.vehicule}.`, `D'accord, on met en place des bus de remplacement sur la ${L.I.c.X.ligne}. Tiens-nous au courant quand le véhicule peut repartir.`])
       : L.I.c.tpl.m === 'disp' ? pick1(["Ok, je passe l'avis de recherche à tous les conducteurs du secteur. On te rappelle si un conducteur signale quelque chose.", "C'est noté, on fait l'annonce sur le réseau. Je te tiens au courant."])
       : pick1(["Bien reçu, on dévie les lignes du secteur. Préviens-nous à la réouverture.", "Ok, je fais passer l'info aux conducteurs, on contourne. Merci."])) : pick1(["C'est noté, on s'en occupe. Merci !", "Bien reçu, on envoie quelqu'un.", "D'accord, c'est pris en compte. Bonne fin d'intervention.", 'Ok, on gère de notre côté. Merci pour l\'info.']));
     L.opts = []; L.fini = true;
