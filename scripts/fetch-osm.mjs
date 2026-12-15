@@ -21,6 +21,14 @@ function tagsOf(t) {
   return o;
 }
 const N = [], W = new Map(), R = [];
+// Position de tous les nœuds (même sans étiquette), pour reconstruire la forme des chemins
+const NI = new Map(); let NX = new Float64Array(1 << 20), NY = new Float64Array(1 << 20);
+const posNoeud = (id, x, y) => {
+  const i = NI.size;
+  if (i >= NX.length) { const a = new Float64Array(NX.length * 2), b = new Float64Array(NX.length * 2); a.set(NX); b.set(NY); NX = a; NY = b; }
+  NI.set(id, i); NX[i] = x; NY[i] = y;
+};
+let ech = '';
 {
   const rl = createInterface({ input: createReadStream(OPL), crlfDelay: Infinity });
   for await (const line of rl) {
@@ -28,22 +36,31 @@ const N = [], W = new Map(), R = [];
     const k = f[0][0], id = +f[0].slice(1);
     const get = (c) => { const x = f.find((y) => y[0] === c); return x ? x.slice(1) : ''; };
     if (k === 'n') {
+      const x = get('x'), y = get('y');
+      if (x && y) posNoeud(id, +x, +y);
       const t = get('T'); if (!t) continue;
       N.push({ type: 'node', id, tags: tagsOf(t), lon: +get('x'), lat: +get('y') });
     } else if (k === 'w') {
       const nodes = [], geometry = [];
       for (const r of get('N').split(',')) {
         if (!r) continue;
-        const m = r.match(/^n(\d+)x([-\d.]*)y([-\d.]*)$/); if (!m || !m[2]) continue;
-        nodes.push(+m[1]); geometry.push({ lon: +m[2], lat: +m[3] });
+        const m = r.match(/^n(\d+)(?:x([-\d.]*)y([-\d.]*))?$/); if (!m) continue;
+        const nid = +m[1];
+        if (m[2]) { nodes.push(nid); geometry.push({ lon: +m[2], lat: +m[3] }); continue; }
+        const j = NI.get(nid); if (j == null) continue;
+        nodes.push(nid); geometry.push({ lon: NX[j], lat: NY[j] });
       }
+      if (!ech) ech = line.slice(0, 200);
       W.set(id, { type: 'way', id, tags: tagsOf(get('T')), nodes, geometry });
     } else if (k === 'r') {
       const members = get('M').split(',').filter(Boolean).map((m) => { const at = m.indexOf('@'); return { type: m[0] === 'w' ? 'way' : m[0] === 'n' ? 'node' : 'relation', ref: +m.slice(1, at), role: dec(m.slice(at + 1)) }; });
       R.push({ type: 'relation', id, tags: tagsOf(get('T')), members });
     }
   }
-  journal(`OPL lu : ${N.length} nœuds étiquetés, ${W.size} chemins, ${R.length} relations`);
+  journal(`OPL lu : ${NI.size} nœuds dont ${N.length} étiquetés, ${W.size} chemins, ${R.length} relations`);
+  journal(`exemple de chemin : ${ech}`);
+  let vides = 0; for (const w of W.values()) if (!w.geometry.length) vides++;
+  journal(`chemins sans géométrie : ${vides}`);
 }
 for (const w of W.values()) if (w.geometry.length) {
   const g = w.geometry; let x = 0, y = 0; for (const p of g) { x += p.lon; y += p.lat; }
@@ -149,6 +166,8 @@ console.log('stations', stations.length);
 // 3. Adresses
 const ad = nwr().filter((e) => e.tags['addr:housenumber'] && e.tags['addr:street'] && elGE(e));
 journal(`adresses brutes : ${ad.length}`);
+// Sécurité : ne jamais écraser les bonnes données par des fichiers vides
+if (ad.length < 5000) { journal('trop peu d\'adresses, données non modifiées'); process.exit(1); }
 const comList = [], comIdx = new Map();
 const strList = [], strIdx = new Map();
 const seen = new Set();
