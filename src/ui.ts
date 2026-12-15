@@ -9,7 +9,7 @@ import { LIGNE, DEMANDES_PART } from './data/regles';
 import { centrerSur, dessinerMarques, vueCanton, suivre, onArretSuivi } from './carte';
 import { dire, initSon, couperVoix } from './son';
 import { PIPER, chargerPiper } from './piper';
-import { jouerSon, CHOIX_SONS } from './sons';
+import { jouerSon, CHOIX_SONS, tonaliteAttente } from './sons';
 import { SAVE, PERMANENTS, acheterPermanent } from './sauvegarde';
 import { COMPTE, connecter, connecterAvec, deconnecter, FOURNISSEURS } from './compte';
 import { METEOS, EVENEMENTS, DIFFICULTES } from './data/ambiance';
@@ -201,6 +201,7 @@ function saisieLigne(L: Ligne2) {
 }
 function renderLigne() {
   const e = $('#ligne');
+  tonaliteAttente(!!S.ligne && !S.ligne.log.length);
   if (!S.ligne) { e.className = ''; memo(e, ''); return; }
   e.className = 'on';
   const act = document.activeElement as HTMLInputElement | null, id = act && e.contains(act) ? act.id : '', pos = act?.selectionStart;

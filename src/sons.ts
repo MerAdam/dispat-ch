@@ -84,6 +84,18 @@ export const SONS: Record<string, { titre: string; aide: string; liste: Son[] }>
     { id: 'montee', nom: 'Alerte qui monte', desc: 'Deux glissés montants, façon alarme.', jouer: () => [0, 0.35].forEach((t) => note(900, t, 0.3, 0.07, 'sawtooth', 1800)) },
   ] },
 };
-/** Sons choisis par Pablo (15.12) : appel « Alarme de centrale », radio « Double bip montant », urgent « Triple bip aigu ». */
-export const CHOIX_SONS = { appel: 'centrale', radio: 'alternat', urgent: 'triple' };
+/** Sons choisis par Pablo (15.12) : appel C « Alarme de centrale », partenaire D « Tonalité française »,
+ *  radio E « Double bip montant doux », urgent F « Deux fois trois bips ». */
+export const CHOIX_SONS = { appel: 'centrale', partenaire: 'france', radio: 'alternat2', urgent: 'triple4' };
+/** Tonalité d'attente quand on appelle un partenaire (440 Hz, 1,5 s puis 3,5 s de silence), jusqu'à ce qu'il décroche. */
+let tonalite: { o: OscillatorNode; g: GainNode } | null = null;
+export function tonaliteAttente(on: boolean) {
+  if (!on) { if (tonalite) { try { tonalite.g.gain.cancelScheduledValues(0); tonalite.g.gain.value = 0; tonalite.o.stop(); } catch { /* déjà arrêtée */ } tonalite = null; } return; }
+  if (tonalite) return;
+  const a = ctx(), o = a.createOscillator(), g = a.createGain(), t0 = a.currentTime + 0.05;
+  o.frequency.value = 440; g.gain.value = 0;
+  for (let k = 0; k < 8; k++) { const t = t0 + k * 5; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.1, t + 0.02); g.gain.setValueAtTime(0.1, t + 1.48); g.gain.linearRampToValueAtTime(0, t + 1.5); }
+  o.connect(g).connect(a.destination); o.start(t0); o.stop(t0 + 40);
+  tonalite = { o, g };
+}
 export function jouerSon(cat: string, id: string) { SONS[cat]?.liste.find((s) => s.id === id)?.jouer(); }
