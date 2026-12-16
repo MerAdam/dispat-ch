@@ -119,7 +119,7 @@ export const SONS: Record<string, { titre: string; aide: string; liste: Son[] }>
 };
 /** Sons choisis par Pablo (15.12) : appel C « Alarme de centrale », partenaire D « Tonalité française »,
  *  radio E « Double bip montant doux », urgent F « Deux fois trois bips ». */
-export const CHOIX_SONS: Record<string, string> = { appel: 'centrale', partenaire: 'france', radio: 'alternat2', urgent: 'triple4', cta: '' };
+export const CHOIX_SONS: Record<string, string> = { appel: 'centrale', partenaire: 'france', radio: 'alternat2', urgent: 'triple4', cta: 'kssh2' };
 /** Tonalité d'attente quand on appelle un partenaire (440 Hz, 1,5 s puis 3,5 s de silence), jusqu'à ce qu'il décroche. */
 let tonalite: { o: OscillatorNode; g: GainNode } | null = null;
 export function tonaliteAttente(on: boolean) {
