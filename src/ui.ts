@@ -5,7 +5,7 @@ import {
   S, U, UL, eta, dur, mins, clock, pickCall, ask, propose, engage, closeNo, annulerInter, dureeInter, renfort, raccrocher, demarrer,
   encaisser, demanderIndice, questionsDispo, propice, agir, missing, besoin, aviser, aPrevenir, couverts, libre, libreDans, annulerMoyen, mettreEnAttente, acheter, ACHATS, ev, rattacher, intersProches, appelerPartenaire, rappelerAppelant, annulerMission, repondrePartenaire, finLigne, etapeLigne, type Ligne2, type Inter, type Appel, type Demande,
 } from './jeu';
-import { LIGNE, DEMANDES_PART } from './data/regles';
+import { LIGNE, DEMANDES_PART, CENTRALE } from './data/regles';
 import { centrerSur, dessinerMarques, vueCanton, suivre, onArretSuivi } from './carte';
 import { dire, initSon, couperVoix } from './son';
 import { PIPER, chargerPiper } from './piper';
@@ -86,7 +86,7 @@ function renderSuivi() {
 function renderRadio() {
   const L = S.radio[S.poste];
   $('#radio').innerHTML = L.length
-    ? L.map((r) => `<p class="${r.k || ''}"><time>${clock(r.t).slice(0, 5)}</time><b class="qui ${r.de === 'CTA' ? 'cta' : 'p' + r.p}" ${r.de !== 'CTA' ? `data-u-go="${r.de}"` : ''}>${esc(r.de === 'CTA' ? 'CTA ' + r.p : r.de)}</b><span>${esc(r.m)}</span></p>`).join('')
+    ? L.map((r) => `<p class="${r.k || ''}"><time>${clock(r.t).slice(0, 5)}</time><b class="qui ${r.de === 'CTA' ? 'cta' : 'p' + r.p}" ${r.de !== 'CTA' ? `data-u-go="${r.de}"` : ''}>${esc(r.de === 'CTA' ? CENTRALE[r.p as Poste] : r.de)}</b><span>${esc(r.m)}</span></p>`).join('')
     : '<p class="mute">Silence radio.</p>';
 }
 
@@ -231,7 +231,7 @@ function renderLigne() {
   }
   const ch = $('#lchat'); if (ch) ch.scrollTop = ch.scrollHeight;
 }
-const PREV: Record<string, string> = { '117': 'Prévenir la police', '144': 'Prévenir le 144', '118': 'Prévenir les pompiers', SIG: 'Prévenir les SIG', TPG: 'Prévenir les TPG', PRESSE: 'Prévenir le porte-parole', FAUNE: 'Prévenir le garde-faune' };
+const PREV: Record<string, string> = { '117': 'Prévenir la CECAL 117', '144': 'Prévenir la CASU 144', '118': 'Prévenir la CETA 118', SIG: 'Prévenir les SIG', TPG: 'Prévenir les TPG', PRESSE: 'Prévenir le porte-parole', FAUNE: 'Prévenir le garde-faune' };
 export function renderDemandes() {
   const L = S.demandes.filter((d) => d.I.p === S.poste);
   const e = $('#dem');

@@ -78,7 +78,7 @@ export const S = {
   radio: { '118': [], '144': [], '117': [] } as Record<Poste, MsgRadio[]>,
   next: { '118': 0, '144': 0, '117': 0 } as Record<Poste, number>,
   demandes: [] as Demande[],
-  /** Appel sortant vers un partenaire (CECAL, 144…). */
+  /** Appel sortant vers un partenaire (CECAL 117, CASU 144…). */
   ligne: null as null | Ligne2,
   /** Partenaires à appeler ensuite (cases « Aviser » cochées). */
   aAppeler: [] as { I: Inter; q: Partenaire; appelant?: string }[],
@@ -545,7 +545,7 @@ export function tickLigne() {
     ev.tout(); return;
   }
   tampon = [];
-  ditPart(L, `${LIGNE[L.q]}, j'écoute.`);
+  ditPart(L, L.q === '117' || L.q === '118' || L.q === '144' ? ACCUEIL[L.q] : `${LIGNE[L.q]}, j'écoute.`);
   questionPartenaire();
   const dit = tampon.join(' '); tampon = null;
   ev.voixLigne(dit, L.q);

@@ -106,7 +106,7 @@ export const SONS: Record<string, { titre: string; aide: string; liste: Son[] }>
     { id: 'trille', nom: 'Trille d\'alerte', desc: 'Deux notes aiguës qui alternent très vite.', jouer: () => { for (let i = 0; i < 10; i++) note(i % 2 ? 1800 : 1500, i * 0.05, 0.045, 0.07, 'square'); } },
     { id: 'montee', nom: 'Alerte qui monte', desc: 'Deux glissés montants, façon alarme.', jouer: () => [0, 0.35].forEach((t) => note(900, t, 0.3, 0.07, 'sawtooth', 1800)) },
   ] },
-  cta: { titre: 'Quand la CTA parle à la radio', aide: "Imitations de talkie : déclic de l'alternat, souffle coupé net, « kssht » de fin d'émission.", liste: [
+  cta: { titre: 'Quand la centrale parle à la radio', aide: "Imitations de talkie : déclic de l'alternat, souffle coupé net, « kssht » de fin d'émission.", liste: [
     { id: 'squelch', nom: 'Fin d’émission', desc: "Le « kssht » qu'on entend quand l'autre lâche le bouton.", jouer: () => talkie(0, 0.17, 0.12) },
     { id: 'kssh2', nom: 'Début et fin d’émission', desc: "Déclic + souffle à l'appui, puis « kssht » au relâchement.", jouer: () => { declic(0); talkie(0.005, 0.07, 0.1); talkie(0.75, 0.18, 0.12); } },
     { id: 'analogique', nom: 'Talkie analogique', desc: 'Déclic, souffle de fond pendant la transmission, quelques craquements, puis le « kssht ».', jouer: () => { declic(0); talkie(0.01, 0.75, 0.03, { crack: 8, dur: 1.2 }); talkie(0.76, 0.2, 0.12); } },
