@@ -9,23 +9,23 @@ export const VARIANTES: [Variante, string, string][] = [
   ['jour', 'Jour', 'Clair et chaud, pour jouer en journée.'],
 ];
 interface Palette {
-  fond: string; eau: string; eauLigne: string; parc: string; foret: string; zone: string; piste: string;
+  fond: string; eau: string; eauLigne: string; eauTexte: string; parc: string; foret: string; zone: string; piste: string;
   bati: string; batiMur: string; batiHaut: string; route: string; rue: string; secondaire: string; principale: string; autoroute: string;
   bord: string; rail: string; texte: string; texteHalo: string; texteRue: string; localite: string; numero: string; frontiere: string;
 }
 const P: Record<Variante, Palette> = {
   nuit: {
-    fond: '#121a21', eau: '#0d2636', eauLigne: '#123247', parc: '#14231b', foret: '#132019', zone: '#151e26', piste: '#1b242c',
+    fond: '#121a21', eau: '#0d2636', eauLigne: '#123247', eauTexte: '#5f8aa6', parc: '#14231b', foret: '#132019', zone: '#151e26', piste: '#1b242c',
     bati: '#1b242c', batiMur: '#1e2932', batiHaut: '#2a3641', route: '#222d36', rue: '#2b3742', secondaire: '#3a4855', principale: '#56636f', autoroute: '#b08440',
     bord: '#0c1217', rail: '#33404b', texte: '#a9b8c4', texteHalo: '#0b1116', texteRue: '#8796a3', localite: '#d6e0e8', numero: '#6c7c89', frontiere: '#55626e',
   },
   console: {
-    fond: '#07090c', eau: '#08161f', eauLigne: '#0c2230', parc: '#0a120e', foret: '#0a110d', zone: '#0a0e12', piste: '#10161b',
+    fond: '#07090c', eau: '#08161f', eauLigne: '#0c2230', eauTexte: '#4c7790', parc: '#0a120e', foret: '#0a110d', zone: '#0a0e12', piste: '#10161b',
     bati: '#0f151a', batiMur: '#121a20', batiHaut: '#1b252e', route: '#141c23', rue: '#1a2630', secondaire: '#24425a', principale: '#2f6585', autoroute: '#4aa3d4',
     bord: '#040608', rail: '#1f2a33', texte: '#7f98a8', texteHalo: '#05070a', texteRue: '#5f7888', localite: '#c4d6e2', numero: '#4f6676', frontiere: '#3d4c58',
   },
   jour: {
-    fond: '#ebe6dc', eau: '#a7c8dc', eauLigne: '#8fb6cf', parc: '#d3e0c4', foret: '#c3d6b2', zone: '#e4ded2', piste: '#d9d3c7',
+    fond: '#ebe6dc', eau: '#a7c8dc', eauLigne: '#8fb6cf', eauTexte: '#4e7c99', parc: '#d3e0c4', foret: '#c3d6b2', zone: '#e4ded2', piste: '#d9d3c7',
     bati: '#dbd4c7', batiMur: '#cbc2b1', batiHaut: '#e3ddd1', route: '#ffffff', rue: '#ffffff', secondaire: '#fdf3d6', principale: '#fbe3a3', autoroute: '#f1b86a',
     bord: '#c9c0b0', rail: '#b3aa9a', texte: '#4b4f53', texteHalo: '#f6f3ec', texteRue: '#5d6165', localite: '#2c3135', numero: '#8a8578', frontiere: '#9a8f7e',
   },
@@ -74,8 +74,9 @@ export function styleCarte(v: Variante, relief: boolean): StyleSpecification {
     id: 'bati-relief', type: 'fill-extrusion', source: 'omt', 'source-layer': 'building', minzoom: 14.5,
     paint: {
       'fill-extrusion-color': ['interpolate', ['linear'], ['coalesce', ['get', 'render_height'], 8], 0, c.batiMur, 40, c.batiHaut],
-      'fill-extrusion-height': ['interpolate', ['linear'], ['zoom'], 14.5, 0, 15.5, ['coalesce', ['get', 'render_height'], 8]],
-      'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
+      // Hauteurs exagérées (×2,5) : vue de dessus, sans ça les façades se voient à peine
+      'fill-extrusion-height': ['interpolate', ['linear'], ['zoom'], 14.5, 0, 16, ['*', 2.5, ['coalesce', ['get', 'render_height'], 8]]],
+      'fill-extrusion-base': ['*', 2.5, ['coalesce', ['get', 'render_min_height'], 0]],
       'fill-extrusion-opacity': 0.92,
     },
   });
@@ -87,7 +88,7 @@ export function styleCarte(v: Variante, relief: boolean): StyleSpecification {
       paint: { ...halo, 'text-color': c.texteRue } },
     { id: 'numeros', type: 'symbol', source: 'omt', 'source-layer': 'housenumber', minzoom: 17,
       layout: { 'text-field': ['get', 'housenumber'], 'text-font': F_R, 'text-size': 10 }, paint: { ...halo, 'text-color': c.numero } },
-    { id: 'noms-eau', type: 'symbol', source: 'omt', 'source-layer': 'water_name', layout: { 'text-field': ['get', 'name'], 'text-font': F_R, 'text-size': 12, 'text-letter-spacing': 0.2 }, paint: { ...halo, 'text-color': c.eauLigne } },
+    { id: 'noms-eau', type: 'symbol', source: 'omt', 'source-layer': 'water_name', filter: cls('lake', 'river', 'sea', 'ocean'), layout: { 'text-field': ['get', 'name'], 'text-font': F_R, 'text-size': 12, 'text-letter-spacing': 0.2 }, paint: { ...halo, 'text-color': c.eauTexte } },
     { id: 'quartiers', type: 'symbol', source: 'omt', 'source-layer': 'place', minzoom: 12.5, filter: cls('suburb', 'neighbourhood', 'quarter', 'hamlet'),
       layout: { 'text-field': ['get', 'name'], 'text-font': F_R, 'text-size': 11, 'text-transform': 'uppercase', 'text-letter-spacing': 0.12 }, paint: { ...halo, 'text-color': c.texteRue } },
     { id: 'localites', type: 'symbol', source: 'omt', 'source-layer': 'place', filter: cls('city', 'town', 'village'),
@@ -96,6 +97,7 @@ export function styleCarte(v: Variante, relief: boolean): StyleSpecification {
   );
   return {
     version: 8,
+    light: { anchor: 'viewport', color: '#ffffff', intensity: v === 'jour' ? 0.45 : 0.6, position: [1.2, 200, 35] },
     glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
     sources: { omt: { type: 'vector', url: 'https://tiles.openfreemap.org/planet', attribution: '© OpenFreeMap © OpenMapTiles © contributeurs OpenStreetMap' } },
     layers,
