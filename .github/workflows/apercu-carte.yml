@@ -11,6 +11,11 @@ on:
 permissions:
   contents: write
 
+# Une seule capture à la fois (deux pushes rapprochés se marchaient dessus)
+concurrency:
+  group: apercu-carte
+  cancel-in-progress: true
+
 jobs:
   apercu:
     runs-on: ubuntu-latest
@@ -33,5 +38,5 @@ jobs:
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git add public/apercu
           git commit -m "Aperçu des fonds de carte" || exit 0
-          git pull --no-rebase -q origin ${GITHUB_REF_NAME}
+          git pull --no-rebase -q -X ours origin ${GITHUB_REF_NAME}
           git push
