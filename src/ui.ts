@@ -2,7 +2,7 @@
 import { POSTES, MOTL, MOT, PARTS, PN, NAME, TY, PREC, isNul, fits, type Poste, type Partenaire } from './data/regles';
 import { fmtA, chercher, norm, G, type LngLat } from './data/lieux';
 import {
-  S, U, UL, eta, dur, mins, clock, pickCall, ask, propose, engage, closeNo, renfort, raccrocher, demarrer,
+  S, U, UL, eta, dur, mins, clock, pickCall, ask, propose, engage, closeNo, annulerInter, renfort, raccrocher, demarrer,
   encaisser, demanderIndice, questionsDispo, agir, missing, besoin, aviser, aPrevenir, couverts, libre, libreDans, annulerMoyen, mettreEnAttente, acheter, ACHATS, ev, rattacher, intersProches, appelerPartenaire, rappelerAppelant, annulerMission, repondrePartenaire, finLigne, etapeLigne, type Ligne2, type Inter, type Appel, type Demande,
 } from './jeu';
 import { LIGNE, DEMANDES_PART } from './data/regles';
@@ -115,12 +115,20 @@ let aideOuverte = false;
 function aideHTML(c: Appel) {
   return `<div class="aide">${c.indice ? `<p class="info">Indice : ${isNul(c.tpl.m) ? 'clôturer sans suite' : `« ${esc(MOT[c.tpl.m].l)} »`}</p>` : `<button class="mini" id="indice">Indice sur le motif (−5 pts)</button>`}</div>`;
 }
+/** Annuler une intervention : on choisit d'abord la raison. */
+let annulOuvert: number | null = null;
+function annulHTML(I: Inter) {
+  return `<div class="annulI">${annulOuvert === I.id
+    ? `<span>Raison de l'annulation :</span><button class="annul" data-ican="${I.id}" data-r="canular">Canular</button><button class="annul" data-ican="${I.id}" data-r="autre">Autre</button><button class="mini" data-icanx>Retour</button>`
+    : `<button class="annul" data-icano="${I.id}">Annuler l'intervention</button>`}</div>`;
+}
 function ficheHTML(c: Appel) {
   const p = c.p;
   if (c.engaged) {
     const I = S.inters.find((I) => I.id === c.engaged)!;
     return `<h3>Fiche</h3><dl><dt>Adresse</dt><dd class="ok">✓ ${esc(fmtA(I.ch))}</dd><dt>Motif</dt><dd>${esc(MOT[I.c.motif].l)}${I.c.prec ? ', ' + esc(I.c.prec) : ''}</dd>${infosHTML(c)}<dt>Départ</dt><dd>${I.units.join(', ')}</dd></dl>
-      <p class="info">${c.attache != null ? 'Appel rattaché.' : 'Départ engagé.'}${c.rassure ? '' : ' Dites à l\'appelant que les secours arrivent.'} Vous pouvez encore poser des questions, puis raccrocher.</p>
+      ${c.revele ? '<p class="warnbox">L\'appelant a raccroché en riant.</p>' : `<p class="info">${c.attache != null ? 'Appel rattaché.' : 'Départ engagé.'}${c.rassure ? '' : ' Dites à l\'appelant que les secours arrivent.'} Vous pouvez encore poser des questions, puis raccrocher.</p>`}
+      ${I.st === 'run' && c.attache == null ? annulHTML(I) : ''}
       <button class="go" id="racc2">Raccrocher</button>`;
   }
   const adr = c.addrSel
@@ -143,7 +151,7 @@ function ficheHTML(c: Appel) {
   const prec = c.motif && PREC[c.motif]
     ? `<div class="prec"><span>Précision</span>${PREC[c.motif].map((x) => `<button class="${c.prec === x ? 'on' : ''}" data-prec="${esc(x)}">${esc(x)}</button>`).join('')}</div>` : '';
   return `<h3 class="fh">Fiche <button class="mini aideb${aideOuverte ? ' on' : ''}" id="aide" aria-expanded="${aideOuverte}">? Aide</button></h3>${aideOuverte ? aideHTML(c) : ''}${c.rappel ? '<p class="warnbox">Rappel : l\'appelant dit avoir déjà appelé.</p>' : ''}<dl><dt>Adresse</dt>${adr}${infosHTML(c)}</dl>${ratt}<h3>Motif</h3>${motifHTML(c)}${prec}${dep}
-    <button class="sans" id="nul">✕ Clore sans suite <small>(faux appel, erreur, simple renseignement…)</small></button>`;
+    <div class="clore"><span>Clore sans engager :</span><button class="sans" id="nulc">Canular</button><button class="sans" id="nul">Autre <small>(faux appel, erreur, renseignement…)</small></button></div>`;
 }
 
 /** Types réclamés sans aucun moyen libre : le prochain qui se libère, à réserver. */
@@ -217,7 +225,7 @@ function renderLigne() {
   }
   const ch = $('#lchat'); if (ch) ch.scrollTop = ch.scrollHeight;
 }
-const PREV: Record<string, string> = { '117': 'Prévenir la police', '144': 'Prévenir le 144', '118': 'Prévenir les pompiers', SIG: 'Prévenir les SIG', TPG: 'Prévenir les TPG', PRESSE: 'Prévenir le porte-parole' };
+const PREV: Record<string, string> = { '117': 'Prévenir la police', '144': 'Prévenir le 144', '118': 'Prévenir les pompiers', SIG: 'Prévenir les SIG', TPG: 'Prévenir les TPG', PRESSE: 'Prévenir le porte-parole', FAUNE: 'Prévenir le garde-faune' };
 export function renderDemandes() {
   const L = S.demandes.filter((d) => d.I.p === S.poste);
   const e = $('#dem');
@@ -245,7 +253,7 @@ function detailHTML(I: Inter) {
       <dt>Avisés</dt><dd>${I.parts.map((q) => PN[q]).join(', ') || '—'}</dd><dt>État</dt><dd>${dyn('st' + I.id, I.st === 'run' ? status(I) : 'Terminée')}</dd></dl>
       <h3>Moyens engagés</h3><div class="mvs">${I.units.map((id) => { const u = U[id]; return `<div class="mv det"><span class="tag p${u.po}">${u.t}</span><span>${u.id} <small>${esc(u.b.name)}</small></span><i>${dyn('m' + u.id, etatMoyen(u, I))}</i><button class="mini" data-suivre="${u.id}">${S.suivi === u.id ? 'Suivi' : 'Suivre'}</button>${u.I === I.id && u.st === 'route' ? `<button class="mini annul" data-annul="${u.id}" title="Annuler (−5 pts)">Annuler</button>` : ''}</div>`; }).join('')}
       ${UL.filter((u) => u.apres === I.id).map((u) => `<div class="mv det"><span class="tag p${u.po}">${u.t}</span><span>${u.id} <small>en attente, fin de mission en cours</small></span><i>${dyn('lib' + u.id, '~' + mins(libreDans(u)))}</i><button class="mini annul" data-annul="${u.id}">Retirer</button></div>`).join('')}</div>
-      ${I.st === 'run' ? `<button class="go" data-rf="${I.id}">Renforcer</button>` : ''}</div></div>`;
+      ${I.st === 'run' ? `<button class="go" data-rf="${I.id}">Renforcer</button>${annulHTML(I)}` : ''}</div></div>`;
 }
 
 /** Fenêtre du détail d'intervention ou du renfort (à côté de l'appel, pas à sa place). */
@@ -327,7 +335,7 @@ export function brancherUI() {
   // Vitesse et intonation suivent l'état de l'appelant : un paniqué parle vite et de façon heurtée
   ev.voix = (t, c) => { if (S.voice) dire(t, c.pitch, c.rate, c.voix, { genre: c.genre, variation: 1 + 0.2 * c.stress }); };
   ev.silence = couperVoix;
-  ev.voixLigne = (t, q) => { if (S.voice) dire(t, 1, 1.05, { '117': 0.15, '144': 0.35, '118': 0.55, SIG: 0.75, TPG: 0.9, PRESSE: 0.45 }[q]); };
+  ev.voixLigne = (t, q) => { if (S.voice) dire(t, 1, 1.05, { '117': 0.15, '144': 0.35, '118': 0.55, SIG: 0.75, TPG: 0.9, PRESSE: 0.45, FAUNE: 0.65 }[q]); };
   $('#res').addEventListener('click', (e) => {
     const t = e.target as HTMLElement;
     const b = t.closest<HTMLElement>('[data-buy]'); if (b) { acheter(b.dataset.buy!); return; }
@@ -375,6 +383,11 @@ export function brancherUI() {
     if (bid === 'indice') { demanderIndice(); return; }
     if (bid === 'eng') engage();
     if (bid === 'nul') closeNo();
+    if (bid === 'nulc') closeNo('canular');
+    const ico = t.closest<HTMLElement>('[data-icano]'); if (ico) { annulOuvert = +ico.dataset.icano!; renderWin(); renderDet(); return; }
+    if (t.closest('[data-icanx]')) { annulOuvert = null; renderWin(); renderDet(); return; }
+    const ica = t.closest<HTMLElement>('[data-ican]');
+    if (ica) { const I = S.inters.find((I) => I.id === +ica.dataset.ican!); annulOuvert = null; if (I) annulerInter(I, ica.dataset.r as 'canular' | 'autre'); renderWin(); renderDet(); return; }
     if (bid === 'racc' || bid === 'racc2') raccrocher();
     if (bid === 'red') { S.reduit = !S.reduit; renderWin(); }
     if (bid === 'rfx') { S.reinf = null; renderAll(); }

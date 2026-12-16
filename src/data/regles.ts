@@ -73,6 +73,7 @@ const MOT_SRC: Record<Poste, [string, string, Record<string, number>, number, st
     ['arme', 'Personne armée menaçante', { BRI: 1, PAT: 2 }, 15, 'arme couteau pistolet menace'],
     ['ctr', 'Véhicule à contresens', { MOTO: 1, PAT: 1 }, 10, 'contresens autoroute circulation'],
     ['susp', 'Individu suspect', { PAT: 1 }, 8, 'suspect rode individu louche'],
+    ['gib', 'Collision avec du gibier', { PAT: 1 }, 10, 'gibier chevreuil sanglier cerf renard percute collision animal garde faune'],
     ['const', 'Constat', { PM: 1 }, 8, 'constat litige accrochage parti fuite refuse tiers'],
     ['indes', 'Indésirable', { PM: 1 }, 8, 'indesirable alcoolise perturbateur mendiant faire descendre sortir client'],
     ['fuite', 'Délit de fuite', { PAT: 1 }, 10, 'delit fuite accident parti renverse plaque'],
@@ -98,6 +99,7 @@ export const PREC: Record<string, string[]> = {
   inc: [...VEH, 'PL seul', 'PL / 2 roues', 'PL / piéton'], avp: VEH, accm: VEH,
   anim: ['Chute dans l\'eau', 'Noyade', 'Sur un arbre'],
   const: ['Litige', 'Fuite'],
+  gib: ['Animal mort', 'Animal blessé', 'Bus ou tram impliqué'],
   indes: ['Transports publics', 'Commerce'],
   f_veh: ['Voiture', 'Poids lourd', 'Bus', 'Deux-roues'],
   f_app: ['Cuisine', 'Chambre ou salon', "Cage d'escalier", 'Cave', 'Balcon', 'Autre', 'Inconnu'],
@@ -164,6 +166,7 @@ export const QM: Record<string, Record<string, string[]>> = {
   ctr: { desc: ['Quel type de véhicule ? Quelle couleur ?'] },
   excv: { desc: ['Quel type de véhicule ? Vous avez la plaque ?'] },
   fuite: { desc: ['Vous avez la plaque ou la description du véhicule ?'] },
+  gib: { desc: ['Quel animal ? Il est encore sur la route ?', "C'était quel animal ? Où est-il maintenant ?"] },
   const: { desc: ["Vous avez la plaque ou la description de l'autre véhicule ?", "Pouvez-vous décrire l'autre conducteur ?"] },
   indes: { desc: ['Pouvez-vous décrire la personne ?', 'À quoi ressemble cette personne ?'] },
   escr: { desc: ['Pouvez-vous décrire la personne qui doit venir ?'] },
@@ -172,7 +175,7 @@ export const QM: Record<string, Record<string, string[]>> = {
   accou: { cons: ['Elle est consciente ? Elle respire bien ?'], age: ['Quel âge a-t-elle ? Premier bébé ?'] },
 };
 /** Questions qui n'ont pas de sens pour ce motif. */
-export const QCACHE: Record<string, string[]> = { disp: ['arme'], tap: ['arme'], accm: ['arme'], ctr: ['arme'], const: ['arme'], excv: ['arme'], fuite: ['arme'], escr: ['arme'], n117: ['arme'], susp: [] };
+export const QCACHE: Record<string, string[]> = { disp: ['arme'], tap: ['arme'], accm: ['arme'], ctr: ['arme'], const: ['arme'], gib: ['arme'], excv: ['arme'], fuite: ['arme'], escr: ['arme'], n117: ['arme'], susp: [] };
 /** Information indispensable : si on ne l'a pas demandée, les équipes la réclament. */
 export const REQ: Record<string, string> = {
   disp: 'desc', volar: 'desc', camb: 'desc', agrt: 'desc', susp: 'desc', fuite: 'desc', stup: 'desc', arme: 'arme', viod: 'arme',
@@ -187,7 +190,7 @@ export const INFO_DEM: Record<string, string> = {
 };
 /** Motifs où l'appelant n'a aucune raison de paniquer. */
 export const CALMES = ['n118', 'n144', 'n117', 'const', 'indes', 'etal', 'vand', 'tap', 'accm', 'ivre', 'susp', 'hydro', 'alarm', 'fumee', 'anim', 'arbre', 'f_pou'];
-export type Partenaire = Poste | 'SIG' | 'TPG' | 'PRESSE';
+export type Partenaire = Poste | 'SIG' | 'TPG' | 'PRESSE' | 'FAUNE';
 /** Phrase d'accueil de l'opérateur. */
 export const ACCUEIL: Record<Poste, string> = { '118': "118 pompiers, j'écoute ?", '144': "144 urgences sanitaires, j'écoute ?", '117': "Police, 117, j'écoute ?" };
 /** Ce que dit l'appelant quand on ne fait rien. */
@@ -222,6 +225,10 @@ export const RAPPEL_CONF = [
   (m: string, L: string) => `Oui, bonjour, j'ai appelé tout à l'heure pour ${m}, ${L}. On m'a raccroché au nez, vous avez envoyé quelqu'un ou pas ?`,
   (m: string, L: string) => `Allô ? C'est pour ${m}, ${L}. Je ne sais pas si vous avez envoyé quelqu'un, personne ne m'a rien dit !`,
 ];
+/** Le canular se dévoile. */
+export const RIRES = ["(éclate de rire) Hahaha ! Je vous ai bien eu ! C'était une blague !", "(on entend des rires derrière) Ha ha… non mais c'est bon, c'est pour rire !", "(pouffe de rire) Pfff… désolé, c'est mon pote qui m'a lancé un défi ! (rires)", "(rires) Bon, en vrai il n'y a rien du tout, c'était pour voir ! Allez, salut !"];
+/** Petits indices glissés dans les réponses d'un canular (sauf en difficile). */
+export const INDICES_CANULAR = ["(on entend quelqu'un pouffer de rire derrière)", '(chuchotements et petits rires en fond)', '(il a du mal à garder son sérieux)', "(quelqu'un dit « arrête, t'es trop con » derrière)"];
 export const ATTENTE_FIN = 'Euh… je peux raccrocher, maintenant ?';
 
 /** Ce qu'un partenaire doit savoir quand on le prévient (bonne réponse et leurres). */
@@ -230,6 +237,7 @@ export const DEMANDES_PART: Record<Partenaire, string[]> = {
   '144': ['Blessé à prendre en charge', 'Personne intoxiquée par la fumée', 'Personne en arrêt cardiaque', 'Personne en malaise'],
   '118': ['Désincarcération', 'Feu à éteindre', 'Ouverture de porte', 'Sauvetage d\'animal'],
   SIG: ['Coupure du gaz', "Coupure de l'eau", "Coupure de l'électricité"],
+  FAUNE: ['Gibier percuté à prendre en charge', 'Animal domestique égaré', 'Nid de guêpes à détruire'],
   PRESSE: ["Intervention d'envergure, journalistes sur place", 'Simple information, rien à communiquer', "Demande d'interview d'un témoin"],
   TPG: ['Route fermée, dévier les lignes', 'Véhicule immobilisé, ligne interrompue', 'Arrêt à déplacer provisoirement', 'Retards à prévoir, route ouverte', 'Passagers à transborder dans un autre véhicule', 'Avis de recherche à diffuser aux conducteurs'],
 };
@@ -249,13 +257,14 @@ export const BESOIN_PART: Record<string, Partial<Record<Partenaire, string>>> = 
   arbre: { '117': 'Circulation et constat' },
   f_veh: { '117': 'Circulation et constat' },
   disp: { '118': 'Ouverture de porte' },
+  gib: { FAUNE: 'Gibier percuté à prendre en charge' },
 };
 /** Motifs qui ferment la route : s'il y a des lignes TPG tout près, il faut les prévenir. */
 export const FERME_ROUTE = ['inc', 'avp', 'arbre', 'hydro', 'f_veh', 'accm'];
-export const LIGNE: Record<Partenaire, string> = { '117': 'CECAL police', '144': 'Centrale 144', '118': 'CTA 118 pompiers', SIG: 'Piquet SIG', TPG: 'Centrale de régulation TPG', PRESSE: 'Porte-parole de piquet' };
+export const LIGNE: Record<Partenaire, string> = { '117': 'CECAL police', '144': 'Centrale 144', '118': 'CTA 118 pompiers', SIG: 'Piquet SIG', TPG: 'Centrale de régulation TPG', PRESSE: 'Porte-parole de piquet', FAUNE: 'Garde-faune de piquet' };
 
-export const PARTS: Record<Poste, Partenaire[]> = { '118': ['144', '117', 'SIG', 'TPG'], '144': ['118', '117', 'TPG'], '117': ['118', '144', 'TPG'] };
-export const PN: Record<Partenaire, string> = { '118': 'Pompiers 118', '144': 'Sanitaire 144', '117': 'Police 117', SIG: 'SIG, gaz et eau', TPG: 'TPG', PRESSE: 'Porte-parole' };
+export const PARTS: Record<Poste, Partenaire[]> = { '118': ['144', '117', 'SIG', 'TPG'], '144': ['118', '117', 'TPG'], '117': ['118', '144', 'TPG', 'FAUNE'] };
+export const PN: Record<Partenaire, string> = { '118': 'Pompiers 118', '144': 'Sanitaire 144', '117': 'Police 117', SIG: 'SIG, gaz et eau', TPG: 'TPG', PRESSE: 'Porte-parole', FAUNE: 'Garde-faune' };
 export const NAME: Record<Poste, string> = { '118': 'Pompiers', '144': 'Sanitaire', '117': 'Police' };
 
 /** Où peut avoir lieu l'appel : u = zone urbaine, r = campagne, hw = autoroute. */
@@ -283,6 +292,8 @@ export interface Scenario {
   /** L'appelant est lui-même la personne concernée (on lui dit « vous »). */
   moi?: boolean;
   xf?: boolean;
+  /** Canular : l'appel a l'air vrai, puis l'appelant finit par rire (plus ou moins vite selon la difficulté). */
+  canular?: boolean;
   /** Moyens en plus du départ-type, que l'appel justifie (ex. maître-chien si les auteurs se cachent). */
   plus?: Record<string, number>;
   /** Poids de base au tirage (1 par défaut, plus petit = plus rare). */

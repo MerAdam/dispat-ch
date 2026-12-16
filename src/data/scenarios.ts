@@ -117,6 +117,11 @@ export const SCEN: Record<Poste, Scenario[]> = {
       a: { quoi: ["Il a été emporté par le courant, il ne nage plus qu'à peine.", "Il est pris dans des branches sous l'eau."], vict: ["Non, mais son maître est au bord, il veut plonger.", 'Non, personne.'], det: ['Il ne reste que sa tête qui dépasse.', "On n'arrive pas à l'atteindre avec un bâton."] } },
     { m: 'anim', pool: 'u', prec: "Chute dans l'eau", stress: 0, o: (L) => `Bonjour, un chat est tombé dans le bassin de la fontaine du parc, ${L}, il ne peut pas sortir.`,
       a: { quoi: ['Les bords sont lisses, il glisse à chaque fois.', "Il nage en rond et il s'accroche au bord."], vict: NON, det: ["Il fatigue.", "L'eau est froide."] } },
+    // Canulars : l'appel a l'air vrai, puis l'appelant craque (15.12)
+    { m: 'f_app', pool: 'u', canular: true, w: 0.7, prec: 'Chambre ou salon', stress: 1, o: (L) => `Au secours, il y a le feu dans l'appartement du dessous, ${L} ! Ça fume de partout !`,
+      a: { quoi: ['Il y a de la fumée qui sort par la fenêtre du salon.', "Ça sent super fort le brûlé, on voit des flammes."], vict: ["Je crois que les voisins sont dedans.", "Je sais pas, j'ai pas vu."], det: ['La fumée monte vers chez moi.', "C'est au deuxième, la fenêtre de gauche."] } },
+    { m: 'asc', pool: 'u', canular: true, w: 0.7, o: (L) => `Allô ? Je suis bloqué dans l'ascenseur, ${L}, ça fait vingt minutes.`,
+      a: { quoi: ["Il s'est arrêté entre deux étages, la porte ne s'ouvre plus.", "Il a fait un gros bruit et il s'est arrêté."], vict: ['Non, ça va, mais je commence à avoir chaud.', "Non, je suis tout seul."], det: ["J'ai appuyé sur le bouton d'alarme, rien ne se passe.", 'La lumière clignote.'] } },
   ],
   '144': [
     { m: 'acr', pool: 'u', stress: 2, o: (L) => `Mon mari s'est effondré, il ne respire plus ! ${L} !`,
@@ -209,6 +214,11 @@ export const SCEN: Record<Poste, Scenario[]> = {
       a: { quoi: ["Il a pris des pilules, il est très agité et il transpire.", "Il a fumé et il s'est effondré, il tremble."], cons: ['Il est conscient mais il ne dit que des choses bizarres.', 'Il respire vite, il ne répond presque plus.'], age: ['21 ans.', '19 ans.'] } },
     { m: 'plaie', pool: 'u', prec: 'Brûlure', stress: 1, o: (L) => `Mon fils s'est renversé de l'eau bouillante dessus, ${L} !`,
       a: { quoi: ["Il a tiré sur la casserole, ça lui est tombé sur le torse.", "C'est la bouilloire, sur le bras et le ventre."], cons: ['Il hurle, il est conscient.', 'Il pleure, la peau fait des cloques.'], age: ['3 ans.', '5 ans.'] } },
+    // Canulars
+    { m: 'acr', pool: 'u', canular: true, w: 0.7, stress: 1, o: (L) => `Vite, mon grand-père ne respire plus, ${L} !`,
+      a: { quoi: ["Il est tombé d'un coup dans le salon.", "Il était sur le canapé et il ne bouge plus."], cons: ["Il ne répond pas, je crois qu'il respire plus.", 'Il a les yeux fermés, il ne bouge pas.'], age: ['Il a genre 80 ans.', '85 ans.'] } },
+    { m: 'mal', pool: 'u', canular: true, w: 0.7, prec: 'Voie publique', o: (L) => `Il y a un homme qui est par terre devant le collège, ${L}. Il ne bouge plus.`,
+      a: { quoi: ["Il est tombé d'un coup sur le trottoir.", 'Il est allongé, il a fait un malaise je crois.'], cons: ['Il a les yeux ouverts mais il ne parle pas.', "Je sais pas, j'ose pas m'approcher."], age: ['Un vieux, genre 70 ans.', 'Je sais pas, la cinquantaine.'] } },
   ],
   '117': [
     { m: 'camb', pool: 'u', stress: 1, plus: { CHIEN: 1 }, o: (L) => `(chuchote) Il y a quelqu'un qui essaie d'entrer chez mes voisins par la fenêtre, ${L} !`,
@@ -345,5 +355,22 @@ export const SCEN: Record<Poste, Scenario[]> = {
       a: { quoi: ["Il va de table en table, il embête les clients.", "Il ne veut pas payer et il ne veut pas partir."], arme: ['Non.', 'Non, pas que je voie.'], desc: ['Un homme de 40 ans, chemise blanche.', 'Un grand, barbu, veste en jean.'] } },
     { m: 'fuite', pool: 'u', lieu: 'axe', stress: 2, o: (L) => `Une voiture vient de renverser un piéton et elle s'est enfuie, ${L} !`,
       a: { quoi: ["Elle n'a même pas freiné, la personne est par terre.", "Il a ralenti, il a regardé, et il est reparti."], arme: ['Non.', 'Non !'], desc: ['Une voiture grise, le pare-brise est fissuré.', 'Une petite voiture rouge, plaques françaises.'] } },
+    // Canulars
+    { m: 'camb', pool: 'u', canular: true, w: 0.7, stress: 1, o: (L) => `(chuchote) Il y a des voleurs chez mon voisin, ${L}, je les entends !`,
+      a: { quoi: ["J'entends des bruits de verre et des gens qui parlent.", 'Ils sont entrés par le balcon, je crois.'], arme: ['Je sais pas, peut-être.', "J'ai pas vu."], desc: ['Deux types en noir.', 'Je les ai pas bien vus, il fait nuit.'] } },
+    { m: 'arme', pool: 'u', canular: true, w: 0.6, stress: 1, o: (L) => `Il y a un homme avec un fusil dans le parc, ${L} ! Il vise les gens !`,
+      a: { quoi: ["Il se promène avec un grand fusil et il le pointe sur les passants.", 'Il crie des trucs et il a une arme.'], arme: ['Oui, un gros fusil noir.', 'Oui, une arme, je la vois bien.'], desc: ['Un grand mec avec un manteau noir.', 'Un homme chauve, la quarantaine.'] } },
+    { m: 'bag', pool: 'u', canular: true, w: 0.6, prec: 'Rue', o: (L) => `Il y a une énorme bagarre dans la rue, ${L}, ils sont au moins dix !`,
+      a: { quoi: ['Ils se tapent dessus au milieu de la route.', "Ça se bat de partout, il y en a un par terre."], arme: ["Je crois qu'il y en a un qui a un couteau.", 'Des bâtons, peut-être.'], desc: ['Des jeunes, en survêtement.', "Des grands, je sais pas, ils sont plein."] } },
+    // Collisions avec du gibier : prévenir le garde-faune
+    { m: 'gib', pool: 'r', lieu: 'axe', prec: 'Animal mort', pa: ['FAUNE'], moi: true, stress: 0, o: (L) => `Bonsoir, je viens de percuter un chevreuil, ${L}. Il est mort au milieu de la route.`,
+      a: { quoi: ["Il a traversé d'un coup, je n'ai pas pu l'éviter.", "Il a sauté de la forêt, je l'ai pris de plein fouet."], desc: ["Un chevreuil, il est sur ma voie, ça gêne la circulation.", 'Un gros chevreuil, il ne bouge plus.'], arme: 'Non.' } },
+    { m: 'gib', pool: 'r', lieu: 'axe', prec: 'Animal blessé', pa: ['FAUNE'], moi: true, o: (L) => `J'ai tapé un sanglier, ${L}. Il est reparti dans les bois, il boitait.`,
+      a: { quoi: ["Il est sorti du champ, j'ai freiné mais je l'ai touché.", "Ma voiture est abîmée à l'avant, lui il est parti en boitant."], desc: ["Un gros sanglier, il est parti vers la forêt, à droite de la route.", "Je pense qu'il saigne, il y a du sang sur la route."], arme: 'Non.' } },
+    { m: 'gib', pool: 'hw', prec: 'Animal mort', pa: ['FAUNE'], o: (L) => `Il y a un renard mort sur l'autoroute, ${L}, une voiture vient de le percuter.`,
+      a: { quoi: ['La voiture devant moi l\'a heurté, elle s\'est arrêtée sur la bande d\'arrêt d\'urgence.', "Les voitures font des écarts pour l'éviter."], desc: ['Un renard, sur la voie de droite.', "C'est un renard, il est sur la voie de droite."], arme: 'Non.' } },
+    { m: 'gib', pool: 'r', tpg: true, prec: 'Bus ou tram impliqué', pa: ['FAUNE'],
+      o: (_L, X) => `Régulation TPG. Le bus de la ligne ${X.ligne}, véhicule ${X.vehicule}, a percuté un chevreuil près de l'arrêt ${X.arret}.`,
+      a: { quoi: ["Le chevreuil a traversé devant le bus, le conducteur n'a pas pu freiner.", 'Le bus a le pare-choc enfoncé, les passagers vont bien.'], desc: ["L'animal est blessé sur le bas-côté, il ne se relève pas.", 'Le chevreuil est mort devant le bus.'], arme: "Pas d'arme, non." } },
   ],
 };

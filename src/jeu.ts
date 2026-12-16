@@ -1,5 +1,5 @@
 // Moteur du jeu : appels, engagements, déplacements, interventions, score.
-import { POSTES, TY, MOT, SCEN, PN, fits, isNul, MINOR, QS, ACCUEIL, IMPATIENCE, RASSURER, REPONSE_OK, REPONSE_DEGEN, ATTENTE_ENGAGE, ATTENTE_FIN, CALMER, QV, QTU, QVO, QMOI, QM, QCACHE, REQ, INFO_DEM, CALMES, CALME_OK, CALME_KO, PANIQUE, RAPPEL_CONF, PREC, FERME_ROUTE, type Poste, type Partenaire, type Scenario, type LieuX } from './data/regles';
+import { POSTES, TY, MOT, SCEN, PN, fits, isNul, MINOR, QS, ACCUEIL, IMPATIENCE, RASSURER, REPONSE_OK, REPONSE_DEGEN, ATTENTE_ENGAGE, ATTENTE_FIN, CALMER, QV, QTU, QVO, QMOI, QM, QCACHE, REQ, INFO_DEM, CALMES, CALME_OK, CALME_KO, PANIQUE, RAPPEL_CONF, PREC, FERME_ROUTE, RIRES, INDICES_CANULAR, type Poste, type Partenaire, type Scenario, type LieuX } from './data/regles';
 import { G, adresseAuHasard, adresseProche, lieuX, fmtA, arretAuHasard, arretProche, type Adresse, type Base, type LngLat } from './data/lieux';
 import { SAVE, sauver } from './sauvegarde';
 import { METEOS, EVENEMENTS, DIFFICULTES, meteoAuHasard, heureBoost, type Meteo, type Evenement } from './data/ambiance';
@@ -24,6 +24,7 @@ export interface Ligne { w: 'c' | 'o' | 'i'; t: string }
 export interface Appel {
   id: number; p: Poste; tpl: Scenario; addr: Adresse; ring: number; pick?: number; log: Ligne[];
   asked: Set<string>; addrSel: Adresse | null; adrTxt?: string; motTxt?: string; motif: string; sel: Set<string>; selKey: string;
+  /** Canular dévoilé : l'appelant a raccroché en riant. */ revele?: boolean; indiceDonne?: boolean;
   parts: Set<Partenaire>; /** Moyens indisponibles réservés : ils partiront dès qu'ils seront libres. */ att: Set<string>; pitch: number; rate: number; open: string;
   vague: boolean; engaged?: number; calme: number; nag: number; added: string[];
   tel?: string; infos: string[]; rassure: boolean;
@@ -51,7 +52,7 @@ export interface Appel {
 }
 export interface Inter {
   id: number; p: Poste; c: Appel; target: LngLat; ch: Adresse; units: string[]; parts: Partenaire[];
-  t0: number; pen: { addr?: number; miss?: number; part?: number; nul?: number; rappel?: number; ligne?: number; conf?: number; annul?: number; info?: number; infoKo?: number; annulee?: number }; infoA?: number; rappele?: boolean; confA?: number; pa: Partenaire[]; /** Le 144 n'était pas requis à l'engagement (aucun blessé signalé) : l'équipe sur place pourra le demander. */ pa144?: boolean; st: 'run' | 'fini'; arr?: boolean; tw?: number; chef?: string; extra?: Record<string, number>; rappelA?: number;
+  t0: number; pen: { addr?: number; miss?: number; part?: number; nul?: number; rappel?: number; ligne?: number; conf?: number; annul?: number; info?: number; infoKo?: number; annulee?: number }; infoA?: number; rappele?: boolean; confA?: number; pa: Partenaire[]; /** Le 144 n'était pas requis à l'engagement (aucun blessé signalé) : l'équipe sur place pourra le demander. */ pa144?: boolean; st: 'run' | 'fini'; arr?: boolean; tw?: number; chef?: string; extra?: Record<string, number>; rappelA?: number; /** Intervention annulée par l'opérateur, avec sa raison. */ annulR?: 'canular' | 'autre'; /** Canular sur place : levée automatique du dispositif. */ canA?: number;
 }
 /** Demande d'un chef d'intervention (fenêtre « Renforts »). */
 export interface Demande { id: number; I: Inter; type: 'moyens' | 'part' | 'info'; info?: string; q?: Partenaire; texte: string; t: number }
@@ -236,7 +237,17 @@ export function pickCall(id: number) {
   ev.voix(c.open, c); ev.tout();
 }
 /** Questions à proposer maintenant : elles s'enchaînent selon l'appel. */
+/** 0 facile, 1 normal, 2 difficile. */
+const niveau = () => (S.diff < 1 ? 0 : S.diff > 1 ? 2 : 1);
+/** L'auteur du canular éclate de rire et raccroche. */
+function devoiler(c: Appel, avant = '') {
+  const t = pick1(RIRES);
+  c.revele = true;
+  c.log.push({ w: 'c', t }, { w: 'i', t: c.engaged ? "L'appelant a raccroché en riant : c'est un canular. Annule l'intervention (raison « Canular »)." : "L'appelant a raccroché en riant : c'est un canular. Clos l'appel (raison « Canular »)." });
+  ev.voix((avant ? avant + ' ' : '') + t, c);
+}
 export function questionsDispo(c: Appel): [string, string][] {
+  if (c.revele) return [];
   const extra: [string, string][] = c.stress > 0 ? [['calmer', c.ql.calmer]] : [];
   if (c.engaged && !c.rassure) extra.push(['rassure', c.ql.rassure]);
   return extra.concat(QS[c.p].map(([q]): [string, string] => [q, c.ql[q]]).filter(([q]) => {
@@ -250,7 +261,7 @@ export function questionsDispo(c: Appel): [string, string][] {
 /** L'opérateur a agi : l'appelant se calme. */
 export const agir = (c: Appel | null | undefined) => { if (c) { c.calme = 0; } };
 export function ask(q: string) {
-  const c = S.A[S.poste]; if (!c || c.asked.has(q)) return;
+  const c = S.A[S.poste]; if (!c || c.asked.has(q) || c.revele) return;
   agir(c); c.nag = 0;
   if (q === 'calmer') {
     const ok = Math.random() < (c.stress >= 2 ? 0.6 : 0.85);
@@ -261,7 +272,9 @@ export function ask(q: string) {
   if (q === 'rassure') {
     c.rassure = true;
     const t = c.tpl.tpg ? pick1(['Ok, bien reçu, merci.', 'Merci, je reste sur place.', 'Parfait, je préviens les passagers.', 'Ok, je les attends.']) : !CALMES.includes(c.tpl.m) && Math.random() < (c.stress ? 0.3 : 0.1) ? pick1(REPONSE_DEGEN) : pick1(REPONSE_OK);
-    c.log.push({ w: 'o', t: c.ql.rassure }, { w: 'c', t }); ev.voix(t, c); ev.tout(); return;
+    c.log.push({ w: 'o', t: c.ql.rassure }, { w: 'c', t });
+    if (c.tpl.canular && !c.revele && Math.random() < [1, 0.6, 0.25][niveau()]) { devoiler(c, t); ev.tout(); return; }
+    ev.voix(t, c); ev.tout(); return;
   }
   const qt = c.ql[q];
   // Trop paniqué pour répondre : il faut d'abord le calmer
@@ -276,12 +289,19 @@ export function ask(q: string) {
     : q === 'ou'
     ? (c.addr.hw ? `Je suis sur l'autoroute, vers la jonction de ${c.addr.rue.replace(/^.*jonction de /, '')}.` : `C'est ${c.addr.rue} ${c.addr.num}, à ${c.addr.commune}.`)
     : q === 'tel' && c.pro ? "C'est le 022 802 002, la régulation."
+    : q === 'tel' && c.tpl.canular && niveau() < 2 ? pick1(['Euh… mon numéro ? Pourquoi vous voulez mon numéro ?', "Euh… je ne le connais pas par cœur. (petit rire)"])
     : q === 'tel' ? `C'est le 07${Math.floor(rnd(6, 10))} ${Math.floor(rnd(100, 999))} ${Math.floor(rnd(10, 99))} ${Math.floor(rnd(10, 99))}.`
     : reponse(c, q) || pick1(["Je ne sais pas, venez vite s'il vous plaît !", 'Aucune idée… faites vite !', "Je n'en sais rien, moi !", 'Euh… je ne vois pas d\'ici.']);
   c.log.push({ w: 'c', t: ans });
   if (q === 'ou') c.vague = false;
-  else if (q === 'tel') c.tel = ans.match(/0[\d ]+\d/)![0];
+  else if (q === 'tel') { const n = ans.match(/0[\d ]+\d/); if (n) c.tel = n[0]; }
   else if (reponse(c, q)) c.infos.push(reponse(c, q)!);
+  // Canular : un indice de temps en temps, puis l'appelant craque (jamais pendant l'appel en difficile, sauf parfois à la fin)
+  if (c.tpl.canular && !c.revele) {
+    const n = [...c.asked].filter((x) => x !== 'ou' && x !== 'tel').length, nv = niveau();
+    if (nv < 2 && n >= 1 && !c.indiceDonne && Math.random() < (nv ? 0.4 : 1)) { c.indiceDonne = true; c.log.push({ w: 'c', t: pick1(INDICES_CANULAR) }); }
+    if ((nv === 0 && n >= 2) || (nv === 1 && n >= 3 && Math.random() < 0.6)) { devoiler(c, ans); ev.tout(); return; }
+  }
   if (!questionsDispo(c).length && !c.engaged) c.log.push({ w: 'i', t: 'Vous avez les informations utiles : choisissez le motif et engagez.' });
   ev.voix(ans, c); ev.tout();
 }
@@ -293,7 +313,7 @@ function reponse(c: Appel, q: string): string | undefined {
 }
 /** Temps réel qui passe pendant l'appel (pas le temps du jeu) : l'appelant s'impatiente. */
 export function tickAppel(dt: number) {
-  const c = S.A[S.poste]; if (!c) return;
+  const c = S.A[S.poste]; if (!c || c.revele) return;
   c.calme += dt;
   const L = c.pro
     ? (!c.engaged ? ['Allô, tu es toujours là ?', "Tu m'entends ? J'attends ta réponse.", "Bon, tu nous envoies quelqu'un ?", "Je reste en ligne, dis-moi quand c'est engagé."] : c.rassure ? ['Ok, je peux raccrocher ?'] : ["Tu engages quelqu'un ou pas ?", "Allô ? C'est parti de ton côté ?"])
@@ -334,6 +354,7 @@ export function engage() {
   const I: Inter = { id: c.id, p, c, target: a.p, ch: a, units: [], parts: [], t0: S.now, pen: {}, st: 'run', pa: partenairesRequis(c) };
   // Moyens supplémentaires que l'appel justifiait (réclamés en renfort s'ils manquent)
   if (c.tpl.plus && c.motif === c.tpl.m) I.extra = { ...c.tpl.plus };
+  if (c.tpl.canular) I.pa = [];
   I.pa144 = !!c.tpl.pa?.includes('144') && c.p !== '144' && !I.pa.includes('144');
   S.inters.push(I);
   [...c.sel].forEach((id) => send(U[id], I));
@@ -341,7 +362,7 @@ export function engage() {
   radio(p, `Départ engagé « ${MOT[c.motif].l} » : ${[...c.sel].join(', ')}. ${fmtA(a)}.`, undefined, 'CTA');
   [...c.parts].forEach((q) => aviser(I, q));
   c.engaged = I.id; c.calme = 0; c.nag = 0;
-  if (REQ[c.tpl.m] && c.motif === c.tpl.m && c.tpl.a[REQ[c.tpl.m]]) I.infoA = S.now + rnd(60, 150);
+  if (REQ[c.tpl.m] && c.motif === c.tpl.m && c.tpl.a[REQ[c.tpl.m]] && !c.tpl.canular) I.infoA = S.now + rnd(60, 150);
   ev.tout();
 }
 /** Une phrase parle-t-elle d'un blessé (et pas « pas de blessé ») ? */
@@ -422,6 +443,15 @@ export function annulerMission(I: Inter) {
   I.pen.annulee = 1;
   S.demandes = S.demandes.filter((d) => d.I !== I);
   radio(I.p, `Mission « ${MOT[I.c.motif].l} » annulée faute d'informations.`, 'warn', 'CTA');
+  close(I); ev.tout();
+}
+/** Annuler une intervention en cours : tous les moyens rentrent. */
+export function annulerInter(I: Inter, raison: 'canular' | 'autre') {
+  if (I.st !== 'run') return;
+  I.annulR = raison;
+  S.demandes = S.demandes.filter((d) => d.I !== I);
+  S.aAppeler = S.aAppeler.filter((x) => x.I !== I);
+  radio(I.p, `Intervention « ${MOT[I.c.motif].l} » annulée (${raison === 'canular' ? 'canular' : 'autre raison'}), tous les moyens rentrent.`, 'warn', 'CTA');
   close(I); ev.tout();
 }
 export function appelerPartenaire(d: Demande) { aviser(d.I, d.q!); }
@@ -581,14 +611,15 @@ const pickPen = (c: Appel, s: number, why: string[]) => {
   if (pd > 30) { const x = Math.min(15, Math.floor((pd - 30) / 5)); why.push(`décroché après ${dur(pd)} (−${x})`); return s - x; }
   return s;
 };
-export function closeNo() {
+export function closeNo(raison: 'canular' | 'autre' = 'autre') {
   const p = S.poste, c = S.A[p]; if (!c) return;
   const why: string[] = [];
   let s = pickPen(c, 100, why);
-  if (!isNul(c.tpl.m)) { s = 0; why.push('appel urgent clôturé sans engagement (−100)'); } else why.push('appel non fondé bien identifié');
+  if (c.tpl.canular) { s = raison === 'canular' ? 150 : 100; why.length = 0; why.push(raison === 'canular' ? 'canular démasqué avant tout engagement (150)' : 'canular clos sans engagement, mais pas signalé comme canular (100)'); }
+  else if (!isNul(c.tpl.m)) { s = 0; why.push('appel urgent clôturé sans engagement (−100)'); } else why.push('appel non fondé bien identifié');
   if (c.indice) { s = Math.max(0, s - 5); why.push('indice de motif utilisé (−5)'); }
   S.score += s; S.done.push({ l: MOT[c.tpl.m].l, a: fmtA(c.addr), s, why, p });
-  radio(p, `Appel clôturé sans suite (${s} pts).`, s ? 'ok' : 'warn', 'CTA');
+  radio(p, `Appel clôturé sans suite${raison === 'canular' ? ', canular' : ''} (${s} pts).`, s ? 'ok' : 'warn', 'CTA');
   S.A[p] = null; ev.silence(); ev.tout();
 }
 export function missing(need: Record<string, number>, us: Unite[]) {
@@ -600,7 +631,7 @@ export const besoin = (I: Inter) => { const n = { ...MOT[I.c.tpl.m].need }; for 
 function upInter(I: Inter) {
   if (I.st !== 'run') return;
   // Personne sur place depuis trop longtemps : l'appelant rappelle
-  if (!I.arr && !I.rappele && !I.c.lien && !isNul(I.c.tpl.m)) {
+  if (!I.arr && !I.rappele && !I.c.lien && !isNul(I.c.tpl.m) && !I.c.tpl.canular) {
     I.rappelA = I.rappelA || I.t0 + rnd(6, 9) * 60;
     if (S.now > I.rappelA) {
       const prem = Math.min(...I.units.map((id) => U[id]).filter((u) => u.I === I.id).map((u) => u.tArr || Infinity));
@@ -622,6 +653,14 @@ function upInter(I: Inter) {
     I.pen.addr = 1;
     radio(I.p, `Personne à cette adresse. L'appelant se trouve ${fmtA(I.c.addr)}, on s'y rend.`, 'warn', on[0].id);
     I.target = I.c.addr.p; I.ch = I.c.addr; us.forEach((u) => reroute(u, I.target)); return;
+  }
+  // Canular : rien sur place, les équipes attendent qu'on lève le dispositif
+  if (I.c.tpl.canular) {
+    if (!I.arr) {
+      I.arr = true; I.chef = on[0].id; I.canA = S.now + 10 * 60;
+      radio(I.p, pick1(["Sur place : rien à signaler, personne n'a appelé et aucun sinistre. Ça ressemble à un canular.", "Sur place, on ne trouve rien. Les voisins ne sont au courant de rien, probablement un canular."]), 'warn', I.chef);
+    } else if (S.now > I.canA!) { radio(I.p, 'Toujours rien, on lève le dispositif et on rentre.', 'warn', I.chef); close(I); }
+    return;
   }
   const m = MOT[I.c.tpl.m];
   if (!I.arr) {
@@ -664,6 +703,13 @@ function upInter(I: Inter) {
 }
 function scoreOf(I: Inter) {
   const c = I.c, m = MOT[c.tpl.m]; const why: string[] = [];
+  if (c.tpl.canular) {
+    if (I.annulR === 'canular') return { s: 100, why: ['canular reconnu, intervention annulée (100)'] };
+    if (I.annulR) return { s: 60, why: ['intervention annulée, mais pas signalée comme canular (60)'] };
+    return { s: 15, why: ["canular : l'intervention n'a jamais été annulée (15)"] };
+  }
+  if (I.annulR && isNul(c.tpl.m)) return { s: 50, why: ['appel non fondé, moyens rappelés avant d\'arriver (50)'] };
+  if (I.annulR) return { s: 0, why: [`vraie intervention annulée${I.annulR === 'canular' ? ' en la prenant pour un canular' : ''} (0)`] };
   let s = pickPen(c, 100, why);
   const ed = I.t0 - c.pick!;
   if (ed > 120) { const x = Math.min(30, Math.floor((ed - 120) / 10)); s -= x; why.push(`engagement après ${dur(ed)} (−${x})`); }

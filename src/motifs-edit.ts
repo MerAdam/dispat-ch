@@ -30,7 +30,8 @@ function scenHTML(sc: Scenario) {
     sc.moi ? '<span class="tag">la victime appelle elle-même</span>' : '',
     sc.pa?.length ? `<span class="tag">partenaires : ${sc.pa.join(', ')}</span>` : '',
     sc.plus ? `<span class="tag">en plus : ${moyens(sc.plus)}</span>` : '',
-    sc.w != null ? `<span class="tag">rare (×${sc.w})</span>` : '',
+    sc.canular ? '<span class="tag st2">canular</span>' : '',
+    sc.w != null && !sc.canular ? `<span class="tag">rare (×${sc.w})</span>` : '',
   ].join('');
   const rep = QS[P].filter(([q]) => sc.a[q] != null).map(([q]) => { const v = sc.a[q]; return `<dt>${NOMQ[q] || q}</dt><dd>${(Array.isArray(v) ? v : [v]).map((t) => `<span>« ${esc(t)} »</span>`).join('')}</dd>`; }).join('');
   return `<div class="sc"><p class="o"><b>Appelant</b>${esc(sc.o('[adresse]', X))}</p><div class="tags">${tags}</div><dl>${rep}</dl>${sc.d ? `<p class="d">Deuxième appelant possible : « ${esc(sc.d('[adresse]'))} »</p>` : ''}</div>`;
