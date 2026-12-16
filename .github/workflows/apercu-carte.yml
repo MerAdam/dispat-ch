@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - src/style-carte.ts
+      - src/carte.ts
       - scripts/apercu-carte.cjs
       - .github/workflows/apercu-carte.yml
 

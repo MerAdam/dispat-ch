@@ -63,9 +63,42 @@ function marqueUnite(u: (typeof UL)[number]) {
 }
 
 /** Limite du canton, en pointillés. */
+/** La limite est faite de morceaux de lignes : on les recolle en anneaux fermés pour remplir l'intérieur. */
+function anneaux(lignes: number[][][]): number[][][] {
+  const k = (p: number[]) => p[0].toFixed(6) + ',' + p[1].toFixed(6);
+  const reste = lignes.map((l) => l.slice()), out: number[][][] = [];
+  while (reste.length) {
+    const r = reste.shift()!;
+    let change = true;
+    while (k(r[0]) !== k(r[r.length - 1]) && change) {
+      change = false;
+      for (let i = 0; i < reste.length; i++) {
+        const l = reste[i], fin = k(r[r.length - 1]);
+        if (k(l[0]) === fin) r.push(...l.slice(1));
+        else if (k(l[l.length - 1]) === fin) r.push(...l.slice(0, -1).reverse());
+        else continue;
+        reste.splice(i, 1); change = true; break;
+      }
+    }
+    if (r.length > 3) { if (k(r[0]) !== k(r[r.length - 1])) r.push(r[0]); out.push(r); }
+  }
+  return out;
+}
+type Geo = Parameters<maplibregl.GeoJSONSource['setData']>[0];
+let zoneCanton: Geo | null = null;
 function limiteCanton() {
   if (map.getSource('canton')) return;
   map.addSource('canton', { type: 'geojson', data: import.meta.env.BASE_URL + 'data/canton.json' });
+  // Intérieur du canton légèrement teinté de rouge, de moins en moins visible quand on zoome
+  map.addSource('canton-zone', { type: 'geojson', data: (zoneCanton || { type: 'FeatureCollection', features: [] }) as Geo });
+  map.addLayer({ id: 'canton-zone', type: 'fill', source: 'canton-zone', paint: { 'fill-color': '#e5392e', 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 9, 0.16, 12, 0.08, 14, 0] } });
+  if (!zoneCanton) fetch(import.meta.env.BASE_URL + 'data/canton.json').then((r) => r.json()).then((d) => {
+    const g = d.geometry || d.features?.[0]?.geometry; if (!g) return;
+    const L: number[][][] = g.type === 'MultiLineString' ? g.coordinates : g.type === 'LineString' ? [g.coordinates] : [];
+    // Chaque anneau devient un polygone (le canton a des enclaves séparées, comme Céligny)
+    zoneCanton = { type: 'FeatureCollection', features: anneaux(L).map((r) => ({ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [r] } })) } as Geo;
+    (map.getSource('canton-zone') as maplibregl.GeoJSONSource | undefined)?.setData(zoneCanton);
+  }).catch(() => {});
   // Limite du canton : tracé rouge bien visible, avec un liseré sombre pour ressortir sur tous les fonds
   map.addLayer({ id: 'canton-halo', type: 'line', source: 'canton', paint: { 'line-color': '#000000', 'line-opacity': 0.55, 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 5, 14, 8] } });
   map.addLayer({ id: 'canton', type: 'line', source: 'canton', paint: { 'line-color': '#e5392e', 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 2.5, 14, 4], 'line-opacity': 0.95 } });
