@@ -133,6 +133,9 @@ export function dessinerUnites() {
   }
 }
 
+let clicInter: ((id: number) => void) | null = null;
+/** Le rendu s'abonne ici : clic sur le point rouge d'une intervention. */
+export const onClicInter = (f: (id: number) => void) => { clicInter = f; };
 /** Interventions en cours et adresse en cours de saisie. */
 export function dessinerMarques() {
   const vus = new Set<number>();
@@ -140,7 +143,11 @@ export function dessinerMarques() {
     if (I.st !== 'run') continue;
     vus.add(I.id);
     let m = interMk.get(I.id);
-    if (!m) { m = new maplibregl.Marker({ element: el('im', '<i class="pulse"></i><b></b>') }).setLngLat(I.target).addTo(map); interMk.set(I.id, m); }
+    if (!m) {
+      const e = el('im', '<i class="pulse"></i><b></b>'), id = I.id;
+      e.addEventListener('click', (ev) => { ev.stopPropagation(); clicInter?.(id); });
+      m = new maplibregl.Marker({ element: e }).setLngLat(I.target).addTo(map); interMk.set(I.id, m);
+    }
     m.setLngLat(I.target);
     inner(m).className = `im p${I.p}${I.p === S.poste ? '' : ' dim'}`;
   }

@@ -56,13 +56,17 @@ export interface Appel {
 }
 export interface Inter {
   id: number; p: Poste; c: Appel; target: LngLat; ch: Adresse; units: string[]; parts: Partenaire[];
-  t0: number; pen: { addr?: number; miss?: number; part?: number; nul?: number; rappel?: number; ligne?: number; conf?: number; annul?: number; info?: number; infoKo?: number; annulee?: number }; infoA?: number; rappele?: boolean; confA?: number; pa: Partenaire[]; /** Le 144 n'était pas requis à l'engagement (aucun blessé signalé) : l'équipe sur place pourra le demander. */ pa144?: boolean; st: 'run' | 'fini'; arr?: boolean; tw?: number; chef?: string; extra?: Record<string, number>; rappelA?: number; /** Intervention annulée par l'opérateur, avec sa raison. */ annulR?: 'canular' | 'autre'; /** Canular sur place : levée automatique du dispositif. */ canA?: number; /** Durée du travail sur place (s), propre à cet appel. */ dw?: number; /** Point de situation déjà donné. */ prog?: boolean;
+  t0: number; pen: { addr?: number; miss?: number; part?: number; nul?: number; rappel?: number; ligne?: number; conf?: number; annul?: number; info?: number; infoKo?: number; annulee?: number }; infoA?: number; rappele?: boolean; confA?: number; pa: Partenaire[]; /** Le 144 n'était pas requis à l'engagement (aucun blessé signalé) : l'équipe sur place pourra le demander. */ pa144?: boolean; st: 'run' | 'fini'; arr?: boolean; tw?: number; chef?: string; extra?: Record<string, number>; rappelA?: number; /** Intervention annulée par l'opérateur, avec sa raison. */ annulR?: 'canular' | 'autre'; /** Canular sur place : levée automatique du dispositif. */ canA?: number; /** Durée du travail sur place (s), propre à cet appel. */ dw?: number; /** Point de situation déjà donné. */ prog?: boolean; /** Mauvaises infos données aux partenaires (détail pour le bilan). */ errLigne?: string[]; /** Conversations avec les partenaires et rappels de l'appelant. */ lignes?: { q: string; log: Ligne[] }[];
 }
 /** Demande d'un chef d'intervention (fenêtre « Renforts »). */
 export interface Demande { id: number; I: Inter; type: 'moyens' | 'part' | 'info'; info?: string; q?: Partenaire; texte: string; t: number }
 /** Appel sortant vers un partenaire : il pose des questions, on répond. */
-export interface Ligne2 { I: Inter; q: Partenaire; /** Rappel de l'appelant pour lui poser cette question. */ appelant?: string; etape: number; log: Ligne[]; opts: string[]; err: number; /** Texte tapé par l'opérateur (adresse, besoin, ligne, véhicule). */ txt?: string; txt2?: string; /** Heure réelle (ms) où le partenaire décroche. */ dec: number; fini?: boolean }
-export interface Bilan { l: string; a: string; s: number; why: string[]; p: Poste }
+export interface Ligne2 { I: Inter; q: Partenaire; /** Rappel de l'appelant pour lui poser cette question. */ appelant?: string; etape: number; log: Ligne[]; opts: string[]; err: number; /** Texte tapé par l'opérateur (adresse, besoin, ligne, véhicule). */ txt?: string; txt2?: string; /** Heure réelle (ms) où le partenaire décroche. */ dec: number; fini?: boolean; /** Ligne et véhicule donnés par l'opérateur. */ dl?: string; dv?: string }
+/** Ligne de correction du bilan : ce qui était attendu, ce qui a été fait. */
+export interface Corr { k: string; att: string; fait: string; ok: boolean }
+/** Détail complet d'un appel pour le bilan : conversation, appels aux partenaires, corrections. */
+export interface Detail { log: Ligne[]; lignes: { q: string; log: Ligne[] }[]; corr: Corr[] }
+export interface Bilan { l: string; a: string; s: number; why: string[]; p: Poste; d?: Detail }
 export interface MsgRadio { t: number; m: string; k?: 'ok' | 'warn' | 'urgent'; de: string; p: Poste }
 
 export const U: Record<string, Unite> = {};
@@ -152,7 +156,9 @@ export function newCall(p: Poste, tpl?: Scenario, addr?: Adresse, vague?: boolea
     vague = true;
   } else {
     addr = addr || adresseAuHasard(tpl.pool, tpl.lieu);
-    X = { ...lieuX(addr), ...(tpl.tpg ? xTPG(addr.rue, false) : {}) };
+    // Accident avec un bus ou un tram signalé par un témoin : il faudra lui demander la ligne et le numéro du véhicule
+    const tiers = !tpl.tpg && tpl.prec === 'Bus ou tram impliqué';
+    X = { ...lieuX(addr), ...(tpl.tpg ? xTPG(addr.rue, false) : tiers ? xTPG('', /tram/i.test(tpl.o('', { ligne: '', vehicule: '', arret: '' }))) : {}) };
   }
   if (vague == null) vague = !tpl.xf && !addr.hw && Math.random() < 0.4;
   // Certains appelants ne donnent que l'arrêt TPG le plus proche : il faudra demander l'adresse exacte
@@ -183,6 +189,7 @@ export function newCall(p: Poste, tpl?: Scenario, addr?: Adresse, vague?: boolea
   const ql: Record<string, string> = {};
   // Entre partenaires (TPG, 144, 118, 117) on se tutoie
   for (const [q] of QS[p]) ql[q] = pick1((regul && QTU[q]) || (tpl.tpg && QVO[q]) || QM[tpl.m]?.[q] || (tpl.moi && QMOI[q]) || QV[q] || [QS[p].find((x) => x[0] === q)![1]]);
+  if (!tpl.tpg && tpl.prec === 'Bus ou tram impliqué') { const tr = /tram/i.test(open); ql.vehtpg = pick1(tr ? ['Vous voyez la ligne et le numéro du tram ?', "C'est quel tram ? Vous voyez la ligne et le numéro sur l'avant ?"] : ['Vous voyez la ligne et le numéro du bus ?', "C'est quel bus ? Vous voyez la ligne et le numéro du véhicule ?"]); }
   // Phrases pour calmer et rassurer : tirées pendant la conversation (voir phrases)
   const c: Appel = {
     id: S.seq++, p, tpl, addr, ring: S.now, log: [], asked: new Set(), addrSel: null, motif: '', sel: new Set(), selKey: '', att: new Set(),
@@ -302,12 +309,16 @@ function consignes(c: Appel) {
 }
 /** Bon moment pour raccrocher : départ annoncé (et consigne donnée si l'appelant en demandait une), ou canular dévoilé. */
 export const propice = (c: Appel) => !!c.revele || (!!c.engaged && (c.rassure || c.attache != null) && (!c.quoi || !!c.donnees?.includes(c.bonne!)));
+/** Accident impliquant un bus ou un tram, signalé par quelqu'un d'autre que le conducteur. */
+export const tpgTiers = (c: Appel) => !c.tpl.tpg && c.tpl.prec === 'Bus ou tram impliqué' && !!c.X.vehicule;
 export function questionsDispo(c: Appel): [string, string][] {
   if (c.revele) return [];
   const ph = phrases(c);
   const extra: [string, string][] = c.stress > 0 || (ph.presse && c.nag > 0) ? [['calmer', ph.calmer]] : [];
   if (c.engaged && !c.rassure) extra.push(['rassure', ph.rassure]);
   if (c.engaged && c.quoi) consignes(c).forEach((t, i) => extra.push(['ins:' + i, t]));
+  // Témoin d'un accident avec un bus ou un tram : ligne et numéro du véhicule, pour prévenir les TPG
+  if (tpgTiers(c) && !c.asked.has('vehtpg') && c.asked.has('quoi')) extra.push(['vehtpg', c.ql.vehtpg]);
   return extra.concat(QS[c.p].map(([q]): [string, string] => [q, c.ql[q]]).filter(([q]) => {
     if (c.asked.has(q) || QCACHE[c.tpl.m]?.includes(q)) return false;
     if (q === 'ou') return c.vague;
@@ -363,6 +374,9 @@ export function ask(q: string) {
     ? `L'arrêt ${c.X.arret}, à ${c.addr.commune}.${c.addr.num ? ` C'est à la hauteur du ${c.addr.rue} ${c.addr.num}.` : ''}`
     : q === 'ou'
     ? (c.addr.hw ? `Je suis sur l'autoroute, vers la jonction de ${c.addr.rue.replace(/^.*jonction de /, '')}.` : `C'est ${c.addr.rue} ${c.addr.num}, à ${c.addr.commune}.`)
+    : q === 'vehtpg' ? (Math.random() < 0.85
+      ? pick1([`Oui, c'est le ${TRAMS.includes(c.X.ligne!) ? 'tram' : 'bus'} ${c.X.ligne}, il y a le numéro ${c.X.vehicule} écrit dessus.`, `C'est la ligne ${c.X.ligne}… et le numéro du véhicule, attendez… ${c.X.vehicule}.`, `Le ${c.X.ligne}, numéro ${c.X.vehicule}.`])
+      : `Euh… c'est le ${c.X.ligne}, le numéro… attendez, je m'approche… ${c.X.vehicule}.`)
     : q === 'tel' && c.pro ? "C'est le 022 802 002, la régulation."
     : q === 'tel' && c.tpl.canular && niveau() < 2 ? pick1(['Euh… mon numéro ? Pourquoi vous voulez mon numéro ?', "Euh… je ne le connais pas par cœur. (petit rire)"])
     : q === 'tel' ? `C'est le 07${Math.floor(rnd(6, 10))} ${Math.floor(rnd(100, 999))} ${Math.floor(rnd(10, 99))} ${Math.floor(rnd(10, 99))}.`
@@ -474,7 +488,7 @@ export function raccrocher() {
     if (c.indice) { s -= 5; why.push('indice de motif utilisé (−5)'); } if (c.mauvaises) { s -= 5 * c.mauvaises; why.push(`mauvaise consigne donnée à l'appelant (−${5 * c.mauvaises})`); }
     why.push(ok ? (c.rappel ? 'rappel rattaché à son intervention' : 'doublon bien rattaché') : 'appel rattaché à la mauvaise intervention');
     s = Math.max(0, s);
-    S.score += s; S.done.push({ l: (c.rappel ? 'Rappel : ' : 'Doublon : ') + MOT[c.tpl.m].l, a: fmtA(c.addr), s, why, p: c.p });
+    S.score += s; S.done.push({ l: (c.rappel ? 'Rappel : ' : 'Doublon : ') + MOT[c.tpl.m].l, a: fmtA(c.addr), s, why, p: c.p, d: detailAppel(c) });
   }
   S.A[S.poste] = null; ev.silence(); ev.tout();
 }
@@ -559,12 +573,12 @@ function bonneAdresse(L: Ligne2) { return fmtA(L.I.ch); }
 /** Ce que le partenaire doit savoir pour cette intervention. */
 export function besoinPart(I: Inter, q: Partenaire) {
   if (q === 'TPG' && I.c.tpl.m === 'disp') return 'Avis de recherche à diffuser aux conducteurs';
-  if (q === 'TPG') return I.c.tpl.tpg ? 'Véhicule immobilisé, ligne interrompue' : 'Route fermée, dévier les lignes';
+  if (q === 'TPG') return I.c.tpl.tpg || tpgTiers(I.c) ? 'Véhicule immobilisé, ligne interrompue' : 'Route fermée, dévier les lignes';
   return BESOIN_PART[I.c.tpl.m]?.[q] || DEMANDES_PART[q][0];
 }
 function bonBesoin(L: Ligne2) { return besoinPart(L.I, L.q); }
 /** Les TPG veulent savoir quel véhicule est bloqué. */
-const avecVehicule = (L: Ligne2) => L.q === 'TPG' && !!L.I.c.tpl.tpg && !!L.I.c.X.vehicule;
+const avecVehicule = (L: Ligne2) => L.q === 'TPG' && (!!L.I.c.tpl.tpg || tpgTiers(L.I.c)) && !!L.I.c.X.vehicule;
 const bonVehicule = (L: Ligne2) => `Ligne ${L.I.c.X.ligne}, véhicule ${L.I.c.X.vehicule}`;
 const etapes = (L: Ligne2) => (avecVehicule(L) ? 3 : 2);
 function questionPartenaire() {
@@ -601,17 +615,18 @@ export function repondrePartenaire(rep: string) {
     L.opts = []; L.fini = true; ev.tout(); return;
   }
   const bon = L.etape === 0 ? bonneAdresse(L) : L.etape === 1 ? bonBesoin(L) : bonVehicule(L);
-  if (rep !== bon) {
-    L.txt = ''; L.txt2 = ''; L.opts = L.opts.filter((o) => o !== rep);
+  // Le partenaire ne peut pas savoir si on se trompe : il note ce qu'on lui dit, l'erreur se paie au bilan
+  const norm = (x: string) => x.toLowerCase().replace(/\s+/g, ' ').trim();
+  if (norm(rep) !== norm(bon)) {
     L.err++; L.I.pen.ligne = (L.I.pen.ligne || 0) + 1;
-    L.opts = L.opts.filter((o) => o !== rep);
-    ditPart(L, L.etape === 0 ? "T'es sûr ? J'ai rien qui correspond à ça de mon côté…" : "Hmm, ça colle pas avec ce que tu m'as dit. Tu peux vérifier ?");
-    ev.tout(); return;
+    (L.I.errLigne ||= []).push(`${PN[L.q] || LIGNE[L.q] || L.q}, ${L.etape === 0 ? 'adresse' : L.etape === 1 ? 'besoin' : 'véhicule'} : « ${rep} » au lieu de « ${bon} »`);
   }
+  if (L.etape === 2) { const m = /Ligne (.*), véhicule (.*)/.exec(rep); if (m) { L.dl = m[1]; L.dv = m[2]; } }
+  L.txt = ''; L.txt2 = '';
   L.etape++;
   if (L.etape >= etapes(L)) {
     ditPart(L, L.q === 'TPG' ? (avecVehicule(L)
-      ? pick1([`Compris, je bloque la ligne ${L.I.c.X.ligne} et j'envoie ${pick1(['une voiture d\'intervention', 'une voiture radio'])} sur place pour le véhicule ${L.I.c.X.vehicule}.`, `D'accord, on met en place des bus de remplacement sur la ${L.I.c.X.ligne}. Tiens-nous au courant quand le véhicule peut repartir.`])
+      ? pick1([`Compris, je bloque la ligne ${L.dl ?? L.I.c.X.ligne} et j'envoie ${pick1(['une voiture d\'intervention', 'une voiture radio'])} sur place pour le véhicule ${L.dv ?? L.I.c.X.vehicule}.`, `D'accord, on met en place des bus de remplacement sur la ${L.dl ?? L.I.c.X.ligne}. Tiens-nous au courant quand le véhicule peut repartir.`])
       : L.I.c.tpl.m === 'disp' ? pick1(["Ok, je passe l'avis de recherche à tous les conducteurs du secteur. On te rappelle si un conducteur signale quelque chose.", "C'est noté, on fait l'annonce sur le réseau. Je te tiens au courant."])
       : pick1(["Bien reçu, on dévie les lignes du secteur. Préviens-nous à la réouverture.", "Ok, je fais passer l'info aux conducteurs, on contourne. Merci."])) : pick1(["C'est noté, on s'en occupe. Merci !", "Bien reçu, on envoie quelqu'un.", "D'accord, c'est pris en compte. Bonne fin d'intervention.", 'Ok, on gère de notre côté. Merci pour l\'info.'])
       // La police dit tout de suite si elle ferme la route : on sait s'il faut prévenir les TPG
@@ -621,7 +636,7 @@ export function repondrePartenaire(rep: string) {
   } else questionPartenaire();
   ev.tout();
 }
-export function finLigne() { S.ligne = null; ev.silence(); ligneSuivante(); ev.tout(); }
+export function finLigne() { const L = S.ligne; if (L && L.log.length) (L.I.lignes ||= []).push({ q: L.appelant ? "Rappel de l'appelant" : (L.q === '117' || L.q === '118' || L.q === '144' ? PN[L.q] : LIGNE[L.q] || L.q), log: L.log.slice() }); S.ligne = null; ev.silence(); ligneSuivante(); ev.tout(); }
 
 /** Services requis pas encore avisés (ni en ligne, ni en attente d'appel). */
 export const aPrevenir = (I: Inter) => I.pa.filter((q) => !I.parts.includes(q) && !(S.ligne && S.ligne.I === I && S.ligne.q === q) && !S.aAppeler.some((x) => x.I === I && x.q === q));
@@ -702,7 +717,7 @@ export function closeNo(raison: 'canular' | 'autre' = 'autre') {
   if (c.tpl.canular) { s = raison === 'canular' ? 150 : 100; why.length = 0; why.push(raison === 'canular' ? 'canular démasqué avant tout engagement (150)' : 'canular clos sans engagement, mais pas signalé comme canular (100)'); }
   else if (!isNul(c.tpl.m)) { s = 0; why.push('appel urgent clôturé sans engagement (−100)'); } else why.push('appel non fondé bien identifié');
   if (c.indice) { s = Math.max(0, s - 5); why.push('indice de motif utilisé (−5)'); }
-  S.score += s; S.done.push({ l: MOT[c.tpl.m].l, a: fmtA(c.addr), s, why, p });
+  S.score += s; S.done.push({ l: MOT[c.tpl.m].l, a: fmtA(c.addr), s, why, p, d: detailAppel(c) });
   radio(p, `Appel clôturé sans suite${raison === 'canular' ? ', canular' : ''} (${s} pts).`, s ? 'ok' : 'warn', 'CTA');
   S.A[p] = null; ev.silence(); ev.tout();
 }
@@ -787,6 +802,30 @@ function upInter(I: Inter) {
   else if (!I.prog && S.now - I.tw >= dureeInter(I) / 2 && PROGRES[m.id]) { I.prog = true; radio(I.p, pick1(PROGRES[m.id]), undefined, pick1(on).id); }
   else if (S.now - I.tw >= dureeInter(I)) close(I);
 }
+const nomM = (m: string, p?: string) => (MOT[m]?.l || m) + (p ? ` : ${p}` : '');
+const listeN = (r: Record<string, number>) => Object.entries(r).filter(([, n]) => n > 0).map(([k, n]) => `${n} × ${TY[k]?.[0] || k}`).join(', ') || 'aucun';
+/** Ce qui était attendu face à ce qui a été fait, pour le détail d'un appel au bilan. */
+export function detailAppel(c: Appel, I?: Inter): Detail {
+  const corr: Corr[] = [];
+  const motifOk = c.motif === c.tpl.m && (!c.tpl.prec || !PREC[c.motif] || c.prec === c.tpl.prec);
+  if (c.tpl.canular) corr.push({ k: 'Nature', att: 'Canular', fait: I ? (I.annulR === 'canular' ? 'Moyens engagés puis annulés (canular)' : I.annulR ? 'Moyens engagés puis annulés' : 'Moyens engagés') : 'Clos sans engager', ok: !I || I.annulR === 'canular' });
+  else corr.push({ k: 'Motif', att: nomM(c.tpl.m, PREC[c.tpl.m] ? c.tpl.prec : undefined), fait: c.motif ? nomM(c.motif, c.prec || undefined) : (I ? '—' : 'Clos sans engager'), ok: c.motif ? motifOk : isNul(c.tpl.m) });
+  if (I) {
+    corr.push({ k: 'Adresse', att: fmtA(c.addr), fait: fmtA(I.ch), ok: !I.pen.addr });
+    if (!c.tpl.canular && !isNul(c.tpl.m)) {
+      const need = besoin(I), envoy: Record<string, number> = {};
+      for (const id of I.units) { const t = U[id]?.t; if (t) envoy[t] = (envoy[t] || 0) + 1; }
+      corr.push({ k: 'Moyens', att: listeN(need), fait: I.units.map((id) => `${id} (${TY[U[id].t]?.[0] || U[id].t})`).join(', ') || 'aucun', ok: !I.pen.miss && I.units.length <= Object.values(need).reduce((a, b) => a + b, 0) });
+      if (I.pa.length || I.parts.length) corr.push({ k: 'Partenaires', att: I.pa.map((q) => PN[q] || q).join(', ') || 'aucun', fait: I.parts.map((q) => PN[q] || q).join(', ') || 'aucun', ok: I.pa.every((q) => I.parts.includes(q)) });
+    }
+    for (const e of I.errLigne || []) { const m = /^(.*?) : « (.*) » au lieu de « (.*) »$/.exec(e); if (m) corr.push({ k: m[1], att: m[3], fait: m[2], ok: false }); }
+  }
+  if (c.quoi && c.bonne) {
+    const mauv = (c.donnees || []).filter((x) => x !== c.bonne);
+    corr.push({ k: 'Consigne', att: c.bonne, fait: [...mauv, ...(c.donnees?.includes(c.bonne) ? [c.bonne] : [])].join(' / ') || 'aucune', ok: !mauv.length && !!c.donnees?.includes(c.bonne) });
+  }
+  return { log: c.log.slice(), lignes: I?.lignes?.slice() || [], corr };
+}
 function scoreOf(I: Inter) {
   const c = I.c, m = MOT[c.tpl.m]; const why: string[] = [];
   if (c.tpl.canular) {
@@ -838,7 +877,7 @@ function close(I: Inter) {
   });
   UL.forEach((u) => { if (u.apres === I.id) u.apres = undefined; });
   const r = scoreOf(I); S.score += r.s;
-  S.done.push({ l: MOT[I.c.tpl.m].l, a: fmtA(I.c.addr), s: r.s, why: r.why, p: I.p });
+  S.done.push({ l: MOT[I.c.tpl.m].l, a: fmtA(I.c.addr), s: r.s, why: r.why, p: I.p, d: detailAppel(I.c, I) });
   // Bilan de l'équipe quand l'intervention a vraiment eu lieu
   const bl = !I.c.tpl.canular && !I.annulR && !I.pen.nul && !I.pen.annulee && I.tw && BILAN[I.c.tpl.m];
   const bilan = bl ? pick1(bl).replace('{hop}', pick1(HOPITAUX)).replace('{poste}', pick1(POSTES_POLICE)) + ' ' : '';

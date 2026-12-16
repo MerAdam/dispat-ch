@@ -309,7 +309,7 @@ export const NOTES: Record<string, string> = {
   "Il m'a frôlé sur le passage, le rétroviseur m'a touché le bras.": "Piéton touché par un rétroviseur",
   "Il a touché mon caddie, il est descendu puis il voulait partir.": "Caddie touché, conducteur voulait partir",
   "La voiture dépassait sur la chaussée, le bus a arraché le pare-choc.": "Voiture mal garée, pare-choc arraché par le bus",
-  "Le tram a touché une voiture arrêtée trop près des rails.": "Voiture trop près des rails touchée par le tram",
+  "Le bus a touché une voiture garée trop près de l'arrêt.": "Voiture garée trop près de l'arrêt touchée par le bus",
   "Il dit que c'est moi qui ai changé de voie, ce n'est pas vrai.": "Désaccord sur le changement de voie",
   "Le ton monte, il ne veut pas signer.": "Refuse de signer, ton qui monte",
   "Il m'a tapé, il a reculé et il m'a contourné.": "Choc puis fuite en contournant",

@@ -434,3 +434,26 @@ body.enmenu #meteo{display:none}
 .brand{display:flex;align-items:center}
 .brand .logoimg{height:32px;width:auto;display:block}
 .mtete img.logo{height:40px;width:auto;display:block}
+/* Clic sur le point rouge d'une intervention */
+.im{cursor:pointer}
+/* Bilan : détail des appels repliable, chaque ligne ouvre le détail complet */
+.bilan .depl{display:flex;width:100%;justify-content:space-between;align-items:center;margin:16px 0 0;padding:10px 12px;background:#0d1419;border:1px solid var(--ln);border-radius:10px;color:var(--ink);font:700 16px Barlow,sans-serif;cursor:pointer}
+.bilan .depl i{font-style:normal;transition:transform .2s}.bilan .depl[aria-expanded=true] i{transform:rotate(180deg)}
+.res tr.clic{cursor:pointer}.res tr.clic:hover td{background:#18222b}
+#bdet{position:fixed;inset:0;z-index:30;display:none;place-items:center;background:#05080bcc;padding:16px}
+#bdet.on{display:grid}
+#bdet .bdbox{width:min(980px,100%);max-height:90vh;display:flex;flex-direction:column;background:var(--pn);border:1px solid var(--ln);border-radius:12px;box-shadow:0 20px 60px #000a;overflow:hidden}
+#bdet header{display:flex;align-items:center;gap:14px;padding:14px 18px;border-bottom:1px solid var(--ln)}
+#bdet header div{flex:1;display:flex;flex-direction:column}#bdet header div b{font:700 20px "Barlow Condensed",sans-serif}#bdet header div span{font-size:13px;color:var(--mu)}
+#bdet header em{font:700 22px "Barlow Condensed",sans-serif;font-style:normal}#bdet header em.okr{color:var(--ok)}#bdet header em.kor{color:#ff8a80}
+#bdet .bdcorps{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:4px 18px 18px;overflow:auto}
+#bdet h3{margin:14px 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mu)}
+#bdet .corr{width:100%;border-collapse:collapse;font-size:14px}
+#bdet .corr th{text-align:left;font-size:12px;color:var(--mu);font-weight:600;padding:4px}
+#bdet .corr td{border-top:1px solid var(--ln);padding:6px 4px;vertical-align:top}
+#bdet .corr td:first-child{white-space:nowrap;font-weight:600}
+#bdet .corr tr.ok td:first-child{color:var(--ok)}#bdet .corr tr.ko td:first-child{color:#ff8a80}#bdet .corr tr.ko td:last-child{color:#ff8a80}
+#bdet .bdwhy{margin:10px 0 0;padding-left:18px;font-size:13px;color:var(--mu)}#bdet .bdwhy .err{color:#ff8a80}
+#bdet .bdlog{background:#0d1419;border:1px solid var(--ln);border-radius:10px;padding:8px 10px;font-size:14px;max-height:340px;overflow:auto}
+#bdet .bdlog p{margin:4px 0}#bdet .bdlog p.o{color:#9fd0ff}#bdet .bdlog p.i{color:var(--mu);font-style:italic;font-size:13px}#bdet .bdlog b{font-size:12px;text-transform:uppercase;letter-spacing:.05em;opacity:.7}
+@media (max-width:760px){#bdet .bdcorps{grid-template-columns:1fr}}

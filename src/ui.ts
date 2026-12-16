@@ -3,10 +3,10 @@ import { POSTES, MOTL, MOT, PARTS, PN, NAME, TY, PREC, isNul, fits, type Poste, 
 import { fmtA, chercher, norm, G, type LngLat } from './data/lieux';
 import {
   S, U, UL, eta, dur, mins, clock, pickCall, ask, propose, engage, closeNo, annulerInter, dureeInter, renfort, raccrocher, demarrer,
-  encaisser, demanderIndice, questionsDispo, propice, agir, missing, besoin, aviser, aPrevenir, couverts, libre, libreDans, annulerMoyen, mettreEnAttente, acheter, ACHATS, ev, rattacher, intersProches, appelerPartenaire, rappelerAppelant, annulerMission, repondrePartenaire, finLigne, etapeLigne, type Ligne2, type Inter, type Appel, type Demande,
+  encaisser, demanderIndice, questionsDispo, propice, agir, missing, besoin, aviser, aPrevenir, couverts, libre, libreDans, annulerMoyen, mettreEnAttente, acheter, ACHATS, ev, rattacher, intersProches, appelerPartenaire, rappelerAppelant, annulerMission, repondrePartenaire, finLigne, etapeLigne, tpgTiers, type Ligne2, type Inter, type Bilan, type Ligne, type Appel, type Demande,
 } from './jeu';
 import { LIGNE, DEMANDES_PART, CENTRALE } from './data/regles';
-import { centrerSur, dessinerMarques, vueCanton, suivre, onArretSuivi, majStyleCarte } from './carte';
+import { centrerSur, dessinerMarques, vueCanton, suivre, onArretSuivi, majStyleCarte, onClicInter } from './carte';
 import { dire, initSon, couperVoix } from './son';
 import { PIPER, chargerPiper } from './piper';
 import { noter } from './data/notes';
@@ -57,7 +57,8 @@ function status(I: Inter) {
   return `En route, premier sur place dans ${mins(Math.min(...r.map((u) => u.tArr!)) - S.now)}`;
 }
 function renderInters() {
-  const L = S.inters.filter((I) => I.p === S.poste && I.st === 'run');
+  // Les plus récentes en haut
+  const L = S.inters.filter((I) => I.p === S.poste && I.st === 'run').reverse();
   memoDyn($('#inters'), L.length
     ? L.map((I) => { const pv = S.A[S.poste] === I.c ? [] : aPrevenir(I); return `<div class="it${pv.length ? ' avis' : ''}" data-go="${I.id}"><b>${esc(MOT[I.c.motif].l)}</b><span>${esc(fmtA(I.ch))}</span><div class="chips">${I.units.map((id) => U[id]).map((u) => `<em class="s-${u.I === I.id ? u.st : 'retour'}" data-u-go="${u.id}">${u.id}</em>`).join('')}</div><small>${dyn('i' + I.id, status(I))}</small><button data-rf="${I.id}">Renforcer</button>${pv.length ? `<div class="pv"><span>Prévenir :</span>${pv.map((q) => `<button data-pv="${q}" data-pvi="${I.id}">☎ ${esc(PN[q])}</button>`).join('')}</div>` : ''}</div>`; }).join('')
     : '<p class="mute">Aucune intervention en cours.</p>');
@@ -116,7 +117,7 @@ function motifHTML(c: Appel) {
     <select id="mot"><option value="">…ou choisir dans la liste</option>${MOTL[p].map((m) => `<option value="${m.id}" ${c.motif === m.id ? 'selected' : ''}>${esc(m.l)}</option>`).join('')}</select>`;
 }
 
-const infosHTML = (c: Appel) => `${c.tpl.tpg && c.X.vehicule ? `<dt>TPG</dt><dd>Ligne ${esc(c.X.ligne)}, véhicule ${esc(c.X.vehicule)}${c.X.arret ? `, arrêt ${esc(c.X.arret)}` : ''}</dd>` : ''}${c.tel ? `<dt>Rappel</dt><dd>${esc(c.tel)}</dd>` : ''}${c.infos.length ? `<dt>Précisions</dt><dd><ul class="pr">${c.infos.map((t) => `<li>${esc(noter(t))}</li>`).join('')}</ul></dd>` : ''}`;
+const infosHTML = (c: Appel) => `${(c.tpl.tpg || (tpgTiers(c) && c.asked.has('vehtpg'))) && c.X.vehicule ? `<dt>TPG</dt><dd>Ligne ${esc(c.X.ligne)}, véhicule ${esc(c.X.vehicule)}${c.X.arret ? `, arrêt ${esc(c.X.arret)}` : ''}</dd>` : ''}${c.tel ? `<dt>Rappel</dt><dd>${esc(c.tel)}</dd>` : ''}${c.infos.length ? `<dt>Précisions</dt><dd><ul class="pr">${c.infos.map((t) => `<li>${esc(noter(t))}</li>`).join('')}</ul></dd>` : ''}`;
 let aideOuverte = false;
 /** Aide de la fiche : indice de motif contre 5 points. */
 function aideHTML(c: Appel) {
@@ -484,7 +485,8 @@ export function brancherUI() {
   // Réglages : fenêtre au centre, le jeu se met en pause tant qu'elle est ouverte
   appliquerReglages();
   const regl = $('#regl'); let pauseAvant = false;
-  brancherReglages(regl); onCarte(majStyleCarte);
+  brancherReglages(regl); onClicInter((id) => { const I = S.inters.find((I) => I.id === id && I.st === 'run' && I.p === S.poste); if (I) { S.det = I.id; S.reinf = null; S.suivi = null; renderAll(); centrerSur(I.target); } });
+  onCarte(majStyleCarte);
   const fermerReglages = () => { if (!regl.classList.contains('on')) return; regl.classList.remove('on'); if (S.run) mettrePause(pauseAvant); };
   $('#reglb').onclick = () => {
     if (regl.classList.contains('on')) { fermerReglages(); return; }
@@ -644,10 +646,31 @@ function showEnd() {
   ov.innerHTML = `<div class="card bilan"><h1>Bilan du service</h1>
   <div class="stats"><div><b>${S.score}</b><span>points</span></div><div><b>${n}</b><span>appel${n > 1 ? 's' : ''} traité${n > 1 ? 's' : ''}</span></div><div><b>${avg}</b><span>moyenne / appel</span></div><div><b>${parfaits}</b><span>sans faute</span></div></div>
   ${top.length ? `<h3>Points à travailler</h3><ul class="travail">${top.map(([k, e]) => `<li><span>${esc(k)}</span><em>${e.n}×</em><b>−${e.pts}</b></li>`).join('')}</ul>` : n ? '<p class="info">Aucune erreur, service parfait !</p>' : ''}
-  ${n ? `<h3>Détail des appels</h3><table class="res">${appels.map((d) => `<tr class="${d.s >= 100 ? 'okr' : d.s < 50 ? 'kor' : ''}"><td>${d.p}</td><td><b>${esc(d.l)}</b><br><span class="small">${esc(d.a)}<br>${d.why.map((w) => (/\(−/.test(w) ? `<span class="err">${esc(w)}</span>` : esc(w))).join(' · ')}</span></td><td>${d.s}</td></tr>`).join('')}</table>` : '<p class="mute">Aucun appel terminé pour l’instant.</p>'}
+  ${n ? `<button class="depl" id="depl" aria-expanded="false"><span>Détail des appels (${n})</span><i>▾</i></button><table class="res" id="resd" hidden>${appels.map((d, i) => `<tr class="${d.s >= 100 ? 'okr' : d.s < 50 ? 'kor' : ''}${d.d ? ' clic' : ''}" data-bd="${i}" title="${d.d ? 'Voir le détail complet' : ''}"><td>${d.p}</td><td><b>${esc(d.l)}</b><br><span class="small">${esc(d.a)}<br>${d.why.map((w) => (/\(−/.test(w) ? `<span class="err">${esc(w)}</span>` : esc(w))).join(' · ')}</span></td><td>${d.s}</td></tr>`).join('')}</table>` : '<p class="mute">Aucun appel terminé pour l’instant.</p>'}
   <p class="banque"><span>Banque</span><b>${SAVE.banque.toLocaleString('fr-CH')} pts</b><small>${d > 0 ? `+${d} pts versés pour ce service.` : d < 0 ? `${d} pts retirés depuis le dernier bilan.` : 'Rien de nouveau à verser.'}</small></p>
   <div class="row"><button class="go" id="back">Reprendre le service</button><button id="menu">Terminer et retour au menu</button></div></div>`;
   ov.className = 'on';
   $('#menu').onclick = () => { encaisser(); location.reload(); };
   $('#back').onclick = () => { ov.className = ''; mettrePause(false); };
+  const dp = document.getElementById('depl');
+  if (dp) dp.onclick = () => { const t = $('#resd'), o = t.hidden; t.hidden = !o; dp.setAttribute('aria-expanded', String(o)); };
+  ov.querySelectorAll<HTMLElement>('tr[data-bd]').forEach((tr) => { tr.onclick = () => { const b = appels[+tr.dataset.bd!]; if (b.d) detailBilan(b); }; });
+}
+/** Détail complet d'un appel terminé : corrections, conversation, appels aux partenaires. */
+function detailBilan(b: Bilan) {
+  const d = b.d!; let box = document.getElementById('bdet');
+  if (!box) { box = document.createElement('div'); box.id = 'bdet'; document.body.appendChild(box); }
+  const conv = (log: Ligne[]) => log.map((l) => `<p class="${l.w}">${l.w === 'i' ? '' : `<b>${l.w === 'o' ? 'Toi' : 'Appelant'}</b> `}${esc(l.t)}</p>`).join('');
+  const convP = (log: Ligne[]) => log.map((l) => `<p class="${l.w === 'o' ? 'o' : 'c'}"><b>${l.w === 'o' ? 'Toi' : 'Partenaire'}</b> ${esc(l.t)}</p>`).join('');
+  box.innerHTML = `<div class="bdbox"><header><div><b>${esc(b.l)}</b><span>${esc(b.a)}</span></div><em class="${b.s >= 100 ? 'okr' : b.s < 50 ? 'kor' : ''}">${b.s} pts</em><button class="mini" id="bdx">Fermer</button></header>
+  <div class="bdcorps"><section><h3>Corrections</h3><table class="corr"><tr><th></th><th>Attendu</th><th>Fait</th></tr>${d.corr.map((x) => `<tr class="${x.ok ? 'ok' : 'ko'}"><td>${x.ok ? '✓' : '✗'} ${esc(x.k)}</td><td>${esc(x.att)}</td><td>${esc(x.fait)}</td></tr>`).join('')}</table>
+  <ul class="bdwhy">${b.why.map((w) => `<li class="${/\(−/.test(w) ? 'err' : ''}">${esc(w)}</li>`).join('')}</ul></section>
+  <section><h3>Conversation</h3><div class="bdlog">${conv(d.log) || '<p class="mute">Aucune.</p>'}</div>
+  ${d.lignes.map((l) => `<h3>${esc(l.q)}</h3><div class="bdlog">${convP(l.log)}</div>`).join('')}</section></div></div>`;
+  box.className = 'on';
+  const fermer = () => { box!.className = ''; document.removeEventListener('keydown', esc1, true); };
+  const esc1 = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); fermer(); } };
+  document.addEventListener('keydown', esc1, true);
+  box.onclick = (e) => { if (e.target === box) fermer(); };
+  document.getElementById('bdx')!.onclick = fermer;
 }
