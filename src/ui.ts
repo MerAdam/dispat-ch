@@ -207,7 +207,8 @@ function saisieLigne(L: Ligne2) {
   if (et === 'adresse') {
     const r = chercher(t);
     sug = r.adresses.length ? r.adresses.slice(0, 6).map((a) => `<li data-lrep="${esc(fmtA(a))}">${esc(fmtA(a))}</li>`).join('')
-      : r.rues.slice(0, 5).map((u) => `<li data-lrue="${esc(u.nom)}">${esc(u.nom)} <small>${esc(u.commune)}, ajoute le numéro</small></li>`).join('');
+      // Lieu sans numéro (jonction d'autoroute, lieu-dit…) : l'adresse se choisit telle quelle
+      : r.rues.slice(0, 5).map((u) => u.adr.length && !u.adr[0].num ? `<li data-lrep="${esc(fmtA(u.adr[0]))}">${esc(fmtA(u.adr[0]))}</li>` : `<li data-lrue="${esc(u.nom)}">${esc(u.nom)} <small>${esc(u.commune)}, ajoute le numéro</small></li>`).join('');
   } else {
     const toks = norm(t).split(/[\s,.]+/).filter(Boolean);
     sug = toks.length && norm(t).trim().length >= 2 ? DEMANDES_PART[L.q].filter((o) => { const w = norm(o).split(/[\s,.]+/); return toks.every((k) => w.some((x) => x.startsWith(k))); })
