@@ -2,6 +2,11 @@
 // Plusieurs propositions par catégorie ; la page sons.html permet de les écouter et de choisir.
 let ac: AudioContext | null = null;
 const ctx = () => (ac = ac || new AudioContext());
+/** Réglages du joueur : volume général des sons et catégories coupées. */
+export const REG_SONS = { vol: 1, off: {} as Record<string, boolean> };
+let maitre: GainNode | null = null;
+/** Sortie commune de tous les sons, réglée au volume choisi. */
+function dest() { const a = ctx(); if (!maitre) { maitre = a.createGain(); maitre.connect(a.destination); } maitre.gain.value = REG_SONS.vol; return maitre; }
 
 /** Une note simple : fréquence, début, durée, volume, forme d'onde, glissement de fréquence. */
 function note(f: number, t: number, d: number, v = 0.15, type: OscillatorType = 'sine', f2?: number) {
@@ -9,7 +14,7 @@ function note(f: number, t: number, d: number, v = 0.15, type: OscillatorType = 
   o.type = type; o.frequency.setValueAtTime(f, t0); if (f2) o.frequency.linearRampToValueAtTime(f2, t0 + d);
   g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(v, t0 + 0.01);
   g.gain.setValueAtTime(v, t0 + Math.max(0.01, d - 0.03)); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
-  o.connect(g).connect(a.destination); o.start(t0); o.stop(t0 + d + 0.02);
+  o.connect(g).connect(dest()); o.start(t0); o.stop(t0 + d + 0.02);
 }
 /** Deux fréquences en même temps (tonalités de téléphone). */
 const duo = (f1: number, f2: number, t: number, d: number, v = 0.08) => { note(f1, t, d, v); note(f2, t, d, v); };
@@ -20,7 +25,7 @@ function souffle(t: number, d: number, v = 0.08, f = 2500) {
   const s = a.createBufferSource(), bp = a.createBiquadFilter(), g = a.createGain(), t0 = a.currentTime + t;
   bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = 0.8;
   g.gain.setValueAtTime(v, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
-  s.buffer = b; s.connect(bp).connect(g).connect(a.destination); s.start(t0);
+  s.buffer = b; s.connect(bp).connect(g).connect(dest()); s.start(t0);
 }
 /** Bruit de talkie : souffle coupé net (pas de fondu), bande téléphonique 400–3000 Hz, saturé.
  *  trem = tremblement d'amplitude (Hz), crack = craquements par seconde. */
@@ -37,13 +42,13 @@ function talkie(t: number, d: number, v = 0.12, o: { trem?: number; crack?: numb
   hp.type = 'highpass'; hp.frequency.value = 400; lp.type = 'lowpass'; lp.frequency.value = o.lp ?? 3000;
   g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(v, t0 + 0.004);
   g.gain.setValueAtTime(v, t0 + d - 0.006); g.gain.linearRampToValueAtTime(0, t0 + d);
-  s.buffer = b; s.connect(hp).connect(lp).connect(g).connect(a.destination); s.start(t0);
+  s.buffer = b; s.connect(hp).connect(lp).connect(g).connect(dest()); s.start(t0);
 }
 /** Déclic de l'alternat (petit « toc » sec). */
 function declic(t: number, v = 0.25) {
   const a = ctx(), n = Math.floor(a.sampleRate * 0.012), b = a.createBuffer(1, n, a.sampleRate), x = b.getChannelData(0);
   for (let i = 0; i < n; i++) x[i] = (i < n / 3 ? 1 : -0.6) * (1 - i / n) + (Math.random() - 0.5) * 0.3;
-  const s = a.createBufferSource(), g = a.createGain(); g.gain.value = v; s.buffer = b; s.connect(g).connect(a.destination); s.start(a.currentTime + t);
+  const s = a.createBufferSource(), g = a.createGain(); g.gain.value = v; s.buffer = b; s.connect(g).connect(dest()); s.start(a.currentTime + t);
 }
 /** Note de type cloche (marimba) : attaque franche, décroissance douce. */
 function cloche(f: number, t: number, v = 0.2) {
@@ -51,7 +56,7 @@ function cloche(f: number, t: number, v = 0.2) {
   for (const [k, vv] of [[1, 1], [4, 0.25], [10, 0.08]] as const) {
     const o = a.createOscillator(), g = a.createGain();
     o.frequency.value = f * k; g.gain.setValueAtTime(v * vv, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.9 / k ** 0.3);
-    o.connect(g).connect(a.destination); o.start(t0); o.stop(t0 + 1);
+    o.connect(g).connect(dest()); o.start(t0); o.stop(t0 + 1);
   }
 }
 
@@ -123,12 +128,13 @@ export const CHOIX_SONS: Record<string, string> = { appel: 'centrale', partenair
 /** Tonalité d'attente quand on appelle un partenaire (440 Hz, 1,5 s puis 3,5 s de silence), jusqu'à ce qu'il décroche. */
 let tonalite: { o: OscillatorNode; g: GainNode } | null = null;
 export function tonaliteAttente(on: boolean) {
+  if (on && REG_SONS.off.partenaire) return;
   if (!on) { if (tonalite) { try { tonalite.g.gain.cancelScheduledValues(0); tonalite.g.gain.value = 0; tonalite.o.stop(); } catch { /* déjà arrêtée */ } tonalite = null; } return; }
   if (tonalite) return;
   const a = ctx(), o = a.createOscillator(), g = a.createGain(), t0 = a.currentTime + 0.05;
   o.frequency.value = 440; g.gain.value = 0;
   for (let k = 0; k < 8; k++) { const t = t0 + k * 5; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.1, t + 0.02); g.gain.setValueAtTime(0.1, t + 1.48); g.gain.linearRampToValueAtTime(0, t + 1.5); }
-  o.connect(g).connect(a.destination); o.start(t0); o.stop(t0 + 40);
+  o.connect(g).connect(dest()); o.start(t0); o.stop(t0 + 40);
   tonalite = { o, g };
 }
-export function jouerSon(cat: string, id: string) { SONS[cat]?.liste.find((s) => s.id === id)?.jouer(); }
+export function jouerSon(cat: string, id: string, quandMeme = false) { if (REG_SONS.off[cat] && !quandMeme) return; SONS[cat]?.liste.find((s) => s.id === id)?.jouer(); }

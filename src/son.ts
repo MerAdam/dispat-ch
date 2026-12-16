@@ -4,6 +4,8 @@ import { lireALaSuisse } from './nombres';
 import { direPiper, taire, locuteur, type Reglage } from './piper';
 
 let ac: AudioContext | null = null;
+/** Volume des voix (réglages). */
+export const REG_VOIX = { vol: 1 };
 let voices: SpeechSynthesisVoice[] = [];
 const lv = () => { try { voices = speechSynthesis.getVoices().filter((v) => /^fr/i.test(v.lang)); } catch { /* pas de voix */ } };
 try { lv(); speechSynthesis.onvoiceschanged = lv; } catch { /* pas de synthèse */ }
@@ -15,7 +17,7 @@ export function dire(t: string, pitch: number, rate: number, choix = 0, piper?: 
   const texte = lireALaSuisse(t.replace(/^\(.*?\)\s*/, ''));
   // Voix Piper quand elle est chargée : un locuteur par appelant, vitesse selon son état
   const r: Reglage = { ...locuteur(choix, piper?.genre), vitesse: rate, variation: piper?.variation };
-  if (direPiper(texte, r)) { try { speechSynthesis.cancel(); } catch { /* rien */ } return; }
+  if (direPiper(texte, r, REG_VOIX.vol)) { try { speechSynthesis.cancel(); } catch { /* rien */ } return; }
   try {
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(lireALaSuisse(t.replace(/^\(.*?\)\s*/, '')));
@@ -25,7 +27,7 @@ export function dire(t: string, pitch: number, rate: number, choix = 0, piper?: 
     const pool = ch.length && choix < 0.5 ? ch : voices;
     const v = pool[Math.floor(choix * 997) % Math.max(1, pool.length)];
     if (v) u.voice = v;
-    u.pitch = pitch; u.rate = rate;
+    u.pitch = pitch; u.rate = rate; u.volume = REG_VOIX.vol;
     speechSynthesis.speak(u);
   } catch { /* rien */ }
 }

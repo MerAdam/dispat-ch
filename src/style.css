@@ -402,3 +402,22 @@ body.enmenu #meteo{display:none}
 .qs button.ins{border-color:#2f9e63;background:#0f2a1c;color:#b9f0d0;display:flex;flex-direction:column;align-items:flex-start;gap:1px}
 .qs button.ins small{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5fd394;font-weight:700}
 .qs button.ins:hover{background:#163a27}
+/* Réglages : bouton tout à droite et fenêtre au centre */
+#reglb{display:inline-flex;align-items:center;gap:6px}
+#regl{position:fixed;inset:0;z-index:20;display:none;place-items:center;background:#05080bb3;padding:16px}
+#regl.on{display:grid}
+#regl .rbox{width:min(560px,100%);max-height:90vh;overflow:auto;background:var(--pn);border:1px solid var(--ln);border-radius:12px;box-shadow:0 20px 60px #000a;padding:0 18px 16px}
+#regl header{display:flex;align-items:center;justify-content:space-between;padding:14px 0 10px;border-bottom:1px solid var(--ln);position:sticky;top:0;background:var(--pn)}
+#regl header b{font:700 20px "Barlow Condensed",sans-serif;letter-spacing:.03em}
+#regl h3{margin:16px 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mu)}
+#regl .rg{display:grid;grid-template-columns:150px 1fr 52px;align-items:center;gap:10px;margin:6px 0}
+#regl .rg b{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+#regl .rg input[type=range]{width:100%;accent-color:var(--acc)}
+#regl .rg #voice{grid-column:2/4;justify-self:start}
+#regl .rcats{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+#regl .rcat{display:grid;grid-template-columns:1fr 190px 34px;align-items:center;gap:8px}
+#regl .rchk{display:flex;align-items:center;gap:8px;font-size:14px}
+#regl .rchk input{accent-color:var(--acc);width:16px;height:16px}
+#regl select{background:#0d1419;color:inherit;border:1px solid var(--ln);border-radius:6px;padding:5px 6px;font:inherit;font-size:13px}
+#regl select:disabled{opacity:.45}
+#regl .mute{font-size:12px;margin-top:16px}

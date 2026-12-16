@@ -16,9 +16,16 @@
   <div class="hud">
     <span id="clk">08:00:00</span><span id="sc">0 pts</span>
     <div id="vit" class="seg" role="group" aria-label="Vitesse du temps"></div>
-    <button id="stopap" title="Le service continue, mais plus aucun nouvel appel n'arrive">Stopper les appels</button><button id="voice">Voix : oui</button><button id="end">Fin de service</button>
+    <button id="stopap" title="Le service continue, mais plus aucun nouvel appel n'arrive">Stopper les appels</button><button id="end">Fin de service</button>
+    <button id="reglb" title="Réglages (son, voix…)" aria-label="Réglages"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Réglages</button>
   </div>
 </header>
+<div id="regl" role="dialog" aria-modal="true" aria-labelledby="reglt"><div class="rbox">
+  <header><b id="reglt">Réglages</b><button class="mini" id="reglx">Fermer</button></header>
+  <section><h3>Sons</h3><div id="rsons"></div></section>
+  <section><h3>Voix des appelants</h3><div class="rg"><span>Voix</span><button id="voice">Voix : oui</button></div><div id="rvoix"></div></section>
+  <p class="mute">Le jeu est en pause tant que cette fenêtre est ouverte. Les réglages sont gardés dans ce navigateur.</p>
+</div></div>
 <main>
   <aside id="left">
     <section><h2>Appels entrants</h2><div id="queue"></div></section>

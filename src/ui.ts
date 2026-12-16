@@ -11,6 +11,7 @@ import { dire, initSon, couperVoix } from './son';
 import { PIPER, chargerPiper } from './piper';
 import { noter } from './data/notes';
 import { jouerSon, CHOIX_SONS, tonaliteAttente } from './sons';
+import { appliquerReglages, brancherReglages, reglagesSonsHTML, reglagesVoixHTML } from './reglages';
 import { ICONES } from './icones';
 import { SAVE, PERMANENTS, acheterPermanent } from './sauvegarde';
 import { COMPTE, connecter, connecterAvec, deconnecter, FOURNISSEURS } from './compte';
@@ -480,6 +481,19 @@ export function brancherUI() {
     const v = { Digit1: 1, Digit2: 5, Digit3: 20, Numpad1: 1, Numpad2: 5, Numpad3: 20 }[e.code];
     if (v) { e.preventDefault(); S.sp = v; mettrePause(false); }
   });
+  // Réglages : fenêtre au centre, le jeu se met en pause tant qu'elle est ouverte
+  appliquerReglages();
+  const regl = $('#regl'); let pauseAvant = false;
+  brancherReglages(regl);
+  const fermerReglages = () => { if (!regl.classList.contains('on')) return; regl.classList.remove('on'); if (S.run) mettrePause(pauseAvant); };
+  $('#reglb').onclick = () => {
+    if (regl.classList.contains('on')) { fermerReglages(); return; }
+    $('#rsons').innerHTML = reglagesSonsHTML(); $('#rvoix').innerHTML = reglagesVoixHTML(); boutonVoix();
+    pauseAvant = S.pause; if (S.run) mettrePause(true); regl.classList.add('on');
+  };
+  $('#reglx').onclick = fermerReglages;
+  regl.addEventListener('click', (e) => { if (e.target === regl) fermerReglages(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') fermerReglages(); });
   $('#voice').onclick = () => { S.voice = !S.voice; boutonVoix(); if (!S.voice) couperVoix(); else chargerPiper(boutonVoix); };
   $('#end').onclick = () => { mettrePause(true); showEnd(); };
   $('#canton').onclick = () => vueCanton();

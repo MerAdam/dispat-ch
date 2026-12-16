@@ -48,8 +48,8 @@ const MOT_SRC: Record<Poste, [string, string, Record<string, number>, number, st
     ['acr', 'Arrêt cardio-respiratoire', { AMB: 1, SMUR: 1 }, 15, 'arret cardiaque respiratoire inconscient reanimation acr massage'],
     ['thor', 'Douleur thoracique', { AMB: 1, SMUR: 1 }, 12, 'douleur poitrine thoracique coeur infarctus'],
     ['avc', 'Suspicion d\'AVC', { AMB: 1, SMUR: 1 }, 12, 'avc attaque paralysie parole visage'],
-    ['chute', 'Chute de personne âgée', { AMB: 1 }, 10, 'chute tombe personne agee hanche'],
     ['chut', 'Chute', { AMB: 1 }, 10, 'chute tombe echelle escalier trebuche glisse hauteur'],
+    ['chute', 'Chute de personne âgée', { AMB: 1 }, 10, 'chute tombe personne agee hanche'],
     ['avp', 'Accident de la route avec blessé', { AMB: 1, SMUR: 1 }, 14, 'accident route blesse scooter voiture moto avp pieton'],
     ['mal', 'Malaise', { AMB: 1 }, 8, 'malaise evanoui perte connaissance'],
     ['resp', 'Difficulté respiratoire', { AMB: 1 }, 10, 'respiration asthme essouffle detresse respiratoire'],
@@ -413,9 +413,27 @@ export const CONSIGNES_DEF = ['Restez où vous êtes, en sécurité.', 'Rappelez
 /** Mauvaises consignes, faciles à reconnaître : on en propose deux à côté de la bonne. */
 export const CONSIGNES_FAUSSES: Record<Poste, string[]> = {
   '118': ["Jetez de l'eau sur les flammes, même sur de l'huile ou de l'essence.", "Prenez l'ascenseur, c'est plus rapide.", 'Approchez-vous au plus près pour bien nous décrire.', 'Ouvrez toutes les portes en grand pour faire de l\'air.', 'Retournez chercher vos affaires à l\'intérieur.', 'Montez sur le toit pour mieux voir.'],
-  '144': ["Donnez-lui un petit verre d'alcool pour la remonter.", 'Faites-la marcher un peu pour voir si ça passe.', 'Secouez-la fort pour la réveiller.', 'Donnez-lui à manger, ça ira mieux.', 'Mettez-la sous une douche froide.', 'Asseyez-la dans votre voiture et amenez-la vous-même aux urgences.'],
+  '144': ["Donnez-lui un petit verre d'alcool pour la remonter.", 'Faites marcher la personne un peu, pour voir si ça passe.', 'Secouez fort la personne pour la réveiller.', 'Donnez-lui à manger, ça ira mieux.', 'Mettez la personne sous une douche froide.', 'Installez la personne dans votre voiture et amenez-la vous-même aux urgences.'],
   '117': ["Essayez de l'arrêter vous-même.", 'Allez lui parler pour le raisonner.', 'Suivez-le en voiture sans nous lâcher.', 'Ouvrez-lui la porte pour discuter.', "Nettoyez tout avant l'arrivée des agents.", 'Criez-lui dessus pour lui faire peur.'],
 };
+/** Quand l'appelant est lui-même la victime : on lui parle directement. */
+export const CONSIGNES_MOI: Record<string, string[]> = {
+  thor: ['Asseyez-vous et ne faites plus aucun effort.', 'Desserrez vos vêtements et respirez calmement.', 'Préparez vos médicaments et vos ordonnances pour l\'équipe.'],
+  avc: ['Asseyez-vous ou allongez-vous, et ne bougez plus.', 'Ne buvez rien et ne mangez rien en attendant.'],
+  chute: ['Ne vous relevez pas, restez dans la position où vous êtes.', 'Couvrez-vous si vous pouvez, pour ne pas avoir froid.'],
+  chut: ['Ne bougez pas, surtout si vous avez mal au dos ou au cou.', 'Restez où vous êtes, sans forcer.', 'Couvrez-vous si vous pouvez, pour ne pas avoir froid.'],
+  avp: ['Ne bougez pas, surtout pas la tête.', "Restez immobile et attendez l'ambulance."],
+  mal: ['Allongez-vous par terre et surélevez vos jambes.', 'Ne restez pas debout : allongez-vous tout de suite.'],
+  resp: ['Asseyez-vous, le dos bien droit, et respirez lentement.', 'Si vous avez un inhalateur, prenez-le maintenant.'],
+  intox: ['Gardez les boîtes de ce que vous avez pris pour l\'équipe.', 'Ne buvez rien en attendant.'],
+  accou: ['Allongez-vous sur le côté gauche et respirez calmement.', 'Préparez des serviettes propres et une couverture.'],
+  plaie: ['Appuyez fort sur la plaie avec un linge propre, sans relâcher.', 'Asseyez-vous et levez la partie blessée si vous pouvez.'],
+  heli: ['Ne bougez pas, restez où vous êtes.', 'Restez au chaud et gardez votre téléphone allumé.'],
+  asc: ['Restez calme et ne forcez pas les portes.', "N'essayez pas de sortir par vous-même."],
+  inc: ['Ne bougez pas et restez dans le véhicule.', 'Coupez le moteur si vous pouvez le faire sans bouger.'],
+};
+export const CONSIGNES_MOI_DEF = ['Ne bougez pas et restez au calme.', 'Restez au téléphone avec moi, sans bouger.'];
+export const CONSIGNES_FAUSSES_MOI = ["Buvez un petit verre d'alcool pour vous remonter.", 'Levez-vous et marchez un peu, pour voir si ça passe.', 'Prenez une douche froide.', 'Mangez quelque chose, ça ira mieux.', 'Prenez votre voiture et allez aux urgences vous-même.'];
 export const CONSIGNE_KO = ['Euh… vous êtes sûr ? Ça me paraît pas une bonne idée…', "Quoi ? Mais c'est dangereux, non ?", "Attendez… vous êtes sûr de ce que vous dites ?", "Euh… je ne crois pas que ce soit une bonne idée."];
 /** Route fermée ou circulation maintenue, dit par l'appelant (accidents, arbre, hydrocarbures, feu de véhicule). */
 export const ROUTE_FERMEE = ['La route est complètement bloquée, plus rien ne passe.', 'Plus personne ne passe, ça bloque toute la route.', 'Ça bloque la route dans les deux sens.'];

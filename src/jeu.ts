@@ -1,6 +1,6 @@
 // Moteur du jeu : appels, engagements, déplacements, interventions, score.
 import { ACK, SUR_PLACE, PROGRES, BILAN, AMBIANCE, HOPITAUX, POSTES_POLICE } from './data/radio';
-import { POSTES, TY, MOT, SCEN, PN, fits, isNul, MINOR, QS, ACCUEIL, IMPATIENCE, REPONSE_OK, REPONSE_DEGEN, ATTENTE_ENGAGE, ATTENTE_FIN, QV, QTU, QVO, QMOI, QM, QCACHE, REQ, INFO_DEM, CALMES, CALME_OK, CALME_KO, PANIQUE, RAPPEL_CONF, PREC, FERME_ROUTE, RIRES, INDICES_CANULAR, QGENRE, genreTiers, CALMER_V, PRESSE_V, PRESSE_OK, RASSURER_V, RASSURER_OUI, QUOI_FAIRE, QUOI_FAIRE_RE, CONSIGNE_OK, CONSIGNES, CONSIGNES_DEF, CONSIGNES_FAUSSES, CONSIGNE_KO, ROUTE_FERMEE, ROUTE_OUVERTE, ROUTE_FERMEE_RE, type Poste, type Partenaire, type Scenario, type LieuX } from './data/regles';
+import { POSTES, TY, MOT, SCEN, PN, fits, isNul, MINOR, QS, ACCUEIL, IMPATIENCE, REPONSE_OK, REPONSE_DEGEN, ATTENTE_ENGAGE, ATTENTE_FIN, QV, QTU, QVO, QMOI, QM, QCACHE, REQ, INFO_DEM, CALMES, CALME_OK, CALME_KO, PANIQUE, RAPPEL_CONF, PREC, FERME_ROUTE, RIRES, INDICES_CANULAR, QGENRE, genreTiers, CALMER_V, PRESSE_V, PRESSE_OK, RASSURER_V, RASSURER_OUI, QUOI_FAIRE, QUOI_FAIRE_RE, CONSIGNE_OK, CONSIGNES, CONSIGNES_DEF, CONSIGNES_FAUSSES, CONSIGNE_KO, CONSIGNES_MOI, CONSIGNES_MOI_DEF, CONSIGNES_FAUSSES_MOI, ROUTE_FERMEE, ROUTE_OUVERTE, ROUTE_FERMEE_RE, type Poste, type Partenaire, type Scenario, type LieuX } from './data/regles';
 import { G, adresseAuHasard, adresseProche, lieuX, fmtA, arretAuHasard, arretProche, type Adresse, type Base, type LngLat } from './data/lieux';
 import { SAVE, sauver } from './sauvegarde';
 import { METEOS, EVENEMENTS, DIFFICULTES, meteoAuHasard, heureBoost, type Meteo, type Evenement } from './data/ambiance';
@@ -290,8 +290,10 @@ function phrases(c: Appel) {
 function consignes(c: Appel) {
   if (!c.consignes) {
     // Une seule bonne consigne, entre deux mauvaises faciles à reconnaître
-    c.bonne = pick1(CONSIGNES[c.tpl.m] || CONSIGNES_DEF);
-    c.consignes = shuffle([c.bonne, ...shuffle([...CONSIGNES_FAUSSES[c.p]]).slice(0, 2)]);
+    // L'appelant est lui-même la victime : on lui parle directement (« ne bougez pas »), pas d'un tiers
+    const moi = !!c.tpl.moi && c.p !== '117';
+    c.bonne = pick1(moi ? CONSIGNES_MOI[c.tpl.m] || CONSIGNES_MOI_DEF : CONSIGNES[c.tpl.m] || CONSIGNES_DEF);
+    c.consignes = shuffle([c.bonne, ...shuffle([...(moi && c.p === '144' ? CONSIGNES_FAUSSES_MOI : CONSIGNES_FAUSSES[c.p])]).slice(0, 2)]);
   }
   if (c.donnees?.includes(c.bonne!)) return [];
   return c.consignes.filter((x) => !c.donnees?.includes(x));
