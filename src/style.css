@@ -374,3 +374,7 @@ body.enmenu #meteo{display:none}
 /* Le cadre de pause reste dans la carte : sous les fenêtres et sous le bilan */
 #mapw{isolation:isolate}
 #mapw.enpause::after{z-index:1}
+/* Bas de la fiche engagée : Raccrocher puis Annuler, même taille, toute la largeur */
+.finfiche{display:flex;flex-direction:column;gap:8px;padding-top:12px}
+.finfiche>.go,.finfiche .annulI>.annul[data-icano]{width:100%;height:52px;margin:0;font-size:17px;border-radius:10px}
+.finfiche .annulI{margin:0}

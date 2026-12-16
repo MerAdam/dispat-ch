@@ -53,7 +53,7 @@ export interface Appel {
 }
 export interface Inter {
   id: number; p: Poste; c: Appel; target: LngLat; ch: Adresse; units: string[]; parts: Partenaire[];
-  t0: number; pen: { addr?: number; miss?: number; part?: number; nul?: number; rappel?: number; ligne?: number; conf?: number; annul?: number; info?: number; infoKo?: number; annulee?: number }; infoA?: number; rappele?: boolean; confA?: number; pa: Partenaire[]; /** Le 144 n'était pas requis à l'engagement (aucun blessé signalé) : l'équipe sur place pourra le demander. */ pa144?: boolean; st: 'run' | 'fini'; arr?: boolean; tw?: number; chef?: string; extra?: Record<string, number>; rappelA?: number; /** Intervention annulée par l'opérateur, avec sa raison. */ annulR?: 'canular' | 'autre'; /** Canular sur place : levée automatique du dispositif. */ canA?: number; /** Point de situation déjà donné. */ prog?: boolean;
+  t0: number; pen: { addr?: number; miss?: number; part?: number; nul?: number; rappel?: number; ligne?: number; conf?: number; annul?: number; info?: number; infoKo?: number; annulee?: number }; infoA?: number; rappele?: boolean; confA?: number; pa: Partenaire[]; /** Le 144 n'était pas requis à l'engagement (aucun blessé signalé) : l'équipe sur place pourra le demander. */ pa144?: boolean; st: 'run' | 'fini'; arr?: boolean; tw?: number; chef?: string; extra?: Record<string, number>; rappelA?: number; /** Intervention annulée par l'opérateur, avec sa raison. */ annulR?: 'canular' | 'autre'; /** Canular sur place : levée automatique du dispositif. */ canA?: number; /** Durée du travail sur place (s), propre à cet appel. */ dw?: number; /** Point de situation déjà donné. */ prog?: boolean;
 }
 /** Demande d'un chef d'intervention (fenêtre « Renforts »). */
 export interface Demande { id: number; I: Inter; type: 'moyens' | 'part' | 'info'; info?: string; q?: Partenaire; texte: string; t: number }
@@ -361,6 +361,9 @@ export function engage() {
   // Moyens supplémentaires que l'appel justifiait (réclamés en renfort s'ils manquent)
   if (c.tpl.plus && c.motif === c.tpl.m) I.extra = { ...c.tpl.plus };
   if (c.tpl.canular) I.pa = [];
+  // Durée sur place : celle du motif, ajustée selon l'appel (gravité, blessés, appelant paniqué), entre 3 et 40 min
+  const m0 = MOT[c.tpl.m].d;
+  if (m0) I.dw = Math.round(Math.min(40, Math.max(3, m0 * rnd(0.65, 1.35) * (blesseSignale(c) ? 1.25 : 1) * (c.tpl.stress === 2 ? 1.2 : 1) * (CALMES.includes(c.tpl.m) ? 0.8 : 1) * (c.tpl.plus ? 1.2 : 1))) * 60);
   I.pa144 = !!c.tpl.pa?.includes('144') && c.p !== '144' && !I.pa.includes('144');
   S.inters.push(I);
   [...c.sel].forEach((id) => send(U[id], I));
@@ -564,11 +567,13 @@ export function annulerMoyen(id: string) {
   radio(I.p, `${id}, ordre annulé, on rentre.`, 'warn', id);
   ev.tout();
 }
+/** Durée du travail sur place, en secondes. */
+export const dureeInter = (I: Inter) => I.dw ?? MOT[I.c.tpl.m].d * 60;
 /** Dans combien de secondes un moyen sera libre (estimation). */
 export function libreDans(u: Unite): number {
   if (u.st === 'dispo' || u.st === 'retour') return 0;
   const J = S.inters.find((I) => I.id === u.I); if (!J) return 0;
-  const d = MOT[J.c.tpl.m].d * 60;
+  const d = dureeInter(J);
   if (J.tw) return Math.max(30, d - (S.now - J.tw));
   return Math.max(0, (u.tArr || S.now) - S.now) + d + 120;
 }
@@ -706,8 +711,8 @@ function upInter(I: Inter) {
   // Les demandes de moyens disparaissent quand les moyens sont engagés
   S.demandes = S.demandes.filter((d) => d.I !== I || d.type !== 'moyens' || missing(besoin(I), couverts(I)).length > 0);
   if (!I.tw) { if (!missing(besoin(I), on).length) { I.tw = S.now; radio(I.p, 'Moyens au complet, intervention en cours.', undefined, I.chef || on[0].id); } }
-  else if (!I.prog && S.now - I.tw >= m.d * 30 && PROGRES[m.id]) { I.prog = true; radio(I.p, pick1(PROGRES[m.id]), undefined, pick1(on).id); }
-  else if (S.now - I.tw >= m.d * 60) close(I);
+  else if (!I.prog && S.now - I.tw >= dureeInter(I) / 2 && PROGRES[m.id]) { I.prog = true; radio(I.p, pick1(PROGRES[m.id]), undefined, pick1(on).id); }
+  else if (S.now - I.tw >= dureeInter(I)) close(I);
 }
 function scoreOf(I: Inter) {
   const c = I.c, m = MOT[c.tpl.m]; const why: string[] = [];

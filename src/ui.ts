@@ -2,13 +2,14 @@
 import { POSTES, MOTL, MOT, PARTS, PN, NAME, TY, PREC, isNul, fits, type Poste, type Partenaire } from './data/regles';
 import { fmtA, chercher, norm, G, type LngLat } from './data/lieux';
 import {
-  S, U, UL, eta, dur, mins, clock, pickCall, ask, propose, engage, closeNo, annulerInter, renfort, raccrocher, demarrer,
+  S, U, UL, eta, dur, mins, clock, pickCall, ask, propose, engage, closeNo, annulerInter, dureeInter, renfort, raccrocher, demarrer,
   encaisser, demanderIndice, questionsDispo, agir, missing, besoin, aviser, aPrevenir, couverts, libre, libreDans, annulerMoyen, mettreEnAttente, acheter, ACHATS, ev, rattacher, intersProches, appelerPartenaire, rappelerAppelant, annulerMission, repondrePartenaire, finLigne, etapeLigne, type Ligne2, type Inter, type Appel, type Demande,
 } from './jeu';
 import { LIGNE, DEMANDES_PART } from './data/regles';
 import { centrerSur, dessinerMarques, vueCanton, suivre, onArretSuivi } from './carte';
 import { dire, initSon, couperVoix } from './son';
 import { PIPER, chargerPiper } from './piper';
+import { noter } from './data/notes';
 import { jouerSon, CHOIX_SONS, tonaliteAttente } from './sons';
 import { ICONES } from './icones';
 import { SAVE, PERMANENTS, acheterPermanent } from './sauvegarde';
@@ -49,7 +50,7 @@ function renderQueue() {
 }
 function status(I: Inter) {
   const us = I.units.map((id) => U[id]).filter((u) => u.I === I.id);
-  if (I.tw) return `Intervention en cours, fin dans ${mins(MOT[I.c.tpl.m].d * 60 - (S.now - I.tw))}`;
+  if (I.tw) return `Intervention en cours, fin dans ${mins(dureeInter(I) - (S.now - I.tw))}`;
   if (us.some((u) => u.st === 'place')) return 'Sur place, en attente de renforts';
   const r = us.filter((u) => u.st === 'route'); if (!r.length) return 'Aucun moyen engagé';
   return `En route, premier sur place dans ${mins(Math.min(...r.map((u) => u.tArr!)) - S.now)}`;
@@ -113,7 +114,7 @@ function motifHTML(c: Appel) {
     <select id="mot"><option value="">…ou choisir dans la liste</option>${MOTL[p].map((m) => `<option value="${m.id}" ${c.motif === m.id ? 'selected' : ''}>${esc(m.l)}</option>`).join('')}</select>`;
 }
 
-const infosHTML = (c: Appel) => `${c.tpl.tpg && c.X.vehicule ? `<dt>TPG</dt><dd>Ligne ${esc(c.X.ligne)}, véhicule ${esc(c.X.vehicule)}${c.X.arret ? `, arrêt ${esc(c.X.arret)}` : ''}</dd>` : ''}${c.tel ? `<dt>Rappel</dt><dd>${esc(c.tel)}</dd>` : ''}${c.infos.length ? `<dt>Précisions</dt><dd><ul class="pr">${c.infos.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></dd>` : ''}`;
+const infosHTML = (c: Appel) => `${c.tpl.tpg && c.X.vehicule ? `<dt>TPG</dt><dd>Ligne ${esc(c.X.ligne)}, véhicule ${esc(c.X.vehicule)}${c.X.arret ? `, arrêt ${esc(c.X.arret)}` : ''}</dd>` : ''}${c.tel ? `<dt>Rappel</dt><dd>${esc(c.tel)}</dd>` : ''}${c.infos.length ? `<dt>Précisions</dt><dd><ul class="pr">${c.infos.map((t) => `<li>${esc(noter(t))}</li>`).join('')}</ul></dd>` : ''}`;
 let aideOuverte = false;
 /** Aide de la fiche : indice de motif contre 5 points. */
 function aideHTML(c: Appel) {
@@ -132,8 +133,7 @@ function ficheHTML(c: Appel) {
     const I = S.inters.find((I) => I.id === c.engaged)!;
     return `<h3>Fiche</h3><dl><dt>Adresse</dt><dd class="ok">✓ ${esc(fmtA(I.ch))}</dd><dt>Motif</dt><dd>${esc(MOT[I.c.motif].l)}${I.c.prec ? ', ' + esc(I.c.prec) : ''}</dd>${infosHTML(c)}<dt>Départ</dt><dd>${I.units.join(', ')}</dd></dl>
       ${c.revele ? '<p class="warnbox">L\'appelant a raccroché en riant.</p>' : `<p class="info">${c.attache != null ? 'Appel rattaché.' : 'Départ engagé.'}${c.rassure ? '' : ' Dites à l\'appelant que les secours arrivent.'} Vous pouvez encore poser des questions, puis raccrocher.</p>`}
-      ${I.st === 'run' && c.attache == null ? annulHTML(I) : ''}
-      <button class="go" id="racc2">Raccrocher</button>`;
+      <div class="finfiche"><button class="go" id="racc2">Raccrocher</button>${I.st === 'run' && c.attache == null ? annulHTML(I) : ''}</div>`;
   }
   const adr = c.addrSel
     ? `<dd class="ok">✓ ${esc(fmtA(c.addrSel))} <button class="mini" id="adrmod">Modifier</button></dd>`
