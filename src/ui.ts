@@ -332,7 +332,7 @@ export function brancherUI() {
     renderRadio();
     // Son selon le message : alerte pour l'urgent, bip radio quand une équipe parle
     const m = S.radio[p][0];
-    if (m && S.run) { if (m.k === 'urgent') jouerSon('urgent', CHOIX_SONS.urgent); else if (m.de !== 'CTA') jouerSon('radio', CHOIX_SONS.radio); }
+    if (m && S.run) { if (m.k === 'urgent') jouerSon('urgent', CHOIX_SONS.urgent); else if (m.de !== 'CTA') jouerSon('radio', CHOIX_SONS.radio); else if (CHOIX_SONS.cta) jouerSon('cta', CHOIX_SONS.cta); }
   };
   ev.tout = renderAll;
   ev.sonnerie = () => jouerSon('appel', CHOIX_SONS.appel);

@@ -362,6 +362,12 @@ body.enmenu #meteo{display:none}
 #mapw.enpause::after{content:'';position:absolute;inset:0;border:3px solid #e5392e;pointer-events:none;z-index:7}
 #vit .pp{display:inline-flex;align-items:center;justify-content:center;min-width:34px}
 #vit .pp.on{background:#e5392e;border-color:#e5392e;color:#fff}
-/* La météo reste au centre de l'espace libre sans recouvrir l'heure et les points */
-#meteo{position:static;transform:none;margin:0 auto}
-#top .hud{margin-left:0}
+/* Barre du haut en trois colonnes égales : la météo est au centre exact de l'écran */
+#top{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+#top .gauche{display:flex;align-items:center;gap:16px;min-width:0}
+#meteo{position:static;transform:none;justify-self:center}
+#top .hud{margin-left:0;justify-self:end}
+/* Écran trop étroit pour centrer sans chevauchement : la météo se place dans l'espace libre */
+@media(max-width:1760px){#top{display:flex}#meteo{margin:0 auto}}
+#amb{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:1100px){#top{flex-wrap:wrap}}
