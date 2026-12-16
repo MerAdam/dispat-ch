@@ -72,7 +72,7 @@ function renderRes() {
   const shop = achatOuvert
     ? `<div class="shop"><b>Acheter un moyen</b><small>Payé avec les points de la partie (${S.score} pts).</small>${ACHATS[p].map(([t, c]) => `<button data-buy="${t}" ${S.score < c ? 'disabled' : ''}><span>${esc(TY[t][0])}</span><em>${c} pts</em></button>`).join('')}<button class="mini" id="shopx">Fermer</button></div>`
     : `<button class="mini shopb" id="shop">＋ Acheter des moyens</button>`;
-  memo($('#res'), `<p class="mute">${n} disponible${n > 1 ? 's' : ''} sur ${tot}</p>${shop}` + [...bases].map(([nom, us]) => `<div class="rb"><b>${esc(nom)}</b><div>${us.map((u) => `<em class="ru s-${u.st}${S.suivi === u.id ? ' suivi' : ''}" data-u-go="${u.id}" title="${u.id}, ${TY[u.t][0]} : ${ETAT[u.st]}">${u.id}</em>`).join('')}</div></div>`).join(''));
+  memo($('#res'), `<p class="mute">${n} disponible${n > 1 ? 's' : ''} sur ${tot}</p><div class="leg"><span><i style="background:var(--ok)"></i>Disponible</span><span><i style="background:var(--wa)"></i>En route</span><span><i style="border:1.5px solid var(--ok)"></i>En intervention</span><span><i style="border:1.5px solid var(--wa)"></i>Retour (engageable)</span></div>${shop}` + [...bases].map(([nom, us]) => `<div class="rb"><b>${esc(nom)}</b><div>${us.map((u) => `<em class="ru s-${u.st}${S.suivi === u.id ? ' suivi' : ''}" data-u-go="${u.id}" title="${u.id}, ${TY[u.t][0]} : ${ETAT[u.st]}">${u.id}</em>`).join('')}</div></div>`).join(''));
 }
 let achatOuvert = false;
 function renderSuivi() {

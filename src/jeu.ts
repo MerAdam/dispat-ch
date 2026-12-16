@@ -1,6 +1,6 @@
 // Moteur du jeu : appels, engagements, déplacements, interventions, score.
 import { ACK, SUR_PLACE, PROGRES, BILAN, AMBIANCE, HOPITAUX, POSTES_POLICE } from './data/radio';
-import { POSTES, TY, MOT, SCEN, PN, fits, isNul, MINOR, QS, ACCUEIL, IMPATIENCE, RASSURER, REPONSE_OK, REPONSE_DEGEN, ATTENTE_ENGAGE, ATTENTE_FIN, CALMER, QV, QTU, QVO, QMOI, QM, QCACHE, REQ, INFO_DEM, CALMES, CALME_OK, CALME_KO, PANIQUE, RAPPEL_CONF, PREC, FERME_ROUTE, RIRES, INDICES_CANULAR, type Poste, type Partenaire, type Scenario, type LieuX } from './data/regles';
+import { POSTES, TY, MOT, SCEN, PN, fits, isNul, MINOR, QS, ACCUEIL, IMPATIENCE, RASSURER, REPONSE_OK, REPONSE_DEGEN, ATTENTE_ENGAGE, ATTENTE_FIN, CALMER, QV, QTU, QVO, QMOI, QM, QCACHE, REQ, INFO_DEM, CALMES, CALME_OK, CALME_KO, PANIQUE, RAPPEL_CONF, PREC, FERME_ROUTE, RIRES, INDICES_CANULAR, QGENRE, genreTiers, type Poste, type Partenaire, type Scenario, type LieuX } from './data/regles';
 import { G, adresseAuHasard, adresseProche, lieuX, fmtA, arretAuHasard, arretProche, type Adresse, type Base, type LngLat } from './data/lieux';
 import { SAVE, sauver } from './sauvegarde';
 import { METEOS, EVENEMENTS, DIFFICULTES, meteoAuHasard, heureBoost, type Meteo, type Evenement } from './data/ambiance';
@@ -25,7 +25,7 @@ export interface Ligne { w: 'c' | 'o' | 'i'; t: string }
 export interface Appel {
   id: number; p: Poste; tpl: Scenario; addr: Adresse; ring: number; pick?: number; log: Ligne[];
   asked: Set<string>; addrSel: Adresse | null; adrTxt?: string; motTxt?: string; motif: string; sel: Set<string>; selKey: string;
-  /** Canular dévoilé : l'appelant a raccroché en riant. */ revele?: boolean; indiceDonne?: boolean;
+  /** Canular dévoilé : l'appelant a raccroché en riant. */ revele?: boolean; indiceDonne?: boolean; /** Genre de la victime, dès que l'appelant l'a donné. */ tiers?: 'h' | 'f' | 'p';
   parts: Set<Partenaire>; /** Moyens indisponibles réservés : ils partiront dès qu'ils seront libres. */ att: Set<string>; pitch: number; rate: number; open: string;
   vague: boolean; engaged?: number; calme: number; nag: number; added: string[];
   tel?: string; infos: string[]; rassure: boolean;
@@ -184,6 +184,7 @@ export function newCall(p: Poste, tpl?: Scenario, addr?: Adresse, vague?: boolea
     parts: new Set(), pitch: rnd(0.8, 1.3) + stress * 0.12, rate: rnd(0.95, 1.15) + stress * 0.12, open,
     vague, calme: 0, nag: 0, added: [], infos: [], rassure: false, voix: Math.random(), rep: {}, stress, X, ql, pro: regul, genre: /mon mari|mon compagnon|mon copain|je suis enceinte/i.test(open) ? 'f' : /ma femme|ma compagne|ma copine/i.test(open) ? 'h' : undefined, ...extra,
   };
+  accorder(c, c.open);
   S.Q[p].push(c);
   ev.sonnerie(p);
   ev.appel(p);
@@ -243,6 +244,13 @@ export function pickCall(id: number) {
   ev.voix(c.open, c); ev.tout();
 }
 /** Questions à proposer maintenant : elles s'enchaînent selon l'appel. */
+/** Dès que l'appelant dit « il » ou « elle » (ou « mon père », « une dame »…), les questions suivantes s'accordent. */
+function accorder(c: Appel, t: string) {
+  if (c.tiers || c.tpl.moi || c.tpl.tpg || c.p !== '144') return;
+  const g = genreTiers(t); if (!g) return;
+  c.tiers = g;
+  for (const q of ['cons', 'age']) if (!c.asked.has(q) && !QM[c.tpl.m]?.[q] && c.ql[q]) c.ql[q] = pick1(QGENRE[q][g]);
+}
 /** 0 facile, 1 normal, 2 difficile. */
 const niveau = () => (S.diff < 1 ? 0 : S.diff > 1 ? 2 : 1);
 /** L'auteur du canular éclate de rire et raccroche. */
@@ -299,6 +307,7 @@ export function ask(q: string) {
     : q === 'tel' ? `C'est le 07${Math.floor(rnd(6, 10))} ${Math.floor(rnd(100, 999))} ${Math.floor(rnd(10, 99))} ${Math.floor(rnd(10, 99))}.`
     : reponse(c, q) || pick1(["Je ne sais pas, venez vite s'il vous plaît !", 'Aucune idée… faites vite !', "Je n'en sais rien, moi !", 'Euh… je ne vois pas d\'ici.']);
   c.log.push({ w: 'c', t: ans });
+  accorder(c, ans);
   if (q === 'ou') c.vague = false;
   else if (q === 'tel') { const n = ans.match(/0[\d ]+\d/); if (n) c.tel = n[0]; }
   else if (reponse(c, q)) c.infos.push(reponse(c, q)!);
@@ -803,7 +812,7 @@ export function step() {
   else if (!S.evt && S.evtA && S.now > S.evtA) {
     S.evtA = 0;
     const E = S.evtMode === 'alea' ? pick1(EVENEMENTS) : EVENEMENTS.find((e) => e.id === S.evtMode);
-    if (E) { S.evt = { ...E, fin: S.now + E.duree * 60 }; for (const q of POSTES) S.next[q] = Math.min(S.next[q], S.now + 20); radio(S.poste, `${E.nom} : ${E.annonce} Attendez-vous à une vague d'appels.`, 'warn', 'CTA'); ev.tout(); }
+    if (E) { S.evt = { ...E, fin: S.now + E.duree * 60 }; for (const q of POSTES) S.next[q] = Math.min(S.next[q], S.now + 20); radio(S.poste, `À toutes les unités : début de l'événement « ${E.nom} ». ${E.annonce} Attendez-vous à une vague d'appels.`, 'urgent', 'CTA'); ev.tout(); }
   }
   for (const u of UL) {
     if (u.st !== 'route' && u.st !== 'retour') continue;

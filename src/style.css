@@ -189,10 +189,13 @@ aside#right{grid-column:3;grid-row:1/3;overflow:auto;padding:14px;background:var
 .rb b{display:block;font-size:13px;color:var(--mu);font-weight:600;margin-bottom:4px}
 .rb div{display:flex;flex-wrap:wrap;gap:4px}
 .ru{font:700 12px/1 Barlow,sans-serif;font-style:normal;padding:4px 6px;border-radius:4px;cursor:pointer;border:1px solid var(--ln);background:#0d1419}
-.ru.s-dispo{border-color:#2c7a4f;color:#a8e6c4}
+.ru.s-dispo{background:var(--ok);border-color:var(--ok);color:#111}
 .ru.s-route{background:var(--wa);border-color:var(--wa);color:#111}
-.ru.s-place{background:var(--ok);border-color:var(--ok);color:#111}
-.ru.s-retour{color:var(--mu)}
+.ru.s-place{border:1.5px solid var(--ok);color:#a8e6c4}
+.ru.s-retour{border:1.5px solid var(--wa);color:#f6d28a}
+.leg{display:flex;flex-wrap:wrap;gap:6px 10px;margin:2px 0 8px;font-size:12px;color:var(--mu)}
+.leg span{display:inline-flex;align-items:center;gap:5px}
+.leg i{width:14px;height:10px;border-radius:3px;display:inline-block}
 .ru.suivi{outline:2px solid #fff}
 #suivi{display:none;position:absolute;right:60px;top:12px;z-index:2;background:#121a20e6;border:1px solid var(--ln);border-radius:8px;padding:6px 10px;align-items:center;gap:8px}
 #suivi.on{display:flex}

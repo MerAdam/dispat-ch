@@ -126,6 +126,23 @@ export const QV: Record<string, string[]> = {
   arme: ['Voyez-vous une arme ?', "Est-ce qu'il y a une arme ou un objet dangereux ?", 'Ils sont armés ?'],
   desc: ['Pouvez-vous décrire les personnes ?', 'À quoi ressemblent-ils ? Vêtements, taille…', 'Vous pouvez me donner un signalement ?'],
 };
+/** Questions accordées au genre de la victime, une fois que l'appelant l'a donné. */
+export const QGENRE: Record<string, Record<'h' | 'f' | 'p', string[]>> = {
+  cons: { h: ['Il est conscient ? Il respire ?', "Est-ce qu'il vous répond ? Il respire normalement ?", 'Il est réveillé ? Il respire ?'], f: ['Elle est consciente ? Elle respire ?', "Est-ce qu'elle vous répond ? Elle respire normalement ?", 'Elle est réveillée ? Elle respire ?'], p: ['Les victimes sont conscientes ? Elles respirent ?', 'Tout le monde vous répond ? Ils respirent normalement ?'] },
+  age: { h: ['Il a quel âge, environ ?', 'Quel âge a-t-il ?'], f: ['Elle a quel âge, environ ?', 'Quel âge a-t-elle ?'], p: ['Quel âge ont-ils, environ ?', 'Les victimes ont quel âge, à peu près ?'] },
+};
+const MASC = /\b(il|lui|mon mari|mon père|mon fils|mon grand-père|mon ami|mon copain|mon frère|mon colocataire|un homme|un monsieur|un jeune homme|un jeune|le conducteur|le chauffeur|un ouvrier|un client|un passager|un cycliste|un motard|le motard|un supporter|un garçon|un vieux|le scootériste|un scootériste|un ado)\b/i;
+const FEM = /\b(elle|ma femme|ma mère|ma fille|ma grand-mère|ma sœur|ma colocataire|ma copine|une femme|une dame|une jeune femme|la conductrice|une vieille dame|une résidente|une cliente|une passagère|la maman|une piétonne)\b/i;
+/** Genre de la victime d'après une phrase de l'appelant (le premier indice trouvé), sans les « il y a », « il faut »… */
+const PLUR = /\b(plusieurs|ils sont|elles sont|deux blessés|toute la famille|on est (tous|quatre|trois)|deux passagers)\b/i;
+export function genreTiers(t: string): 'h' | 'f' | 'p' | undefined {
+  const s = t.replace(/\bil (y a|y avait|faut|fait|est \d+|reste|semble|paraît)\b/gi, ' ');
+  const h = s.search(MASC), f = s.search(FEM), pl = s.search(PLUR);
+  if (pl >= 0 && (h < 0 || pl <= h) && (f < 0 || pl <= f)) return 'p';
+  if (h < 0 && f < 0) return undefined;
+  if (h < 0) return 'f'; if (f < 0) return 'h';
+  return h < f ? 'h' : 'f';
+}
 /** Entre partenaires (TPG, 144, 118, 117), on se tutoie. */
 export const QTU: Record<string, string[]> = {
   ou: ["C'est quelle adresse exactement, à la hauteur de l'arrêt ?", "Tu me donnes l'adresse exacte ?"],
