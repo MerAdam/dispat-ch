@@ -427,3 +427,6 @@ body.enmenu #meteo{display:none}
 #regl .rvar input{position:absolute;opacity:0;pointer-events:none}
 #regl .rvar b{font-size:15px}
 #regl .rvar small{font-size:12px;color:var(--mu);line-height:1.3}
+/* Points d'appel en rouge à tous les postes */
+.im b,.im .pulse{background:#e5392e!important}
+.pin{border-color:#e5392e}.pin::before,.pin::after{background:#e5392e}

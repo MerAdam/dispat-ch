@@ -2,11 +2,12 @@
 // dessinées avec nos couleurs. Trois variantes au choix dans les Réglages, bâtiments en relief en option.
 import type { StyleSpecification, LayerSpecification, ExpressionSpecification } from 'maplibre-gl';
 
-export type Variante = 'nuit' | 'console' | 'jour';
+export type Variante = 'nuit' | 'console' | 'jour' | 'satellite';
 export const VARIANTES: [Variante, string, string][] = [
   ['nuit', 'Nuit', 'Bleu nuit, grands axes ambrés : lisible et reposant.'],
   ['console', 'Console', "Presque noir, routes fines bleu acier : comme un écran de centrale."],
   ['jour', 'Jour', 'Clair et chaud, pour jouer en journée.'],
+  ['satellite', 'Satellite', 'Photo aérienne swisstopo (France voisine : IGN), avec les noms de rues.'],
 ];
 interface Palette {
   fond: string; eau: string; eauLigne: string; eauTexte: string; parc: string; foret: string; zone: string; piste: string;
@@ -14,7 +15,7 @@ interface Palette {
   bati: string; batiPlat: string; batiMur: string; batiHaut: string; route: string; rue: string; secondaire: string; principale: string; autoroute: string;
   bord: string; rail: string; texte: string; texteHalo: string; texteRue: string; localite: string; numero: string; frontiere: string;
 }
-const P: Record<Variante, Palette> = {
+const P: Record<Exclude<Variante, 'satellite'>, Palette> = {
   nuit: {
     fond: '#121a21', eau: '#0d2636', eauLigne: '#123247', eauTexte: '#5f8aa6', parc: '#14231b', foret: '#132019', zone: '#151e26', piste: '#1b242c',
     bati: '#1b242c', batiPlat: '#323f4b', batiMur: '#1e2932', batiHaut: '#2a3641', route: '#222d36', rue: '#2b3742', secondaire: '#3a4855', principale: '#56636f', autoroute: '#b08440',
@@ -36,6 +37,7 @@ const z = (...pts: number[]): ExpressionSpecification => ['interpolate', ['expon
 const cls = (...c: string[]): ExpressionSpecification => ['match', ['get', 'class'], c, true, false];
 
 export function styleCarte(v: Variante, relief: boolean): StyleSpecification {
+  if (v === 'satellite') return styleSatellite();
   const c = P[v];
   const routes: [string, string[], string, number[]][] = [
     ['service', ['service', 'track'], c.route, [14, 0.5, 18, 6]],
@@ -103,5 +105,37 @@ export function styleCarte(v: Variante, relief: boolean): StyleSpecification {
     glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
     sources: { omt: { type: 'vector', url: 'https://tiles.openfreemap.org/planet', attribution: '© OpenFreeMap © OpenMapTiles © contributeurs OpenStreetMap' } },
     layers,
+  };
+}
+
+/** Photo aérienne : swissimage (swisstopo, données ouvertes) par-dessus l'orthophoto IGN (France voisine, licence ouverte),
+ *  avec les routes en filigrane et les noms. Les bâtiments restent invisibles (ils servent à repérer celui d'un appel). */
+function styleSatellite(): StyleSpecification {
+  const halo = { 'text-color': '#ffffff', 'text-halo-color': '#000000cc', 'text-halo-width': 1.6 };
+  return {
+    version: 8,
+    glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
+    sources: {
+      ign: { type: 'raster', tileSize: 256, maxzoom: 19, attribution: '© IGN',
+        tiles: ['https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&TILEMATRIXSET=PM&FORMAT=image/jpeg&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}'] },
+      swiss: { type: 'raster', tileSize: 256, maxzoom: 20, attribution: '© swisstopo', bounds: [5.9, 45.8, 10.5, 47.85],
+        tiles: ['https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.swissimage/default/current/3857/{z}/{x}/{y}.jpeg'] },
+      omt: { type: 'vector', url: 'https://tiles.openfreemap.org/planet', attribution: '© OpenFreeMap © OpenMapTiles © contributeurs OpenStreetMap' },
+    },
+    layers: [
+      { id: 'fond', type: 'background', paint: { 'background-color': '#1a1f1c' } },
+      { id: 'ign', type: 'raster', source: 'ign', paint: { 'raster-saturation': -0.25, 'raster-brightness-max': 0.85 } },
+      { id: 'swiss', type: 'raster', source: 'swiss', paint: { 'raster-saturation': -0.25, 'raster-brightness-max': 0.85 } },
+      { id: 'bati', type: 'fill', source: 'omt', 'source-layer': 'building', minzoom: 13, paint: { 'fill-color': '#000000', 'fill-opacity': 0 } },
+      { id: 'grands-axes', type: 'line', source: 'omt', 'source-layer': 'transportation', maxzoom: 13, filter: ['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], true, false],
+        paint: { 'line-color': '#f2c230', 'line-opacity': 0.55, 'line-width': z(8, 1, 13, 2) } },
+      { id: 'noms-rues', type: 'symbol', source: 'omt', 'source-layer': 'transportation_name', minzoom: 14,
+        filter: ['match', ['get', 'class'], ['minor', 'tertiary', 'secondary', 'primary', 'trunk'], true, false],
+        layout: { 'symbol-placement': 'line', 'text-field': ['get', 'name'], 'text-font': F_R, 'text-size': z(14, 10, 18, 14), 'text-max-angle': 30 }, paint: halo },
+      { id: 'numeros', type: 'symbol', source: 'omt', 'source-layer': 'housenumber', minzoom: 17,
+        layout: { 'text-field': ['get', 'housenumber'], 'text-font': F_R, 'text-size': 10 }, paint: halo },
+      { id: 'localites', type: 'symbol', source: 'omt', 'source-layer': 'place', filter: cls('city', 'town', 'village', 'suburb'),
+        layout: { 'text-field': ['get', 'name'], 'text-font': F_B, 'text-size': ['match', ['get', 'class'], 'city', 16, 'town', 13, 12] }, paint: halo },
+    ],
   };
 }

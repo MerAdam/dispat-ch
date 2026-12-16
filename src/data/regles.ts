@@ -117,7 +117,7 @@ export const QV: Record<string, string[]> = {
   ou: ['Où êtes-vous exactement ?', "Quelle est l'adresse exacte ?", 'Vous êtes à quelle adresse ?', "Donnez-moi l'adresse précise, s'il vous plaît."],
   quoi: ['Que se passe-t-il ?', 'Racontez-moi ce qui se passe.', "Qu'est-ce qui s'est passé exactement ?", "D'accord, expliquez-moi la situation."],
   tel: ['Votre numéro de rappel ?', 'À quel numéro puis-je vous rappeler ?', 'Donnez-moi un numéro où vous joindre, au cas où.'],
-  vict: ['Y a-t-il des blessés ou des personnes bloquées ?', "Quelqu'un est blessé ou coincé ?", "Il reste des gens à l'intérieur ?"],
+  vict: ['Y a-t-il des blessés ou des personnes bloquées ?', "Quelqu'un est blessé ou coincé ?", 'Il y a des blessés ?'],
   det: ['Décrivez-moi ce que vous voyez.', "Qu'est-ce que vous voyez d'où vous êtes ?", 'Comment ça évolue ?'],
   cons: ['La personne est-elle consciente ? Respire-t-elle ?', "Est-ce qu'elle vous répond ? Elle respire normalement ?", 'Elle est réveillée ? Elle respire ?'],
   age: ['Quel âge a la personne ?', 'Elle a quel âge, environ ?'],
@@ -187,6 +187,18 @@ export const QM: Record<string, Record<string, string[]>> = {
   escr: { desc: ['Pouvez-vous décrire la personne qui doit venir ?'] },
   stup: { desc: ['Pouvez-vous décrire les personnes ?'] },
   conv: { age: ["Quel âge a l'enfant ?", 'Il a quel âge ?'] },
+  // 118 : la question des victimes doit coller au motif (pas de « gens à l'intérieur » pour un chat dans un arbre)
+  f_app: { vict: ["Il reste des gens à l'intérieur ?", 'Tout le monde est sorti ?', 'Y a-t-il des personnes bloquées ou blessées ?'] },
+  fumee: { vict: ["Il reste des gens à l'intérieur ?", "Quelqu'un est incommodé par la fumée ?"] },
+  alarm: { vict: ['Les gens ont évacué ? Quelqu\'un est resté à l\'intérieur ?', 'Vous savez si quelqu\'un est blessé ou bloqué ?'] },
+  gaz: { vict: ["Il reste des gens dans l'immeuble ?", "Quelqu'un se sent mal, a des maux de tête ?"] },
+  anim: { vict: ["Quelqu'un s'est mis en danger pour l'animal ?", "Personne n'a essayé d'aller le chercher ?"], det: ["Où est l'animal exactement ? Il bouge encore ?", "Il est dans quel état ? Il est hors d'atteinte ?"] },
+  asc: { vict: ['Combien de personnes sont bloquées ? Elles vont bien ?', "Quelqu'un fait un malaise dans la cabine ?"] },
+  ouvp: { vict: ['Vous savez qui est à l\'intérieur ? Vous l\'entendez ?', 'La personne vous répond ?'] },
+  inc: { vict: ["Combien de personnes sont coincées ? Il y a des blessés ?", "Quelqu'un est coincé dans un véhicule ?"] },
+  arbre: { vict: ["Quelqu'un a été touché ? Il y a des blessés ?", "Il y a quelqu'un dessous ?"] },
+  f_veh: { vict: ["Il reste quelqu'un dans le véhicule ?", 'Tout le monde est sorti du véhicule ?'] },
+  inond: { vict: ["Quelqu'un est en danger ? L'eau monte vite ?"] },
   accou: { cons: ['Elle est consciente ? Elle respire bien ?'], age: ['Quel âge a-t-elle ? Premier bébé ?'] },
 };
 /** Questions qui n'ont pas de sens pour ce motif. */
@@ -281,7 +293,7 @@ export const FERME_ROUTE = ['inc', 'avp', 'arbre', 'hydro', 'f_veh', 'accm'];
 export const LIGNE: Record<Partenaire, string> = { '117': 'CECAL 117', '144': 'CASU 144', '118': 'CETA 118', SIG: 'Piquet SIG', TPG: 'Centrale de régulation TPG', PRESSE: 'Porte-parole de piquet', FAUNE: 'Garde-faune de piquet' };
 
 export const PARTS: Record<Poste, Partenaire[]> = { '118': ['144', '117', 'SIG', 'TPG'], '144': ['118', '117', 'TPG'], '117': ['118', '144', 'TPG', 'FAUNE'] };
-export const PN: Record<Partenaire, string> = { '118': 'CETA 118', '144': 'CASU 144', '117': 'CECAL 117', SIG: 'SIG, gaz et eau', TPG: 'TPG', PRESSE: 'Porte-parole', FAUNE: 'Garde-faune' };
+export const PN: Record<Partenaire, string> = { '118': 'Pompiers 118', '144': 'Sanitaire 144', '117': 'Police 117', SIG: 'SIG, gaz et eau', TPG: 'TPG', PRESSE: 'Porte-parole', FAUNE: 'Garde-faune' };
 export const NAME: Record<Poste, string> = { '118': 'Pompiers', '144': 'Sanitaire', '117': 'Police' };
 
 /** Où peut avoir lieu l'appel : u = zone urbaine, r = campagne, hw = autoroute. */

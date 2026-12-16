@@ -232,7 +232,7 @@ function renderLigne() {
   }
   const ch = $('#lchat'); if (ch) ch.scrollTop = ch.scrollHeight;
 }
-const PREV: Record<string, string> = { '117': 'Prévenir la CECAL 117', '144': 'Prévenir la CASU 144', '118': 'Prévenir la CETA 118', SIG: 'Prévenir les SIG', TPG: 'Prévenir les TPG', PRESSE: 'Prévenir le porte-parole', FAUNE: 'Prévenir le garde-faune' };
+const PREV: Record<string, string> = { '117': 'Prévenir la police', '144': 'Prévenir le 144', '118': 'Prévenir les pompiers', SIG: 'Prévenir les SIG', TPG: 'Prévenir les TPG', PRESSE: 'Prévenir le porte-parole', FAUNE: 'Prévenir le garde-faune' };
 export function renderDemandes() {
   const L = S.demandes.filter((d) => d.I.p === S.poste);
   const e = $('#dem');

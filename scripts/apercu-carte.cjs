@@ -5,7 +5,7 @@ const VUES = [['avant', [6.1432, 46.1983], 14.4], ['apres', [6.1432, 46.1983], 1
 (async () => {
   fs.mkdirSync('public/apercu', { recursive: true });
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-  for (const v of ['nuit', 'console', 'jour']) {
+  for (const v of ['nuit', 'console', 'jour', 'satellite']) {
     const p = await b.newPage({ viewport: { width: 1100, height: 700 } });
     p.on('pageerror', (e) => console.log('ERR', e.message));
     await p.addInitScript((v) => localStorage.setItem('dispatch.reglages', JSON.stringify({ carte: v, relief: true })), v);
@@ -18,6 +18,21 @@ const VUES = [['avant', [6.1432, 46.1983], 14.4], ['apres', [6.1432, 46.1983], 1
       await p.waitForTimeout(800);
       await p.locator('#map').screenshot({ path: `public/apercu/${v}-${nom}.png` });
       console.log('ok', v, nom);
+    }
+    if (v === 'nuit' || v === 'satellite') {
+      // Appel dans un bâtiment : le bâtiment doit passer en rouge
+      const pt = await p.evaluate(() => { const J = window.__jeu, S = J.S; S.stopAppels = true; let c;
+        for (let k = 0; k < 500; k++) { S.Q['118'].length = 0; J.newCall('118'); c = S.Q['118'][0]; if (c.tpl.m === 'f_app' && !c.addr.hw) break; }
+        J.pickCall(c.id); c.addrSel = c.addr; c.motif = 'f_app'; S.reduit = true; J.ev.tout(); return c.addr.p; });
+      for (const [nom, zm] of [['appel-plat', 14.2], ['appel-relief', 16.6]]) {
+        await p.evaluate(([c, zm]) => window.__map.jumpTo({ center: c, zoom: zm }), [pt, zm]);
+        await p.evaluate(() => new Promise((r) => { window.__map.once('idle', r); setTimeout(r, 20000); }));
+        await p.waitForTimeout(1500);
+        await p.evaluate(() => window.__jeu.ev.tout());
+        await p.waitForTimeout(800);
+        await p.locator('#map').screenshot({ path: `public/apercu/${v}-${nom}.png` });
+        console.log('ok', v, nom);
+      }
     }
     await p.close();
   }
