@@ -73,11 +73,12 @@ export function styleCarte(v: Variante, relief: boolean): StyleSpecification {
     // Bâtiments en relief : vus de dessus, leurs façades bougent quand on déplace la carte
     id: 'bati-relief', type: 'fill-extrusion', source: 'omt', 'source-layer': 'building', minzoom: 14.5,
     paint: {
-      'fill-extrusion-color': ['interpolate', ['linear'], ['coalesce', ['get', 'render_height'], 8], 0, c.batiMur, 40, c.batiHaut],
+      // Même teinte que les bâtiments à plat : le relief apparaît en fondu, sans changement de couleur
+      'fill-extrusion-color': c.bati,
       // Hauteurs exagérées (×2,5) : vue de dessus, sans ça les façades se voient à peine
       'fill-extrusion-height': ['interpolate', ['linear'], ['zoom'], 14.5, 0, 16, ['*', 2.5, ['coalesce', ['get', 'render_height'], 8]]],
       'fill-extrusion-base': ['*', 2.5, ['coalesce', ['get', 'render_min_height'], 0]],
-      'fill-extrusion-opacity': 0.92,
+      'fill-extrusion-opacity': ['interpolate', ['linear'], ['zoom'], 14.5, 0, 15.3, 1],
     },
   });
   const halo = { 'text-color': c.texte, 'text-halo-color': c.texteHalo, 'text-halo-width': 1.4 };

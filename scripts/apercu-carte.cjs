@@ -1,7 +1,7 @@
 // Captures des fonds de carte (variantes du style dispatCH), pour comparer sans ouvrir le jeu.
 const { chromium } = require('playwright');
 const fs = require('fs');
-const VUES = [['ville', [6.1432, 46.1983], 16.3], ['quartier', [6.1395, 46.2005], 14.6], ['canton', [6.14, 46.22], 11]];
+const VUES = [['avant', [6.1432, 46.1983], 14.4], ['apres', [6.1432, 46.1983], 15.8], ['ville', [6.1432, 46.1983], 16.3], ['quartier', [6.1395, 46.2005], 14.6], ['canton', [6.14, 46.22], 11]];
 (async () => {
   fs.mkdirSync('public/apercu', { recursive: true });
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
