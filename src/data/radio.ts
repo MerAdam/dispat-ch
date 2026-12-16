@@ -1,0 +1,132 @@
+// Ce que les équipes disent à la radio : accusés de réception, points de situation, bilans et bavardage.
+// Plusieurs variantes par cas, tirées au hasard. {hop} = un hôpital, {poste} = un poste de police.
+import type { Poste } from './regles';
+
+export const HOPITAUX = ['aux HUG', 'aux urgences des HUG', "à l'Hôpital de la Tour", "à l'hôpital des Trois-Chêne", 'à la Clinique des Grangettes', 'à la Clinique de Carouge'];
+export const POSTES_POLICE = ["à l'Hôtel de police", 'au poste de la Servette', 'au poste des Pâquis', 'au poste de Rive', 'au poste de Blandonnet', 'au poste de Plainpalais'];
+
+/** Accusé de réception d'un moyen qui part. */
+export const ACK: Record<Poste, string[]> = {
+  '118': ['Bien reçu, on décale.', 'Reçu, départ.', 'Bien copié, on sort.', 'Reçu, on part avec le premier engin.'],
+  '144': ['Bien reçu, on part.', 'Reçu, en route.', 'Copié, on y va.', 'Bien reçu, on décolle de la base.'],
+  '117': ['Bien reçu, on y va.', 'Reçu, on se dirige.', 'Copié, en route.', 'Bien reçu, on fait mouvement.'],
+};
+/** Arrivée sur les lieux (l'adresse est ajoutée après). */
+export const SUR_PLACE: Record<Poste, string[]> = {
+  '118': ['Sur place', 'Arrivés sur les lieux', 'Premier engin sur place', 'On est sur place'],
+  '144': ['Sur place', 'Arrivés auprès du patient', 'On est sur place', 'Équipage sur place'],
+  '117': ['Sur place', 'Arrivés sur les lieux', 'Patrouille sur place', 'On est sur place'],
+};
+
+/** Point de situation au milieu de l'intervention. */
+export const PROGRES: Record<string, string[]> = {
+  f_app: ['Feu localisé, une lance en manœuvre.', 'Reconnaissance avec appareils respiratoires en cours.', 'Feu maîtrisé, on ventile la cage d\'escalier.', 'Deux occupants évacués par l\'échelle, on poursuit l\'extinction.'],
+  f_veh: ['Feu de véhicule en cours d\'extinction.', 'Feu éteint, on refroidit et on surveille les batteries.'],
+  f_pou: ['Feu éteint, on noie le container.', 'Feu circonscrit, pas de propagation.'],
+  fumee: ['Reconnaissance en cours, on cherche l\'origine.', 'Origine trouvée : une casserole oubliée, on ventile.', 'Odeur de brûlé, on contrôle les gaines à la caméra thermique.'],
+  alarm: ['Reconnaissance en cours avec le concierge.', 'Détecteur déclenché par de la vapeur, on réarme la centrale.', 'Fausse alarme, détecteur défectueux, on contrôle les autres étages.'],
+  inc: ['Désincarcération en cours, découpe du toit.', 'Victime libérée, prise en charge par le sanitaire.', 'Balisage en place, on stabilise le véhicule.'],
+  hydro: ['Produit absorbant épandu, on balaie.', 'Nappe d\'environ trente mètres, on neutralise.'],
+  inond: ['Pompage en cours, environ vingt centimètres d\'eau.', 'Vanne principale fermée, on évacue l\'eau.'],
+  asc: ['Ascenseur bloqué entre deux étages, on manœuvre la cabine.', 'Contact avec la personne, elle va bien, on ouvre.'],
+  ouvp: ['Porte ouverte, on entre.', 'On passe par le balcon voisin.'],
+  gaz: ['Mesures en cours, détecteur positif dans la cuisine.', 'Immeuble évacué, périmètre en place.', 'Fuite trouvée sur un raccord, gaz coupé.'],
+  brous: ['Le feu progresse vers la lisière, on établit deux lances.', 'Le front est arrêté, on traite les lisières.'],
+  arbre: ['Tronçonnage en cours, une voie rouverte.', 'Arbre dégagé, on balaie les branches.'],
+  anim: ['On met en place l\'échelle.', 'Animal récupéré, il est sain et sauf.', 'Mise à l\'eau du bateau en cours.'],
+  acr: ['Réanimation en cours, un choc délivré.', 'Massage en cours, voie veineuse posée.', 'Reprise d\'une activité cardiaque, on conditionne.'],
+  thor: ['ECG fait, on transmet au cardiologue.', 'Patient stable sous oxygène, on conditionne.'],
+  avc: ['Signes neurologiques confirmés, on prévient la stroke unit.', 'Patient conscient, déficit du côté droit.'],
+  chute: ['Suspicion de fracture du col, on immobilise.', 'Patiente consciente, on la relève avec le matelas.'],
+  chut: ['On immobilise, suspicion de fracture.', 'Patient conscient, on le met sur la planche.'],
+  avp: ['Bilan en cours, un blessé léger et un blessé moyen.', 'Patient conscient, on immobilise la colonne.'],
+  mal: ['Patient conscient, glycémie basse, on resucre.', 'Bilan fait, tension un peu basse.'],
+  resp: ['Saturation basse, on met l\'aérosol.', 'Ça s\'améliore sous oxygène.'],
+  conv: ['Crise terminée, patient post-critique.', 'Nouvelle crise, on injecte.'],
+  intox: ['Patient somnolent mais réactif, on conditionne.', 'On récupère les boîtes de médicaments pour l\'hôpital.'],
+  accou: ['Accouchement imminent, on reste sur place.', 'Bébé né, il crie, la maman va bien.'],
+  plaie: ['Saignement contrôlé, on fait le pansement.', 'Plaie profonde, il faudra des points.'],
+  heli: ['Hélicoptère posé, treuillage en préparation.', 'Patient médicalisé, on prépare l\'évacuation.'],
+  camb: ['On fait le tour du bâtiment.', 'Un individu interpellé dans le jardin, on cherche le deuxième.', 'Fenêtre forcée, les auteurs ont pris la fuite, on fouille le secteur.'],
+  volar: ['On fait le tour du quartier avec la victime.', 'Individu correspondant au signalement repéré, on le contrôle.'],
+  accm: ['On règle la circulation, constat en cours.', 'Véhicules poussés sur le côté, circulation rétablie.'],
+  bag: ['Les belligérants sont séparés.', 'Deux personnes contrôlées, un blessé léger.', 'Situation calme, on prend les identités.'],
+  viod: ['Les deux parties sont séparées.', 'Auteur maîtrisé, la victime est en sécurité.', 'On prend la déposition de madame.'],
+  agrt: ['Auteur identifié grâce aux caméras du bus.', 'Auteur interpellé à l\'arrêt suivant.'],
+  ivre: ['Personne très alcoolisée, on la prend en charge.', 'Personne calme, on contacte un proche.'],
+  tap: ['Contact avec l\'occupant, il baisse la musique.', 'Fête terminée, les invités partent.'],
+  disp: ['Recherches en cours avec le chien dans le secteur.', 'Signalement diffusé à toutes les patrouilles.', 'On fouille le parc et les abords du lac.'],
+  arme: ['Périmètre bouclé, l\'individu est toujours là.', 'Individu maîtrisé, arme saisie.', 'Négociation en cours.'],
+  ctr: ['On remonte l\'autoroute à sa rencontre.', 'Véhicule intercepté sur la bande d\'arrêt d\'urgence.'],
+  susp: ['Individu contrôlé, on vérifie son identité.', 'On fait le tour du secteur, personne.'],
+  gib: ['Animal sur le bas-côté, on balise.', 'On attend le garde-faune, la chaussée est dégagée.'],
+  const: ['On prend les déclarations des deux parties.', 'Constat en cours, les esprits se calment.'],
+  indes: ['Personne contrôlée, elle accepte de sortir.', 'Individu récalcitrant, on l\'accompagne dehors.'],
+  fuite: ['Avis de recherche diffusé sur le véhicule.', 'On relève les traces et on entend les témoins.'],
+  etal: ['Marchandise récupérée, on prend l\'identité.', 'Auteur connu de nos services.'],
+  vand: ['On constate les dégâts, plusieurs véhicules touchés.', 'Auteurs repérés au parc, on les contrôle.'],
+  stup: ['Trois individus contrôlés, une fouille en cours.', 'Les vendeurs se sont dispersés à notre arrivée.'],
+  harc: ['Individu contrôlé devant l\'immeuble.', 'On prend la plainte de madame.'],
+  excv: ['Véhicule repéré, on le suit.', 'Conducteur contrôlé, test d\'alcool en cours.'],
+  escr: ['On se met en place discrètement chez la dame.', 'Le faux policier s\'est présenté, on l\'attend dehors.'],
+};
+
+/** Bilan avant le retour. */
+export const BILAN: Record<string, string[]> = {
+  f_app: ['Feu éteint, appartement inhabitable, les occupants sont relogés.', 'Feu éteint, dégâts limités à la cuisine.', 'Feu éteint, un occupant transporté par le 144, intoxication légère.'],
+  f_veh: ['Véhicule entièrement détruit, remis à la dépanneuse.', 'Feu éteint, dégâts au compartiment moteur.'],
+  f_pou: ['Container détruit, pas d\'autre dégât.', 'Feu éteint, la voirie est prévenue.'],
+  fumee: ['Rien de grave, local ventilé.', 'Origine trouvée et traitée.'],
+  alarm: ['Fausse alarme, centrale réarmée.', 'Déclenchement intempestif, le concierge fera venir le technicien.'],
+  inc: ['Victime désincarcérée et transportée {hop}.', 'Victime libérée, véhicules remis aux dépanneurs.'],
+  hydro: ['Chaussée nettoyée, route rouverte.', 'Produit neutralisé, la voirie prend le relais.'],
+  inond: ['Local asséché, le plombier est prévenu.', 'Eau pompée, la régie fera le nécessaire.'],
+  asc: ['Personne sortie, elle va bien. Ascenseur condamné.', 'Personne libérée, l\'ascensoriste est prévenu.'],
+  ouvp: ['Personne trouvée au sol, prise en charge par le 144.', 'Personne trouvée consciente, remise au sanitaire.'],
+  gaz: ['Fuite colmatée, immeuble réintégré.', 'Gaz coupé, le SIG prend le relais.'],
+  brous: ['Feu éteint, environ un hectare brûlé.', 'Feu éteint, on laisse une surveillance.'],
+  arbre: ['Chaussée dégagée, circulation rétablie.', 'Arbre débité, la voirie récupère le bois.'],
+  anim: ['Animal sauvé et rendu à son propriétaire.', 'Animal récupéré, remis à la SPA.'],
+  acr: ['Patient réanimé, transporté {hop} sous escorte.', 'Malheureusement, décès constaté sur place. On reste avec la famille.', 'Patient transporté {hop}, réanimation poursuivie en route.'],
+  thor: ['Patient transporté {hop}, salle de cathétérisme prévenue.', 'Patient stable, transporté {hop}.'],
+  avc: ['Patient transporté {hop}, filière AVC activée.', 'Transport {hop}, arrivée prévue dans dix minutes.'],
+  chute: ['Patiente transportée {hop} pour radio de la hanche.', 'Patiente relevée, pas de lésion, elle reste à domicile avec sa fille.'],
+  chut: ['Patient transporté {hop}.', 'Patient immobilisé et transporté {hop} pour bilan.'],
+  avp: ['Deux blessés légers transportés {hop}.', 'Blessé transporté {hop}, état stable.'],
+  mal: ['Patient récupéré, il refuse le transport.', 'Patient transporté {hop} pour contrôle.'],
+  resp: ['Patient soulagé, transporté {hop}.', 'Amélioration nette, transport {hop} pour surveillance.'],
+  conv: ['Patient transporté {hop}.', 'Patient connu épileptique, transporté {hop}.'],
+  intox: ['Patient transporté {hop}.', 'Patient transporté {hop}, le Tox Info est prévenu.'],
+  accou: ['Maman et bébé transportés à la maternité des HUG, tout va bien.', 'Accouchement à domicile, tout le monde va bien, transport à la maternité.'],
+  plaie: ['Patient transporté {hop} pour suture.', 'Pansement fait, il ira chez son médecin.'],
+  heli: ['Patient héliporté {hop}.', 'Patient évacué par hélicoptère, état stable.'],
+  camb: ['Un individu interpellé, emmené {poste}.', 'Les auteurs sont en fuite, la police scientifique est demandée.', 'Deux interpellations, on les emmène {poste}.'],
+  volar: ['Voleur interpellé, le téléphone est rendu à la victime.', 'Auteur en fuite, plainte enregistrée.'],
+  accm: ['Constat rempli, les véhicules sont dégagés.', 'Circulation rétablie, les parties ont échangé leurs coordonnées.'],
+  bag: ['Deux individus interpellés, emmenés {poste}.', 'Tout le monde est calmé, rapport à suivre.', 'Un blessé léger soigné sur place, les auteurs sont identifiés.'],
+  viod: ['Auteur interpellé, emmené {poste}. La victime est prise en charge.', 'Mesure d\'éloignement prononcée, monsieur quitte le domicile.'],
+  agrt: ['Auteur interpellé, emmené {poste}. Le bus peut repartir.', 'Auteur identifié, plainte en cours.'],
+  ivre: ['Personne prise en charge, ramenée chez elle.', 'Personne emmenée en cellule de dégrisement.'],
+  tap: ['Musique coupée, avertissement donné.', 'Retour au calme, une amende d\'ordre délivrée.'],
+  disp: ['Personne retrouvée saine et sauve, remise à sa famille.', 'Personne retrouvée au bord du lac, en hypothermie légère, remise au 144.', 'Personne retrouvée chez une amie, tout va bien.'],
+  arme: ['Individu interpellé, arme saisie, emmené {poste}.', 'Individu maîtrisé sans blessé, emmené {poste}.'],
+  ctr: ['Conducteur intercepté, il était désorienté. Permis saisi.', 'Véhicule arrêté, conducteur alcoolisé, emmené {poste}.'],
+  susp: ['Rien à signaler, individu contrôlé et laissé libre.', 'Individu connu pour des vols, emmené {poste}.', 'Personne trouvée sur place, rien à signaler.'],
+  gib: ['Animal pris en charge par le garde-faune.', 'Le garde-faune a récupéré l\'animal, chaussée propre.'],
+  const: ['Constat signé par les deux parties.', 'Rapport établi, le conducteur en fuite est identifié par sa plaque.'],
+  indes: ['Personne éconduite, retour au calme.', 'Individu accompagné dehors, interdiction d\'entrée signifiée.'],
+  fuite: ['Véhicule retrouvé, conducteur interpellé.', 'Auteur toujours recherché, plainte enregistrée.'],
+  etal: ['Auteur dénoncé au Ministère public, marchandise restituée.', 'Amende délivrée, l\'auteur est interdit de magasin.'],
+  vand: ['Auteurs identifiés, rapport transmis.', 'Dégâts constatés, plaintes à enregistrer au poste.'],
+  stup: ['Un vendeur interpellé, drogue saisie.', 'Rien trouvé, secteur sous surveillance.'],
+  harc: ['Individu interpellé, emmené {poste}.', 'Individu éloigné, madame est invitée à déposer plainte.'],
+  excv: ['Conducteur intercepté, permis saisi.', 'Véhicule perdu de vue, avis de recherche diffusé.'],
+  escr: ['Faux policier interpellé au moment de la remise de l\'argent.', 'Escroc parti avant notre arrivée, la dame n\'a rien donné.'],
+};
+
+/** Bavardage radio quand il ne se passe rien. */
+export const AMBIANCE: Record<Poste, string[]> = {
+  '118': ['Exercice terminé, de retour en caserne.', 'Plein d\'eau fait, engin disponible.', 'Contrôle des appareils respiratoires terminé.', 'Engin de retour d\'atelier, disponible.', 'Visite de prévention terminée, on rentre.'],
+  '144': ['Désinfection terminée, ambulance disponible.', 'Plein fait, on rentre à la base.', 'Patient déposé aux urgences, on se remet en service.', 'Matériel réapprovisionné, disponible.'],
+  '117': ['Contrôle routier terminé, rien à signaler.', 'Patrouille pédestre aux Pâquis, rien à signaler.', 'Contrôle de véhicule, conducteur en règle.', 'Ronde terminée dans le secteur des Eaux-Vives.', 'On passe devant la gare, tout est calme.', 'Contrôle d\'identité terminé, personne en règle.', 'Fourrière demandée pour un véhicule mal stationné.'],
+};

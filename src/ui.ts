@@ -32,9 +32,13 @@ export function renderTabs() {
   const p = S.poste;
   memo($('#tabs'), `<span class="poste on">${p} ${NAME[p]}${S.Q[p].length ? `<em>${S.Q[p].length}</em>` : ''}</span>`);
 }
+const ICO_PAUSE = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="3" y="2" width="3.6" height="12" rx="1" fill="currentColor"/><rect x="9.4" y="2" width="3.6" height="12" rx="1" fill="currentColor"/></svg>';
+const ICO_LECTURE = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 2.2v11.6a.8.8 0 0 0 1.2.7l9.3-5.8a.8.8 0 0 0 0-1.4L5.2 1.5A.8.8 0 0 0 4 2.2z" fill="currentColor"/></svg>';
 function renderVitesse() {
-  memo($('#vit'), [1, 5, 20].map((v) => `<button data-sp="${v}" class="${S.sp === v ? 'on' : ''}" title="Touche ${[1, 5, 20].indexOf(v) + 1}">×${v}</button>`).join(''));
+  memo($('#vit'), `<button data-pp class="pp${S.pause ? ' on' : ''}" title="${S.pause ? 'Reprendre' : 'Pause'} (barre d'espace)" aria-label="${S.pause ? 'Reprendre' : 'Pause'}">${S.pause ? ICO_LECTURE : ICO_PAUSE}</button>`
+    + [1, 5, 20].map((v) => `<button data-sp="${v}" class="${S.sp === v && !S.pause ? 'on' : ''}" title="Touche ${[1, 5, 20].indexOf(v) + 1}">×${v}</button>`).join(''));
 }
+export function mettrePause(on: boolean) { S.pause = on; renderVitesse(); }
 
 /* ---------- Colonne de gauche : appels entrants et interventions ---------- */
 function renderQueue() {
@@ -343,7 +347,12 @@ export function brancherUI() {
     if (id === 'shop' || id === 'shopx') { achatOuvert = id === 'shop'; renderRes(); }
   });
 
-  $('#vit').addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-sp]'); if (b) { S.sp = +b.dataset.sp!; renderVitesse(); } });
+  $('#vit').addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    if (t.closest('[data-pp]')) { mettrePause(!S.pause); return; }
+    // Choisir une vitesse relance le jeu s'il était en pause
+    const b = t.closest<HTMLElement>('[data-sp]'); if (b) { S.sp = +b.dataset.sp!; mettrePause(false); }
+  });
   $('#queue').addEventListener('click', (e) => { const pk = (e.target as HTMLElement).closest<HTMLElement>('[data-pick]'); if (pk) pickCall(+pk.dataset.pick!); });
   document.body.addEventListener('click', (e) => {
     const t = e.target as HTMLElement;
@@ -459,18 +468,17 @@ export function brancherUI() {
     const go = t.closest<HTMLElement>('[data-go]');
     if (go) { const I = S.inters.find((I) => I.id === +go.dataset.go!); if (I) { S.det = I.id; S.reinf = null; S.suivi = null; renderAll(); centrerSur(I.target); } }
   });
-  $('#pause').onclick = () => { S.pause = !S.pause; $('#pause').textContent = S.pause ? 'Reprendre' : 'Pause'; };
   $('#stopap').onclick = () => { S.stopAppels = !S.stopAppels; $('#stopap').textContent = S.stopAppels ? 'Reprendre les appels' : 'Stopper les appels'; $('#stopap').classList.toggle('on', S.stopAppels); };
   // Raccourcis : Espace = pause, 1/2/3 = vitesse ×1/×5/×20 (pas quand on tape dans un champ)
   document.addEventListener('keydown', (e) => {
     const t = e.target as HTMLElement;
     if (!S.run || e.ctrlKey || e.metaKey || e.altKey || t.closest('input,textarea,select,[contenteditable]') || document.body.classList.contains('enmenu')) return;
-    if (e.code === 'Space') { e.preventDefault(); $('#pause').click(); }
+    if (e.code === 'Space') { e.preventDefault(); mettrePause(!S.pause); }
     const v = { Digit1: 1, Digit2: 5, Digit3: 20, Numpad1: 1, Numpad2: 5, Numpad3: 20 }[e.code];
-    if (v) { e.preventDefault(); S.sp = v; renderVitesse(); }
+    if (v) { e.preventDefault(); S.sp = v; mettrePause(false); }
   });
   $('#voice').onclick = () => { S.voice = !S.voice; boutonVoix(); if (!S.voice) couperVoix(); else chargerPiper(boutonVoix); };
-  $('#end').onclick = () => { S.pause = true; $('#pause').textContent = 'Reprendre'; showEnd(); };
+  $('#end').onclick = () => { mettrePause(true); showEnd(); };
   $('#canton').onclick = () => vueCanton();
 }
 
@@ -624,5 +632,5 @@ function showEnd() {
   <div class="row"><button class="go" id="back">Reprendre le service</button><button id="menu">Terminer et retour au menu</button></div></div>`;
   ov.className = 'on';
   $('#menu').onclick = () => { encaisser(); location.reload(); };
-  $('#back').onclick = () => { ov.className = ''; S.pause = false; $('#pause').textContent = 'Pause'; };
+  $('#back').onclick = () => { ov.className = ''; mettrePause(false); };
 }

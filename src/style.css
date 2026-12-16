@@ -356,3 +356,12 @@ body.enmenu #meteo{display:none}
 .attbox.ok{border-color:#2c7a4f;background:#123222}
 .annulI .annul{border:1px solid #9b3530;color:#ffb4ae;background:transparent;border-radius:6px;padding:6px 10px;font:inherit;cursor:pointer}
 .annulI .annul:hover{background:#3a1614}
+/* Jeu en pause : contour rouge et encoche en haut de la carte */
+#pausebadge{display:none;position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:8;background:#e5392e;color:#fff;font:700 16px "Barlow Condensed",sans-serif;letter-spacing:.14em;text-transform:uppercase;padding:3px 22px 6px;border-radius:0 0 12px 12px;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+#mapw.enpause #pausebadge{display:block}
+#mapw.enpause::after{content:'';position:absolute;inset:0;border:3px solid #e5392e;pointer-events:none;z-index:7}
+#vit .pp{display:inline-flex;align-items:center;justify-content:center;min-width:34px}
+#vit .pp.on{background:#e5392e;border-color:#e5392e;color:#fff}
+/* La météo reste au centre de l'espace libre sans recouvrir l'heure et les points */
+#meteo{position:static;transform:none;margin:0 auto}
+#top .hud{margin-left:0}

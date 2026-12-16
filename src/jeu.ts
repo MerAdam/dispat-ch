@@ -1,4 +1,5 @@
 // Moteur du jeu : appels, engagements, déplacements, interventions, score.
+import { ACK, SUR_PLACE, PROGRES, BILAN, AMBIANCE, HOPITAUX, POSTES_POLICE } from './data/radio';
 import { POSTES, TY, MOT, SCEN, PN, fits, isNul, MINOR, QS, ACCUEIL, IMPATIENCE, RASSURER, REPONSE_OK, REPONSE_DEGEN, ATTENTE_ENGAGE, ATTENTE_FIN, CALMER, QV, QTU, QVO, QMOI, QM, QCACHE, REQ, INFO_DEM, CALMES, CALME_OK, CALME_KO, PANIQUE, RAPPEL_CONF, PREC, FERME_ROUTE, RIRES, INDICES_CANULAR, type Poste, type Partenaire, type Scenario, type LieuX } from './data/regles';
 import { G, adresseAuHasard, adresseProche, lieuX, fmtA, arretAuHasard, arretProche, type Adresse, type Base, type LngLat } from './data/lieux';
 import { SAVE, sauver } from './sauvegarde';
@@ -52,7 +53,7 @@ export interface Appel {
 }
 export interface Inter {
   id: number; p: Poste; c: Appel; target: LngLat; ch: Adresse; units: string[]; parts: Partenaire[];
-  t0: number; pen: { addr?: number; miss?: number; part?: number; nul?: number; rappel?: number; ligne?: number; conf?: number; annul?: number; info?: number; infoKo?: number; annulee?: number }; infoA?: number; rappele?: boolean; confA?: number; pa: Partenaire[]; /** Le 144 n'était pas requis à l'engagement (aucun blessé signalé) : l'équipe sur place pourra le demander. */ pa144?: boolean; st: 'run' | 'fini'; arr?: boolean; tw?: number; chef?: string; extra?: Record<string, number>; rappelA?: number; /** Intervention annulée par l'opérateur, avec sa raison. */ annulR?: 'canular' | 'autre'; /** Canular sur place : levée automatique du dispositif. */ canA?: number;
+  t0: number; pen: { addr?: number; miss?: number; part?: number; nul?: number; rappel?: number; ligne?: number; conf?: number; annul?: number; info?: number; infoKo?: number; annulee?: number }; infoA?: number; rappele?: boolean; confA?: number; pa: Partenaire[]; /** Le 144 n'était pas requis à l'engagement (aucun blessé signalé) : l'équipe sur place pourra le demander. */ pa144?: boolean; st: 'run' | 'fini'; arr?: boolean; tw?: number; chef?: string; extra?: Record<string, number>; rappelA?: number; /** Intervention annulée par l'opérateur, avec sa raison. */ annulR?: 'canular' | 'autre'; /** Canular sur place : levée automatique du dispositif. */ canA?: number; /** Point de situation déjà donné. */ prog?: boolean;
 }
 /** Demande d'un chef d'intervention (fenêtre « Renforts »). */
 export interface Demande { id: number; I: Inter; type: 'moyens' | 'part' | 'info'; info?: string; q?: Partenaire; texte: string; t: number }
@@ -90,6 +91,9 @@ export const S = {
   temp: 15, vent: 10,
   /** Multiplicateur du nombre d'appels (difficulté). */
   diff: 1,
+  /** Prochain message d'ambiance à la radio. */
+  ambA: 0,
+  ambDernier: '',
   stopAppels: false,
   /** Gros événement en cours, et réglage choisi dans le menu. */
   evt: null as null | (Evenement & { fin: number }),
@@ -360,6 +364,7 @@ export function engage() {
   [...c.sel].forEach((id) => send(U[id], I));
   [...c.att].forEach((id) => (libre(U[id]) ? send(U[id], I) : mettreEnAttente(id, I)));
   radio(p, `Départ engagé « ${MOT[c.motif].l} » : ${[...c.sel].join(', ')}. ${fmtA(a)}.`, undefined, 'CTA');
+  if (c.sel.size && Math.random() < 0.6) radio(p, pick1(ACK[p]), undefined, pick1([...c.sel]));
   [...c.parts].forEach((q) => aviser(I, q));
   c.engaged = I.id; c.calme = 0; c.nag = 0;
   if (REQ[c.tpl.m] && c.motif === c.tpl.m && c.tpl.a[REQ[c.tpl.m]] && !c.tpl.canular) I.infoA = S.now + rnd(60, 150);
@@ -665,7 +670,7 @@ function upInter(I: Inter) {
   const m = MOT[I.c.tpl.m];
   if (!I.arr) {
     const chef = on[0].id; I.chef = chef;
-    I.arr = true; radio(I.p, `Sur place, ${fmtA(I.ch)}.`, undefined, chef);
+    I.arr = true; radio(I.p, `${pick1(SUR_PLACE[I.p])}, ${fmtA(I.ch)}.`, undefined, chef);
     if (isNul(m.id)) { I.pen.nul = 1; radio(I.p, 'Rien à signaler sur place, appel non fondé. On rentre.', 'warn', chef); close(I); return; }
     const mi = missing(besoin(I), us);
     if (mi.length) {
@@ -699,6 +704,7 @@ function upInter(I: Inter) {
   // Les demandes de moyens disparaissent quand les moyens sont engagés
   S.demandes = S.demandes.filter((d) => d.I !== I || d.type !== 'moyens' || missing(besoin(I), couverts(I)).length > 0);
   if (!I.tw) { if (!missing(besoin(I), on).length) { I.tw = S.now; radio(I.p, 'Moyens au complet, intervention en cours.', undefined, I.chef || on[0].id); } }
+  else if (!I.prog && S.now - I.tw >= m.d * 30 && PROGRES[m.id]) { I.prog = true; radio(I.p, pick1(PROGRES[m.id]), undefined, pick1(on).id); }
   else if (S.now - I.tw >= m.d * 60) close(I);
 }
 function scoreOf(I: Inter) {
@@ -753,7 +759,10 @@ function close(I: Inter) {
   UL.forEach((u) => { if (u.apres === I.id) u.apres = undefined; });
   const r = scoreOf(I); S.score += r.s;
   S.done.push({ l: MOT[I.c.tpl.m].l, a: fmtA(I.c.addr), s: r.s, why: r.why, p: I.p });
-  radio(I.p, `Fin d'intervention « ${MOT[I.c.tpl.m].l} », on rentre. (${r.s} pts)`, 'ok', I.chef || I.units[0] || 'CTA');
+  // Bilan de l'équipe quand l'intervention a vraiment eu lieu
+  const bl = !I.c.tpl.canular && !I.annulR && !I.pen.nul && !I.pen.annulee && I.tw && BILAN[I.c.tpl.m];
+  const bilan = bl ? pick1(bl).replace('{hop}', pick1(HOPITAUX)).replace('{poste}', pick1(POSTES_POLICE)) + ' ' : '';
+  radio(I.p, `${bilan}Fin d'intervention « ${MOT[I.c.tpl.m].l} », on rentre. (${r.s} pts)`, 'ok', I.chef || I.units[0] || 'CTA');
 }
 export function radio(p: Poste, m: string, k?: 'ok' | 'warn' | 'urgent', de = 'CTA') {
   S.radio[p].unshift({ t: S.now, m, k, de, p });
@@ -771,6 +780,14 @@ export function step() {
       const rythme = heureBoost(Math.floor((S.now % 86400) / 3600)).rythme * S.meteo.rythme * (S.evt?.rythme || 1) * S.diff;
       S.next[p] = S.now + rnd(150, 320) / rythme;
     }
+  }
+  // Bavardage des équipes disponibles, de temps en temps
+  if (!S.ambA) S.ambA = S.now + rnd(120, 300);
+  else if (S.now > S.ambA) {
+    S.ambA = S.now + rnd(360, 900);
+    const dispo = UL.filter((u) => u.po === S.poste && u.st === 'dispo' && (S.poste !== '117' || /^(PAT|PM|MOTO)$/.test(u.t)));
+    const L = AMBIANCE[S.poste].filter((t) => t !== S.ambDernier);
+    if (dispo.length) { S.ambDernier = pick1(L); radio(S.poste, S.ambDernier, undefined, pick1(dispo).id); }
   }
   // Gros événement : il démarre une fois dans le service, dure un moment, puis se termine
   if (S.evt && S.now > S.evt.fin) { radio(S.poste, `Fin de l'événement « ${S.evt.nom} », retour au calme.`, 'ok', 'CTA'); S.evt = null; ev.tout(); }
