@@ -1,6 +1,6 @@
 // Moteur du jeu : appels, engagements, déplacements, interventions, score.
 import { ACK, SUR_PLACE, PROGRES, BILAN, AMBIANCE, HOPITAUX, POSTES_POLICE } from './data/radio';
-import { POSTES, TY, MOT, SCEN, PN, fits, isNul, MINOR, QS, ACCUEIL, IMPATIENCE, RASSURER, REPONSE_OK, REPONSE_DEGEN, ATTENTE_ENGAGE, ATTENTE_FIN, CALMER, QV, QTU, QVO, QMOI, QM, QCACHE, REQ, INFO_DEM, CALMES, CALME_OK, CALME_KO, PANIQUE, RAPPEL_CONF, PREC, FERME_ROUTE, RIRES, INDICES_CANULAR, QGENRE, genreTiers, type Poste, type Partenaire, type Scenario, type LieuX } from './data/regles';
+import { POSTES, TY, MOT, SCEN, PN, fits, isNul, MINOR, QS, ACCUEIL, IMPATIENCE, REPONSE_OK, REPONSE_DEGEN, ATTENTE_ENGAGE, ATTENTE_FIN, QV, QTU, QVO, QMOI, QM, QCACHE, REQ, INFO_DEM, CALMES, CALME_OK, CALME_KO, PANIQUE, RAPPEL_CONF, PREC, FERME_ROUTE, RIRES, INDICES_CANULAR, QGENRE, genreTiers, CALMER_V, PRESSE_V, PRESSE_OK, RASSURER_V, RASSURER_OUI, QUOI_FAIRE, QUOI_FAIRE_RE, CONSIGNE_OK, CONSIGNES, CONSIGNES_DEF, ROUTE_FERMEE, ROUTE_OUVERTE, ROUTE_FERMEE_RE, type Poste, type Partenaire, type Scenario, type LieuX } from './data/regles';
 import { G, adresseAuHasard, adresseProche, lieuX, fmtA, arretAuHasard, arretProche, type Adresse, type Base, type LngLat } from './data/lieux';
 import { SAVE, sauver } from './sauvegarde';
 import { METEOS, EVENEMENTS, DIFFICULTES, meteoAuHasard, heureBoost, type Meteo, type Evenement } from './data/ambiance';
@@ -29,6 +29,9 @@ export interface Appel {
   parts: Set<Partenaire>; /** Moyens indisponibles réservés : ils partiront dès qu'ils seront libres. */ att: Set<string>; pitch: number; rate: number; open: string;
   vague: boolean; engaged?: number; calme: number; nag: number; added: string[];
   tel?: string; infos: string[]; rassure: boolean;
+  /** Route fermée ou circulation maintenue (accidents, arbre…), dit par l'appelant. */ route?: 'fermee' | 'ouverte';
+  /** L'appelant a demandé quoi faire en attendant ; consignes déjà données. */ quoi?: boolean; consignes?: string[]; donnees?: string[];
+  /** Phrase d'opérateur tirée pour l'état courant de la conversation (calmer, rassurer). */ phr?: { k: number; calmer: string; rassure: string; presse: boolean };
   /** Intervention réelle à laquelle cet appel se rapporte (doublon ou rappel). */
   lien?: number; rappel?: boolean;
   /** Intervention à laquelle le joueur a rattaché l'appel. */
@@ -165,24 +168,26 @@ export function newCall(p: Poste, tpl?: Scenario, addr?: Adresse, vague?: boolea
   // Petite entrée en matière variable, pour que deux appels ne commencent pas pareil
   if (!tpl.tpg && !extra?.rappel && !/^[(]|^Ici |^Bonjour|^Bonsoir|^Oui|^Allô/.test(open))
     open = pick1(stress >= 2 ? ['', '', 'Allô ?! ', 'Allô, vite ! '] : stress ? ['', 'Allô ? ', 'Allô, oui… '] : ['', '', 'Oui, bonjour. ', 'Bonjour. ', 'Allô, bonjour. ', 'Bonsoir. ']) + open;
+  // Accidents et obstacles : l'appelant dit tout de suite si la route est fermée ou si ça passe encore
+  let route: 'fermee' | 'ouverte' | undefined;
+  const routeInfo: string[] = [];
+  if (FERME_ROUTE.includes(tpl.m) && !tpl.tpg && !addr.hw) {
+    if (ROUTE_FERMEE_RE.test(open)) route = 'fermee';
+    else if (/trottoir/i.test(open)) { route = 'ouverte'; routeInfo.push(pick1(ROUTE_OUVERTE)); open += ' ' + routeInfo[0]; }
+    else {
+      route = Math.random() < ({ inc: 0.6, avp: 0.35, arbre: 0.6, hydro: 0.25, f_veh: 0.3, accm: 0.12 } as Record<string, number>)[tpl.m] ? 'fermee' : 'ouverte';
+      const t = pick1(route === 'fermee' ? ROUTE_FERMEE : ROUTE_OUVERTE);
+      open += ' ' + t; routeInfo.push(t);
+    }
+  }
   const ql: Record<string, string> = {};
   // Entre partenaires (TPG, 144, 118, 117) on se tutoie
   for (const [q] of QS[p]) ql[q] = pick1((regul && QTU[q]) || (tpl.tpg && QVO[q]) || QM[tpl.m]?.[q] || (tpl.moi && QMOI[q]) || QV[q] || [QS[p].find((x) => x[0] === q)![1]]);
-  ql.calmer = pick1([CALMER, "Écoutez-moi, je suis là. On respire ensemble, d'accord ?", "Restez avec moi, respirez lentement. Je m'occupe de tout."]);
-  ql.rassure = pick1([RASSURER, 'Une équipe arrive, restez où vous êtes.', "J'ai envoyé du monde, ils seront là dans quelques minutes.", "Les secours sont partis, ils arrivent. Ne raccrochez pas si ça change."]);
-  if (tpl.tpg && !regul) {
-    // Les conducteurs ne sont pas des partenaires : on les vouvoie
-    ql.calmer = pick1(['On reste calme. Vous êtes en sécurité dans votre cabine ?', "Restez dans votre cabine, fermez la porte. Je suis là."]);
-    ql.rassure = pick1(["C'est noté, on vous envoie du monde.", 'Une équipe part, elle arrive vers vous.', "Bien reçu, on engage. Restez en sécurité."]);
-  }
-  if (regul) {
-    ql.calmer = pick1(['Ok, on reste calme. Tu es en sécurité, là ?', "Respire, je suis là. Tu restes dans ta cabine, d'accord ?"]);
-    ql.rassure = pick1(["C'est noté, on t'envoie du monde.", 'Ok, une équipe part, elle arrive vers toi.', "Bien reçu, on engage. Je te tiens au courant."]);
-  }
+  // Phrases pour calmer et rassurer : tirées pendant la conversation (voir phrases)
   const c: Appel = {
     id: S.seq++, p, tpl, addr, ring: S.now, log: [], asked: new Set(), addrSel: null, motif: '', sel: new Set(), selKey: '', att: new Set(),
     parts: new Set(), pitch: rnd(0.8, 1.3) + stress * 0.12, rate: rnd(0.95, 1.15) + stress * 0.12, open,
-    vague, calme: 0, nag: 0, added: [], infos: [], rassure: false, voix: Math.random(), rep: {}, stress, X, ql, pro: regul, genre: /mon mari|mon compagnon|mon copain|je suis enceinte/i.test(open) ? 'f' : /ma femme|ma compagne|ma copine/i.test(open) ? 'h' : undefined, ...extra,
+    vague, calme: 0, nag: 0, added: [], infos: routeInfo, rassure: false, route, voix: Math.random(), rep: {}, stress, X, ql, pro: regul, genre: /mon mari|mon compagnon|mon copain|je suis enceinte/i.test(open) ? 'f' : /ma femme|ma compagne|ma copine/i.test(open) ? 'h' : undefined, ...extra,
   };
   accorder(c, c.open);
   S.Q[p].push(c);
@@ -260,10 +265,40 @@ function devoiler(c: Appel, avant = '') {
   c.log.push({ w: 'c', t }, { w: 'i', t: c.engaged ? "L'appelant a raccroché en riant : c'est un canular. Annule l'intervention (raison « Canular »)." : "L'appelant a raccroché en riant : c'est un canular. Clos l'appel (raison « Canular »)." });
   ev.voix((avant ? avant + ' ' : '') + t, c);
 }
+const dernierAppelant = (c: Appel) => { for (let i = c.log.length - 1; i >= 0; i--) if (c.log[i].w === 'c') return c.log[i].t; return c.open; };
+const PRESSE_RE = /vite|dépêch|faites quelque chose|qu'est-ce que vous (faites|attendez)|envoyez quelqu'un|je raccroche|pas le temps/i;
+/** Phrases de l'opérateur pour calmer et rassurer : retirées à chaque nouvelle réplique, selon ce que vient de dire l'appelant. */
+function phrases(c: Appel) {
+  if (c.phr && c.phr.k === c.log.length) return c.phr;
+  const der = dernierAppelant(c), presse = !c.engaged && PRESSE_RE.test(der) && c.log.length > 0;
+  const autre = (L: string[], avant?: string) => pick1(L.length > 1 ? L.filter((x) => x !== avant) : L);
+  const av = c.phr;
+  let calmer: string, rassure: string;
+  if (c.pro) {
+    calmer = presse ? autre(["Je m'en occupe, mais j'ai besoin de tes réponses.", "Deux secondes, il me faut encore deux infos et c'est parti."], av?.calmer) : autre(['Ok, on reste calme. Tu es en sécurité, là ?', "Respire, je suis là. Tu restes dans ta cabine, d'accord ?"], av?.calmer);
+    rassure = autre(["C'est noté, on t'envoie du monde.", 'Ok, une équipe part, elle arrive vers toi.', 'Bien reçu, on engage. Je te tiens au courant.'], av?.rassure);
+  } else if (c.tpl.tpg) {
+    calmer = presse ? autre(["Je m'en occupe, mais répondez-moi d'abord, s'il vous plaît.", "J'ai besoin de vos réponses pour vous envoyer les bonnes personnes."], av?.calmer) : autre(['On reste calme. Vous êtes en sécurité dans votre cabine ?', 'Restez dans votre cabine, fermez la porte. Je suis là.', "Gardez les portes fermées, on s'occupe de vous."], av?.calmer);
+    rassure = autre(["C'est noté, on vous envoie du monde.", 'Une équipe part, elle arrive vers vous.', 'Bien reçu, on engage. Restez en sécurité.'], av?.rassure);
+  } else {
+    calmer = autre(presse ? PRESSE_V : CALMER_V, av?.calmer);
+    rassure = /envoyez quelqu'un|ils viennent|quelqu'un vient|c'est parti/i.test(der) ? autre(RASSURER_OUI, av?.rassure) : autre(RASSURER_V[c.p], av?.rassure);
+  }
+  return (c.phr = { k: c.log.length, calmer, rassure, presse });
+}
+/** Consignes à proposer quand l'appelant demande quoi faire. */
+function consignes(c: Appel) {
+  if (!c.consignes) c.consignes = shuffle(CONSIGNES[c.tpl.m] || CONSIGNES_DEF).slice(0, 3);
+  return c.consignes.filter((x) => !c.donnees?.includes(x));
+}
+/** Bon moment pour raccrocher : départ annoncé (et consigne donnée si l'appelant en demandait une), ou canular dévoilé. */
+export const propice = (c: Appel) => !!c.revele || (!!c.engaged && (c.rassure || c.attache != null) && (!c.quoi || !!c.donnees?.length));
 export function questionsDispo(c: Appel): [string, string][] {
   if (c.revele) return [];
-  const extra: [string, string][] = c.stress > 0 ? [['calmer', c.ql.calmer]] : [];
-  if (c.engaged && !c.rassure) extra.push(['rassure', c.ql.rassure]);
+  const ph = phrases(c);
+  const extra: [string, string][] = c.stress > 0 || (ph.presse && c.nag > 0) ? [['calmer', ph.calmer]] : [];
+  if (c.engaged && !c.rassure) extra.push(['rassure', ph.rassure]);
+  if (c.engaged && c.quoi) consignes(c).forEach((t, i) => extra.push(['ins:' + i, t]));
   return extra.concat(QS[c.p].map(([q]): [string, string] => [q, c.ql[q]]).filter(([q]) => {
     if (c.asked.has(q) || QCACHE[c.tpl.m]?.includes(q)) return false;
     if (q === 'ou') return c.vague;
@@ -277,23 +312,37 @@ export const agir = (c: Appel | null | undefined) => { if (c) { c.calme = 0; } }
 export function ask(q: string) {
   const c = S.A[S.poste]; if (!c || c.asked.has(q) || c.revele) return;
   agir(c); c.nag = 0;
+  if (q.startsWith('ins:')) {
+    const L = consignes(c), ins = L[+q.slice(4)]; if (!ins) return;
+    (c.donnees ||= []).push(ins);
+    const t = pick1(CONSIGNE_OK);
+    c.log.push({ w: 'o', t: ins }, { w: 'c', t }); ev.voix(t, c); ev.tout(); return;
+  }
   if (q === 'calmer') {
+    const ph = phrases(c);
+    if (!c.stress) { const t = pick1(PRESSE_OK); c.log.push({ w: 'o', t: ph.calmer }, { w: 'c', t }); ev.voix(t, c); ev.tout(); return; }
     const ok = Math.random() < (c.stress >= 2 ? 0.6 : 0.85);
     const t = ok ? pick1(CALME_OK) : pick1(CALME_KO);
     if (ok) { c.stress--; c.rate = Math.max(0.95, c.rate - 0.12); c.pitch = Math.max(0.8, c.pitch - 0.12); }
-    c.log.push({ w: 'o', t: c.ql.calmer }, { w: 'c', t }); ev.voix(t, c); ev.tout(); return;
+    c.log.push({ w: 'o', t: ph.calmer }, { w: 'c', t }); ev.voix(t, c); ev.tout(); return;
   }
   if (q === 'rassure') {
     c.rassure = true;
     const t = c.tpl.tpg ? pick1(['Ok, bien reçu, merci.', 'Merci, je reste sur place.', 'Parfait, je préviens les passagers.', 'Ok, je les attends.']) : !CALMES.includes(c.tpl.m) && Math.random() < (c.stress ? 0.3 : 0.1) ? pick1(REPONSE_DEGEN) : pick1(REPONSE_OK);
-    c.log.push({ w: 'o', t: c.ql.rassure }, { w: 'c', t });
+    c.log.push({ w: 'o', t: phrases(c).rassure }, { w: 'c', t });
     if (c.tpl.canular && !c.revele && Math.random() < [1, 0.6, 0.25][niveau()]) { devoiler(c, t); ev.tout(); return; }
-    ev.voix(t, c); ev.tout(); return;
+    // Parfois l'appelant demande quoi faire en attendant : des consignes s'affichent
+    let dit = t;
+    if (QUOI_FAIRE_RE.test(t)) c.quoi = true;
+    else if (!c.pro && !c.tpl.tpg && Math.random() < (CALMES.includes(c.tpl.m) ? 0.15 : c.p === '144' ? 0.55 : 0.35)) {
+      const q2 = pick1(QUOI_FAIRE); c.log.push({ w: 'c', t: q2 }); c.quoi = true; dit = t + ' ' + q2;
+    }
+    ev.voix(dit, c); ev.tout(); return;
   }
   const qt = c.ql[q];
   // Trop paniqué pour répondre : il faut d'abord le calmer
   if (c.stress >= 2 && Math.random() < 0.65 || c.stress === 1 && q !== 'ou' && Math.random() < 0.25) {
-    const t = pick1(PANIQUE);
+    const t = pick1(PANIQUE); if (QUOI_FAIRE_RE.test(t) && !c.pro && !c.tpl.tpg) c.quoi = true;
     c.log.push({ w: 'o', t: qt }, { w: 'c', t }); ev.voix(t, c); ev.tout(); return;
   }
   c.asked.add(q);
@@ -392,7 +441,7 @@ const blesseSignale = (c: Appel) => [c.open, ...c.infos].some(parleBlesse);
 /** Partenaires à prévenir : ceux du scénario, plus les TPG si la route est fermée près d'un arrêt. */
 function partenairesRequis(c: Appel): Partenaire[] {
   const pa = (c.tpl.pa || []).filter((q) => q !== c.p && (q !== '144' || blesseSignale(c)));
-  if (FERME_ROUTE.includes(c.tpl.m) && (c.addr.f & 8) && !c.tpl.tpg && !pa.includes('TPG')) pa.push('TPG');
+  if (FERME_ROUTE.includes(c.tpl.m) && c.route === 'fermee' && (c.addr.f & 8) && !c.tpl.tpg && !pa.includes('TPG')) pa.push('TPG');
   // Incident dans un bus ou un tram signalé par le chauffeur : la régulation TPG doit savoir que le véhicule est immobilisé
   if (c.tpl.tpg && !/^Régulation TPG/.test(c.open) && !pa.includes('TPG')) pa.push('TPG');
   // Personne disparue : les TPG passent un avis de recherche à leurs conducteurs
@@ -552,7 +601,9 @@ export function repondrePartenaire(rep: string) {
     ditPart(L, L.q === 'TPG' ? (avecVehicule(L)
       ? pick1([`Compris, je bloque la ligne ${L.I.c.X.ligne} et j'envoie ${pick1(['une voiture d\'intervention', 'une voiture radio'])} sur place pour le véhicule ${L.I.c.X.vehicule}.`, `D'accord, on met en place des bus de remplacement sur la ${L.I.c.X.ligne}. Tiens-nous au courant quand le véhicule peut repartir.`])
       : L.I.c.tpl.m === 'disp' ? pick1(["Ok, je passe l'avis de recherche à tous les conducteurs du secteur. On te rappelle si un conducteur signale quelque chose.", "C'est noté, on fait l'annonce sur le réseau. Je te tiens au courant."])
-      : pick1(["Bien reçu, on dévie les lignes du secteur. Préviens-nous à la réouverture.", "Ok, je fais passer l'info aux conducteurs, on contourne. Merci."])) : pick1(["C'est noté, on s'en occupe. Merci !", "Bien reçu, on envoie quelqu'un.", "D'accord, c'est pris en compte. Bonne fin d'intervention.", 'Ok, on gère de notre côté. Merci pour l\'info.']));
+      : pick1(["Bien reçu, on dévie les lignes du secteur. Préviens-nous à la réouverture.", "Ok, je fais passer l'info aux conducteurs, on contourne. Merci."])) : pick1(["C'est noté, on s'en occupe. Merci !", "Bien reçu, on envoie quelqu'un.", "D'accord, c'est pris en compte. Bonne fin d'intervention.", 'Ok, on gère de notre côté. Merci pour l\'info.'])
+      // La police dit tout de suite si elle ferme la route : on sait s'il faut prévenir les TPG
+      + (L.q === '117' && L.I.c.route ? ' ' + (L.I.c.route === 'fermee' ? pick1(['On va fermer la route le temps de l\'intervention.', 'On ferme la route, ça bloque tout.']) : pick1(['On sécurise juste, on laisse passer la circulation.', 'On ne ferme pas, on balise et ça passe sur une voie.'])) : ''));
     L.opts = []; L.fini = true;
     notify(L.I, L.q);
   } else questionPartenaire();
@@ -699,6 +750,7 @@ function upInter(I: Inter) {
       const reel = [reponse(I.c, 'vict'), reponse(I.c, 'quoi')].some((t) => t && parleBlesse(t));
       if (reel || Math.random() < 0.35) { I.pa.push('144'); radio(I.p, pick1(['On a un blessé sur place, faites venir le 144.', 'Une personne blessée ici, il nous faut une ambulance.']), 'urgent', chef); }
     }
+    if (I.c.route) radio(I.p, I.c.route === 'fermee' ? pick1(['On ferme la route le temps de l\'intervention.', 'Route fermée dans les deux sens pour le moment.']) : pick1(['On sécurise les lieux, la circulation est maintenue.', 'Balisage en place, la circulation passe sur une voie.']), undefined, chef);
     for (const q of I.pa.filter((q) => !I.parts.includes(q))) {
       const t = `Prévenir ${PN[q]} (${besoinPart(I, q).toLowerCase()}).`;
       radio(I.p, `Demandons ${PN[q]} sur place.`, 'warn', chef); demande(I, 'part', t, q);

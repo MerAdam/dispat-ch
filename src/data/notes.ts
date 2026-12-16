@@ -934,3 +934,12 @@ export function noter(t: string): string {
   const s = t.replace(/\([^)]*\)\s*/g, '').replace(/…/g, ' ').replace(/^(Euh|Ben|Oui|Non),?\s*/i, '').replace(/\s+/g, ' ').replace(/[ !.]+$/, '').trim();
   return s ? s[0].toUpperCase() + s.slice(1) : t;
 }
+// Route fermée ou non (16.12)
+Object.assign(NOTES, {
+  'La route est complètement bloquée, plus rien ne passe.': 'Route bloquée',
+  'Plus personne ne passe, ça bloque toute la route.': 'Route bloquée',
+  'Ça bloque la route dans les deux sens.': 'Route bloquée dans les deux sens',
+  'Les voitures arrivent encore à passer à côté.': 'Circulation maintenue',
+  'Ça ne bloque pas la route, la circulation passe encore.': 'Circulation maintenue',
+  'Ça gêne un peu, mais les voitures passent.': 'Gêne, circulation maintenue',
+});

@@ -3,7 +3,7 @@ import { POSTES, MOTL, MOT, PARTS, PN, NAME, TY, PREC, isNul, fits, type Poste, 
 import { fmtA, chercher, norm, G, type LngLat } from './data/lieux';
 import {
   S, U, UL, eta, dur, mins, clock, pickCall, ask, propose, engage, closeNo, annulerInter, dureeInter, renfort, raccrocher, demarrer,
-  encaisser, demanderIndice, questionsDispo, agir, missing, besoin, aviser, aPrevenir, couverts, libre, libreDans, annulerMoyen, mettreEnAttente, acheter, ACHATS, ev, rattacher, intersProches, appelerPartenaire, rappelerAppelant, annulerMission, repondrePartenaire, finLigne, etapeLigne, type Ligne2, type Inter, type Appel, type Demande,
+  encaisser, demanderIndice, questionsDispo, propice, agir, missing, besoin, aviser, aPrevenir, couverts, libre, libreDans, annulerMoyen, mettreEnAttente, acheter, ACHATS, ev, rattacher, intersProches, appelerPartenaire, rappelerAppelant, annulerMission, repondrePartenaire, finLigne, etapeLigne, type Ligne2, type Inter, type Appel, type Demande,
 } from './jeu';
 import { LIGNE, DEMANDES_PART } from './data/regles';
 import { centrerSur, dessinerMarques, vueCanton, suivre, onArretSuivi } from './carte';
@@ -64,6 +64,7 @@ function renderInters() {
 
 /* ---------- Moyens du poste (à droite) ---------- */
 const ETAT: Record<string, string> = { dispo: 'Disponible', route: 'En route', place: 'Sur place', retour: 'Retour' };
+let legOn = localStorage.getItem('dispatch.legende') !== '0';
 function renderRes() {
   const p = S.poste;
   const bases = new Map<string, typeof UL>();
@@ -72,7 +73,7 @@ function renderRes() {
   const shop = achatOuvert
     ? `<div class="shop"><b>Acheter un moyen</b><small>Payé avec les points de la partie (${S.score} pts).</small>${ACHATS[p].map(([t, c]) => `<button data-buy="${t}" ${S.score < c ? 'disabled' : ''}><span>${esc(TY[t][0])}</span><em>${c} pts</em></button>`).join('')}<button class="mini" id="shopx">Fermer</button></div>`
     : `<button class="mini shopb" id="shop">＋ Acheter des moyens</button>`;
-  memo($('#res'), `<p class="mute">${n} disponible${n > 1 ? 's' : ''} sur ${tot}</p><div class="leg"><span><i style="background:var(--ok)"></i>Disponible</span><span><i style="background:var(--wa)"></i>En route</span><span><i style="border:1.5px solid var(--ok)"></i>En intervention</span><span><i style="border:1.5px solid var(--wa)"></i>Retour (engageable)</span></div>${shop}` + [...bases].map(([nom, us]) => `<div class="rb"><b>${esc(nom)}</b><div>${us.map((u) => `<em class="ru s-${u.st}${S.suivi === u.id ? ' suivi' : ''}" data-u-go="${u.id}" title="${u.id}, ${TY[u.t][0]} : ${ETAT[u.st]}">${u.id}</em>`).join('')}</div></div>`).join(''));
+  memo($('#res'), `<div class="dispol"><p class="mute">${n} disponible${n > 1 ? 's' : ''} sur ${tot}</p><button class="mini legb" id="legb" aria-expanded="${legOn}">${legOn ? 'Masquer la légende' : 'Légende'}</button></div>${legOn ? `<div class="leg"><span><i style="background:var(--ok)"></i>Disponible</span><span><i style="background:var(--wa)"></i>En route</span><span><i style="border:1.5px solid var(--ok)"></i>En intervention</span><span><i style="border:1.5px solid var(--wa)"></i>Retour (engageable)</span></div>` : ''}${shop}` + [...bases].map(([nom, us]) => `<div class="rb"><b>${esc(nom)}</b><div>${us.map((u) => `<em class="ru s-${u.st}${S.suivi === u.id ? ' suivi' : ''}" data-u-go="${u.id}" title="${u.id}, ${TY[u.t][0]} : ${ETAT[u.st]}">${u.id}</em>`).join('')}</div></div>`).join(''));
 }
 let achatOuvert = false;
 function renderSuivi() {
@@ -133,7 +134,7 @@ function ficheHTML(c: Appel) {
     const I = S.inters.find((I) => I.id === c.engaged)!;
     return `<h3>Fiche</h3><dl><dt>Adresse</dt><dd class="ok">✓ ${esc(fmtA(I.ch))}</dd><dt>Motif</dt><dd>${esc(MOT[I.c.motif].l)}${I.c.prec ? ', ' + esc(I.c.prec) : ''}</dd>${infosHTML(c)}<dt>Départ</dt><dd>${I.units.join(', ')}</dd></dl>
       ${c.revele ? '<p class="warnbox">L\'appelant a raccroché en riant.</p>' : `<p class="info">${c.attache != null ? 'Appel rattaché.' : 'Départ engagé.'}${c.rassure ? '' : ' Dites à l\'appelant que les secours arrivent.'} Vous pouvez encore poser des questions, puis raccrocher.</p>`}
-      <div class="finfiche"><button class="go" id="racc2">Raccrocher</button>${I.st === 'run' && c.attache == null ? annulHTML(I) : ''}</div>`;
+      <div class="finfiche"><button class="raccl${propice(c) ? ' propice' : ''}" id="racc2">Raccrocher</button>${I.st === 'run' && c.attache == null ? annulHTML(I) : ''}</div>`;
   }
   const adr = c.addrSel
     ? `<dd class="ok">✓ ${esc(fmtA(c.addrSel))} <button class="mini" id="adrmod">Modifier</button></dd>`
@@ -155,7 +156,7 @@ function ficheHTML(c: Appel) {
   const prec = c.motif && PREC[c.motif]
     ? `<div class="prec"><span>Précision</span>${PREC[c.motif].map((x) => `<button class="${c.prec === x ? 'on' : ''}" data-prec="${esc(x)}">${esc(x)}</button>`).join('')}</div>` : '';
   return `<h3 class="fh">Fiche <button class="mini aideb${aideOuverte ? ' on' : ''}" id="aide" aria-expanded="${aideOuverte}">? Aide</button></h3>${aideOuverte ? aideHTML(c) : ''}${c.rappel ? '<p class="warnbox">Rappel : l\'appelant dit avoir déjà appelé.</p>' : ''}<dl><dt>Adresse</dt>${adr}${infosHTML(c)}</dl>${ratt}<h3>Motif</h3>${motifHTML(c)}${prec}${dep}
-    <div class="clore"><span>Clore sans engager :</span><button class="sans" id="nulc">Canular</button><button class="sans" id="nul">Autre <small>(faux appel, erreur, renseignement…)</small></button></div>`;
+    <div class="clore"><span>Clore sans engager :</span><button class="sans" id="nulc">Canular</button><button class="sans" id="nul" title="Faux appel, erreur, renseignement…">Autre</button><small>Autre : faux appel, erreur, renseignement…</small></div>`;
 }
 
 /** Types réclamés sans aucun moyen libre : le prochain qui se libère, à réserver. */
@@ -257,7 +258,7 @@ function detailHTML(I: Inter) {
       <dt>Avisés</dt><dd>${I.parts.map((q) => PN[q]).join(', ') || '—'}</dd><dt>État</dt><dd>${dyn('st' + I.id, I.st === 'run' ? status(I) : 'Terminée')}</dd></dl>
       <h3>Moyens engagés</h3><div class="mvs">${I.units.map((id) => { const u = U[id]; return `<div class="mv det"><span class="tag p${u.po}">${u.t}</span><span>${u.id} <small>${esc(u.b.name)}</small></span><i>${dyn('m' + u.id, etatMoyen(u, I))}</i><button class="mini" data-suivre="${u.id}">${S.suivi === u.id ? 'Suivi' : 'Suivre'}</button>${u.I === I.id && u.st === 'route' ? `<button class="mini annul" data-annul="${u.id}" title="Annuler (−5 pts)">Annuler</button>` : ''}</div>`; }).join('')}
       ${UL.filter((u) => u.apres === I.id).map((u) => `<div class="mv det"><span class="tag p${u.po}">${u.t}</span><span>${u.id} <small>en attente, fin de mission en cours</small></span><i>${dyn('lib' + u.id, '~' + mins(libreDans(u)))}</i><button class="mini annul" data-annul="${u.id}">Retirer</button></div>`).join('')}</div>
-      ${I.st === 'run' ? `<button class="go" data-rf="${I.id}">Renforcer</button>${annulHTML(I)}` : ''}</div></div>`;
+      ${I.st === 'run' ? `<div class="finfiche"><button class="go" data-rf="${I.id}">Renforcer</button>${annulHTML(I)}</div>` : ''}</div></div>`;
 }
 
 /** Fenêtre du détail d'intervention ou du renfort (à côté de l'appel, pas à sa place). */
@@ -283,9 +284,9 @@ export function renderWin() {
   const focus = document.activeElement as HTMLInputElement | null;
   const fid = focus && w.contains(focus) ? focus.id : '', pos = fid ? focus!.selectionStart : null;
   w.innerHTML = `<header class="wh"><b>Appel ${c.p}</b><span id="ctime">${dur(S.now - c.pick!)}</span>
-    <button class="mini" id="red">${S.reduit ? 'Agrandir' : 'Réduire'}</button><button class="racc" id="racc">Raccrocher</button></header>
+    <button class="mini" id="red">${S.reduit ? 'Agrandir' : 'Réduire'}</button><button class="racc${propice(c) ? ' propice' : ''}" id="racc">Raccrocher</button></header>
     <div class="wb"><div class="conv"><div class="chat" id="chat">${c.log.map((l) => `<p class="${l.w}">${esc(l.t)}</p>`).join('')}</div>
-    <div class="qs">${qs.map(([id, l]) => `<button data-ask="${id}" class="${id === 'rassure' ? 'hl' : id === 'calmer' ? 'hl calm' : ''}">${l}</button>`).join('')}</div></div>
+    <div class="qs">${qs.map(([id, l]) => `<button data-ask="${id}" class="${id === 'rassure' ? 'hl' : id === 'calmer' ? 'hl calm' : id.startsWith('ins:') ? 'ins' : ''}">${id.startsWith('ins:') ? '<small>Consigne</small>' : ''}${esc(l)}</button>`).join('')}</div></div>
     <div class="fiche">${ficheHTML(c)}</div></div>`;
   const ch = $('#chat'); if (ch) ch.scrollTop = ch.scrollHeight;
   if (fid) { const e = document.getElementById(fid) as HTMLInputElement | null; if (e) { e.focus(); if (pos != null && e.setSelectionRange) e.setSelectionRange(pos, pos); } }
@@ -345,6 +346,7 @@ export function brancherUI() {
     const b = t.closest<HTMLElement>('[data-buy]'); if (b) { acheter(b.dataset.buy!); return; }
     const id = t.closest('button')?.id;
     if (id === 'shop' || id === 'shopx') { achatOuvert = id === 'shop'; renderRes(); }
+    if (id === 'legb') { legOn = !legOn; localStorage.setItem('dispatch.legende', legOn ? '1' : '0'); renderRes(); }
   });
 
   $('#vit').addEventListener('click', (e) => {

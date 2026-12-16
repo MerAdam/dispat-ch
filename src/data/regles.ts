@@ -319,3 +319,96 @@ export interface Scenario {
   w?: number;
 }
 export { SCEN } from './scenarios';
+
+/* ---------- Phrases variées de l'opérateur (16.12) ---------- */
+/** Pour calmer un appelant paniqué (tirée à chaque fois, sans répéter la précédente). */
+export const CALMER_V = [
+  CALMER,
+  "Écoutez-moi, je suis là. On respire ensemble, d'accord ?",
+  'Restez avec moi, respirez lentement. Je m\'occupe de tout.',
+  "Je comprends que ce soit difficile. Prenez une grande inspiration, je reste avec vous.",
+  "Vous avez bien fait d'appeler. On y va doucement, d'accord ?",
+  'Je vous entends. Respirez, on va s\'en occuper ensemble.',
+  "Essayez de parler doucement, je ne vous lâche pas.",
+];
+/** Quand l'appelant presse (« faites vite ! ») : il faut qu'il réponde aux questions. */
+export const PRESSE_V = [
+  "J'essaie de vous aider, mais il faut que vous répondiez à mes questions.",
+  "Je fais au plus vite, mais j'ai besoin de vos réponses pour envoyer les bons secours.",
+  'Plus vite vous me répondez, plus vite les secours partent.',
+  "Je suis en train de vous aider. Répondez-moi calmement, s'il vous plaît.",
+  "Mes questions ne retardent rien, je vous assure. Mais j'en ai besoin.",
+  "Je m'en occupe. Restez avec moi et répondez-moi, d'accord ?",
+];
+/** Réponse d'un appelant pressé qu'on recadre. */
+export const PRESSE_OK = ["D'accord, d'accord… allez-y.", 'Ok… pardon. Je vous écoute.', 'Oui, oui, allez-y, demandez.', "Pardon, c'est le stress. Je vous écoute.", 'Ok, ok. Qu\'est-ce que vous voulez savoir ?'];
+/** Annonce du départ, selon le poste. */
+export const RASSURER_V: Record<Poste, string[]> = {
+  '118': [RASSURER, 'Les pompiers sont en route.', "J'ai engagé les pompiers, ils arrivent.", 'Les pompiers sont partis, ils seront là dans quelques minutes.', "C'est parti, les pompiers arrivent. Restez à l'écart."],
+  '144': [RASSURER, "L'ambulance est en route.", "J'ai envoyé une ambulance, elle arrive.", 'Les secours sont partis, restez près de la personne.', 'Une équipe médicale arrive, je reste avec vous.'],
+  '117': [RASSURER, 'Une patrouille est en route.', 'Les agents arrivent, restez en sécurité.', "J'ai envoyé une patrouille, elle sera là rapidement.", 'La police arrive. Ne prenez pas de risques.'],
+};
+/** Réponse quand l'appelant demande justement si quelqu'un vient. */
+export const RASSURER_OUI = ["Oui, c'est parti, ils sont en route.", 'Oui, une équipe est déjà partie.', 'Oui, ils arrivent. Restez où vous êtes.'];
+/** L'appelant demande quoi faire en attendant. */
+export const QUOI_FAIRE = ["D'accord… et en attendant, qu'est-ce que je fais ?", 'Ok. Je dois faire quelque chose en attendant ?', "Merci… qu'est-ce que je peux faire, moi ?", "Et moi, je fais quoi en attendant ?"];
+export const QUOI_FAIRE_RE = /je fais quoi|qu'est-ce que je (fais|dois|peux)|je dois faire|dites-moi ce que je fais/i;
+/** Accusé de l'appelant après une consigne. */
+export const CONSIGNE_OK = ["D'accord, je fais ça.", 'Ok… ok, je le fais.', 'Compris.', "D'accord, c'est fait.", 'Ok, merci.', 'Oui, oui, je fais comme vous dites.'];
+/** Consignes à proposer à l'appelant, par motif. */
+export const CONSIGNES: Record<string, string[]> = {
+  acr: ['Allongez la personne sur le dos, sur un sol dur.', 'Commencez le massage cardiaque : appuyez fort au milieu de la poitrine, deux fois par seconde.', "S'il y a un défibrillateur tout près, envoyez quelqu'un le chercher."],
+  thor: "Faites-la asseoir, sans plus aucun effort.|Desserrez ses vêtements et ouvrez une fenêtre.|Préparez ses médicaments et ses ordonnances pour l'équipe.".split('|'),
+  avc: "Notez l'heure exacte où ça a commencé.|Allongez la personne, la tête un peu relevée. Rien à boire ni à manger.|Restez près de la personne et continuez à lui parler.".split('|'),
+  chute: "Ne relevez pas la personne, laissez-la comme elle est.|Couvrez la personne pour qu'elle n'ait pas froid.|Ouvrez la porte d'entrée pour l'équipe.".split('|'),
+  chut: "Ne bougez pas la personne, surtout si elle a mal au dos ou au cou.|Couvrez la personne pour qu'elle n'ait pas froid.|Envoyez quelqu'un attendre l'ambulance dehors.".split('|'),
+  avp: "Ne bougez pas le blessé, surtout pas sa tête.|Mettez-vous en sécurité au bord de la route, feux de détresse allumés.|Parlez au blessé et couvrez-le en attendant.".split('|'),
+  mal: "Allongez la personne et surélevez ses jambes.|Si la personne vomit, tournez-la sur le côté.|Ne lui donnez rien à boire.".split('|'),
+  resp: "Aidez la personne à s'asseoir le dos bien droit.|S'il y a un inhalateur, aidez-la à le prendre.|Ouvrez la fenêtre et desserrez ses vêtements.".split('|'),
+  conv: "Ne tenez pas la personne et ne mettez rien dans sa bouche.|Écartez les meubles et les objets autour.|Quand ça s'arrête, tournez la personne sur le côté.".split('|'),
+  intox: "Gardez les boîtes de médicaments ou ce qui a été pris, pour l'équipe.|Si la personne vomit, tournez-la sur le côté.|Ne la faites pas vomir et ne donnez rien à boire.".split('|'),
+  accou: "Allongez-la sur le côté gauche, au calme.|Préparez des serviettes propres et une couverture.|Si la tête du bébé sort, ne tirez pas : soutenez-la doucement.".split('|'),
+  plaie: "Appuyez fort sur la plaie avec un linge propre, sans relâcher.|Allongez la personne et surélevez la partie blessée si possible.|Ne retirez pas un objet planté dans la plaie.".split('|'),
+  heli: "Ne déplacez pas la personne, restez avec elle.|Mettez-vous à un endroit bien visible pour guider les secours.|Couvrez la personne pour qu'elle n'ait pas froid.".split('|'),
+  f_app: "Sortez tout de suite et fermez la porte derrière vous.|Ne prenez pas l'ascenseur.|Si la fumée bloque l'escalier, restez chez vous, porte fermée, un linge mouillé en dessous.|Attendez les pompiers dehors pour les guider.".split('|'),
+  f_veh: "Éloignez-vous du véhicule, il peut exploser.|N'essayez pas d'éteindre vous-même.|Faites reculer les gens autour.".split('|'),
+  f_pou: "Éloignez-vous et ne touchez à rien.|Si des voitures sont garées à côté, prévenez les gens.|Restez à distance pour guider les pompiers.".split('|'),
+  fumee: "N'entrez pas dans la pièce.|Fermez la porte et sortez.|Attendez les pompiers dehors.".split('|'),
+  alarm: "Faites évacuer par les escaliers.|Attendez les pompiers à l'entrée pour les guider.".split('|'),
+  inc: "Ne sortez pas la victime du véhicule.|Allumez vos feux de détresse et mettez votre gilet.|Coupez le moteur si vous pouvez le faire sans danger.".split('|'),
+  hydro: "Ne marchez pas dans la flaque.|Restez hors de la route, prévenez les voitures de loin.".split('|'),
+  inond: "Coupez l'électricité si le tableau est au sec.|Ne descendez pas dans l'eau.|Mettez les objets de valeur en hauteur.".split('|'),
+  asc: "Dites-leur de rester calmes et de ne pas forcer les portes.|Restez près de l'ascenseur pour guider les pompiers.".split('|'),
+  ouvp: "Continuez à lui parler à travers la porte.|Restez sur place pour ouvrir la porte de l'immeuble.".split('|'),
+  gaz: "Ne touchez à aucun interrupteur, n'allumez rien.|Ouvrez les fenêtres si vous pouvez, puis sortez.|Prévenez les voisins en frappant, pas en sonnant.".split('|'),
+  brous: "Éloignez-vous du feu et de la fumée.|Restez à un endroit d'où vous pourrez guider les pompiers.".split('|'),
+  arbre: "Ne vous approchez pas des câbles électriques.|Restez hors de la route et prévenez les voitures de loin.".split('|'),
+  anim: "Ne vous mettez surtout pas à l'eau.|Gardez l'animal en vue sans vous approcher.".split('|'),
+  camb: "Ne vous montrez pas et ne sortez pas.|Fermez votre porte à clé et restez en ligne.|Notez ce que vous voyez : combien, vêtements, direction.".split('|'),
+  volar: "Ne le poursuivez pas.|Restez où vous êtes, les agents viennent vers vous.|Essayez de vous souvenir de sa description.".split('|'),
+  accm: "Mettez-vous en sécurité hors de la route.|Allumez les feux de détresse et posez le triangle.|Ne déplacez pas les véhicules avant notre arrivée.".split('|'),
+  bag: "Ne vous interposez pas.|Restez à distance et regardez par où ils partent.".split('|'),
+  viod: "Si vous pouvez, enfermez-vous dans une pièce qui ferme à clé.|Restez en ligne avec moi.|Ne l'affrontez pas.".split('|'),
+  agrt: "Éloignez-vous de l'agresseur.|Demandez au conducteur de rester à l'arrêt, portes ouvertes.".split('|'),
+  ivre: "Ne l'affrontez pas, gardez vos distances.|Restez dans un endroit où il y a du monde.".split('|'),
+  tap: "N'allez pas sonner chez eux, laissez faire les agents.".split('|'),
+  disp: "Préparez une photo récente et la description de ses vêtements.|Restez à la maison au cas où la personne revient.|Gardez votre téléphone libre.".split('|'),
+  arme: "Mettez-vous à l'abri, loin de lui.|Ne l'approchez surtout pas.|Fermez les portes et restez en ligne.".split('|'),
+  ctr: "Ne le suivez pas.|Restez sur la voie de droite et ralentissez.".split('|'),
+  susp: "Ne vous approchez pas de lui.|Gardez-le en vue de loin, si c'est sans danger.".split('|'),
+  gib: "Allumez vos feux de détresse et mettez votre gilet.|Ne touchez pas l'animal, même s'il bouge encore.|Posez le triangle pour avertir les autres.".split('|'),
+  const: "Restez sur place avec l'autre conducteur.|Prenez des photos des véhicules et des plaques.".split('|'),
+  indes: "Ne vous énervez pas avec lui, gardez vos distances.".split('|'),
+  fuite: "Notez la plaque si vous l'avez vue.|Ne le poursuivez pas.|Restez sur place, les agents arrivent.".split('|'),
+  etal: "Gardez-le dans un bureau, sans le brutaliser.|Mettez de côté les images de vidéosurveillance.".split('|'),
+  vand: "Ne touchez à rien, il faudra des photos.|Ne vous approchez pas s'ils sont encore là.".split('|'),
+  stup: "Ne vous faites pas remarquer.|Notez leur description et où ils se tiennent.".split('|'),
+  harc: "Restez dans un endroit où il y a du monde.|Entrez dans un commerce et restez-y.".split('|'),
+  excv: "Ne le poursuivez pas.|Notez la plaque et la direction.".split('|'),
+  escr: "Ne donnez ni argent ni bijoux.|N'ouvrez pas la porte.|Gardez-le au téléphone si c'est possible.".split('|'),
+};
+export const CONSIGNES_DEF = ['Restez où vous êtes, en sécurité.', 'Rappelez-nous si la situation change.'];
+/** Route fermée ou circulation maintenue, dit par l'appelant (accidents, arbre, hydrocarbures, feu de véhicule). */
+export const ROUTE_FERMEE = ['La route est complètement bloquée, plus rien ne passe.', 'Plus personne ne passe, ça bloque toute la route.', 'Ça bloque la route dans les deux sens.'];
+export const ROUTE_OUVERTE = ['Les voitures arrivent encore à passer à côté.', 'Ça ne bloque pas la route, la circulation passe encore.', "Ça gêne un peu, mais les voitures passent."];
+export const ROUTE_FERMEE_RE = /bloqu\S* (tout|la route|la circulation|la dernière voie)|plus (rien|personne) ne passe|ne peut plus passer|en travers de la route|barr[ée]+ la route/i;
