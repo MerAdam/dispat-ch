@@ -27,13 +27,13 @@ async function demarrer() {
   // Comptes joueurs : on réaffiche le menu quand la connexion change
   initCompte(() => { if (document.body.classList.contains('enmenu')) showIntro(); });
 
-  const mapw = document.querySelector('#mapw')!;
+  const mapw = document.querySelector('#mapw')!, ov = document.querySelector('#ov')!;
   let last = performance.now(), acc = 1;
   const loop = (t: number) => {
     const dt = Math.min(0.25, (t - last) / 1000); last = t;
     if (S.run && !S.pause) { S.now += dt * S.sp; S.real += dt; step(); tickAppel(dt); tickLigne(); }
     dessinerUnites();
-    mapw.classList.toggle('enpause', S.run && S.pause && !document.body.classList.contains('enmenu'));
+    mapw.classList.toggle('enpause', S.run && S.pause && !document.body.classList.contains('enmenu') && !ov.classList.contains('on'));
     acc += dt; if (acc > 0.3) { acc = 0; hud(); }
     requestAnimationFrame(loop);
   };

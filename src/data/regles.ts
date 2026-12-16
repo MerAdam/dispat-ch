@@ -294,6 +294,8 @@ export interface Scenario {
   xf?: boolean;
   /** Canular : l'appel a l'air vrai, puis l'appelant finit par rire (plus ou moins vite selon la difficulté). */
   canular?: boolean;
+  /** N'arrive que pendant ce gros événement (id), près du lieu de l'événement. */
+  evt?: string;
   /** Moyens en plus du départ-type, que l'appel justifie (ex. maître-chien si les auteurs se cachent). */
   plus?: Record<string, number>;
   /** Poids de base au tirage (1 par défaut, plus petit = plus rare). */

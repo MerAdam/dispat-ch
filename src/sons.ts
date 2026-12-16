@@ -22,29 +22,28 @@ function souffle(t: number, d: number, v = 0.08, f = 2500) {
   g.gain.setValueAtTime(v, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
   s.buffer = b; s.connect(bp).connect(g).connect(a.destination); s.start(t0);
 }
-/** Grésillement radio : bruit filtré avec des craquements aléatoires. densite = craquements par seconde. */
-function gresille(t: number, d: number, v = 0.07, f = 1800, densite = 60, q = 0.9, rauque = 0) {
+/** Bruit de talkie : souffle coupé net (pas de fondu), bande téléphonique 400–3000 Hz, saturé.
+ *  trem = tremblement d'amplitude (Hz), crack = craquements par seconde. */
+function talkie(t: number, d: number, v = 0.12, o: { trem?: number; crack?: number; dur?: number; lp?: number } = {}) {
   const a = ctx(), n = Math.floor(a.sampleRate * d), b = a.createBuffer(1, n, a.sampleRate), x = b.getChannelData(0);
-  let crack = 0, hold = 0, last = 0;
+  let c = 0;
   for (let i = 0; i < n; i++) {
-    if (Math.random() < densite / a.sampleRate) crack = 1 + Math.random() * 3;
-    crack *= 0.996;
-    let y = (Math.random() * 2 - 1) * (0.35 + crack);
-    // Effet « numérique » : on garde la même valeur plusieurs échantillons
-    if (rauque) { if (hold-- <= 0) { hold = rauque; last = y; } y = last; }
-    x[i] = Math.max(-1, Math.min(1, y * 0.6));
+    if (o.crack && Math.random() < o.crack / a.sampleRate) c = 2 + Math.random() * 2;
+    c *= 0.995;
+    const tr = o.trem ? 0.65 + 0.35 * Math.sin((2 * Math.PI * o.trem * i) / a.sampleRate) : 1;
+    x[i] = Math.tanh((Math.random() * 2 - 1) * (1 + c) * (o.dur ?? 2.5)) * tr;
   }
-  const s = a.createBufferSource(), bp = a.createBiquadFilter(), g = a.createGain(), t0 = a.currentTime + t;
-  bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = q;
-  g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(v, t0 + 0.015);
-  g.gain.setValueAtTime(v, t0 + d * 0.7); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
-  s.buffer = b; s.connect(bp).connect(g).connect(a.destination); s.start(t0);
-  return bp;
+  const s = a.createBufferSource(), hp = a.createBiquadFilter(), lp = a.createBiquadFilter(), g = a.createGain(), t0 = a.currentTime + t;
+  hp.type = 'highpass'; hp.frequency.value = 400; lp.type = 'lowpass'; lp.frequency.value = o.lp ?? 3000;
+  g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(v, t0 + 0.004);
+  g.gain.setValueAtTime(v, t0 + d - 0.006); g.gain.linearRampToValueAtTime(0, t0 + d);
+  s.buffer = b; s.connect(hp).connect(lp).connect(g).connect(a.destination); s.start(t0);
 }
-/** Statique dont le filtre glisse (radio qu'on règle). */
-function balayage(t: number, d: number, f1: number, f2: number, v = 0.07) {
-  const bp = gresille(t, d, v, f1, 30, 2);
-  const t0 = ctx().currentTime + t; bp.frequency.setValueAtTime(f1, t0); bp.frequency.exponentialRampToValueAtTime(f2, t0 + d);
+/** Déclic de l'alternat (petit « toc » sec). */
+function declic(t: number, v = 0.25) {
+  const a = ctx(), n = Math.floor(a.sampleRate * 0.012), b = a.createBuffer(1, n, a.sampleRate), x = b.getChannelData(0);
+  for (let i = 0; i < n; i++) x[i] = (i < n / 3 ? 1 : -0.6) * (1 - i / n) + (Math.random() - 0.5) * 0.3;
+  const s = a.createBufferSource(), g = a.createGain(); g.gain.value = v; s.buffer = b; s.connect(g).connect(a.destination); s.start(a.currentTime + t);
 }
 /** Note de type cloche (marimba) : attaque franche, décroissance douce. */
 function cloche(f: number, t: number, v = 0.2) {
@@ -107,19 +106,15 @@ export const SONS: Record<string, { titre: string; aide: string; liste: Son[] }>
     { id: 'trille', nom: 'Trille d\'alerte', desc: 'Deux notes aiguës qui alternent très vite.', jouer: () => { for (let i = 0; i < 10; i++) note(i % 2 ? 1800 : 1500, i * 0.05, 0.045, 0.07, 'square'); } },
     { id: 'montee', nom: 'Alerte qui monte', desc: 'Deux glissés montants, façon alarme.', jouer: () => [0, 0.35].forEach((t) => note(900, t, 0.3, 0.07, 'sawtooth', 1800)) },
   ] },
-  cta: { titre: 'Quand la CTA parle à la radio', aide: 'Les messages de la centrale (départs engagés, annulations…), pour les distinguer de ceux des équipes.', liste: [
-    { id: 'chhh', nom: 'Chhh court', desc: "Le souffle sec d'une radio qui s'ouvre.", jouer: () => gresille(0, 0.2, 0.08, 2200, 20) },
-    { id: 'gresbip', nom: 'Grésillement + bip', desc: 'Un peu de friture puis un bip net.', jouer: () => { gresille(0, 0.32, 0.07, 1800, 80); note(1000, 0.34, 0.09, 0.07, 'triangle'); } },
-    { id: 'alternat', nom: 'Ouverture et fermeture', desc: 'Chhh en appuyant, chhh en relâchant, comme une vraie transmission.', jouer: () => { gresille(0, 0.14, 0.08, 2000, 40); gresille(0.55, 0.22, 0.07, 2000, 40); } },
-    { id: 'long', nom: 'Friture longue', desc: 'Grésillement plus long, ambiance radio chargée.', jouer: () => gresille(0, 0.7, 0.06, 1600, 120) },
-    { id: 'crepite', nom: 'Crépitements', desc: 'Quelques craquements secs, peu de souffle.', jouer: () => gresille(0, 0.45, 0.09, 2600, 25, 1.4) },
-    { id: 'am', nom: 'Radio grave', desc: 'Grésillement plus sourd, comme un vieux poste.', jouer: () => gresille(0, 0.4, 0.09, 700, 60, 1.2) },
-    { id: 'kerchunk', nom: 'Déclic + souffle', desc: "Le « clac » de l'alternat suivi d'un souffle bref.", jouer: () => { note(180, 0, 0.03, 0.2, 'square'); gresille(0.02, 0.25, 0.07, 1500, 50); } },
-    { id: 'numerique', nom: 'Radio numérique', desc: 'Grésillement « pixelisé », plus moderne (type Polycom).', jouer: () => gresille(0, 0.3, 0.06, 1400, 50, 0.7, 6) },
-    { id: 'balayage', nom: 'Statique qui monte', desc: 'La friture glisse vers l’aigu, comme une radio qui accroche.', jouer: () => balayage(0, 0.35, 500, 3000) },
-    { id: 'selectif', nom: 'Grésillement + tonalité d’appel', desc: 'Friture puis une courte tonalité à 1750 Hz (appel de centrale).', jouer: () => { gresille(0, 0.25, 0.07, 1800, 60); note(1750, 0.25, 0.25, 0.05, 'sine'); } },
-    { id: 'gresdouble', nom: 'Grésillement + double bip', desc: 'Friture puis deux bips descendants, différents de ceux des équipes.', jouer: () => { gresille(0, 0.25, 0.07, 1800, 60); note(1300, 0.27, 0.07, 0.07, 'triangle'); note(950, 0.36, 0.08, 0.07, 'triangle'); } },
-    { id: 'discret', nom: 'Souffle très discret', desc: 'À peine un frottement, pour ne pas fatiguer.', jouer: () => gresille(0, 0.18, 0.035, 2400, 10) },
+  cta: { titre: 'Quand la CTA parle à la radio', aide: "Imitations de talkie : déclic de l'alternat, souffle coupé net, « kssht » de fin d'émission.", liste: [
+    { id: 'squelch', nom: 'Fin d’émission', desc: "Le « kssht » qu'on entend quand l'autre lâche le bouton.", jouer: () => talkie(0, 0.17, 0.12) },
+    { id: 'kssh2', nom: 'Début et fin d’émission', desc: "Déclic + souffle à l'appui, puis « kssht » au relâchement.", jouer: () => { declic(0); talkie(0.005, 0.07, 0.1); talkie(0.75, 0.18, 0.12); } },
+    { id: 'analogique', nom: 'Talkie analogique', desc: 'Déclic, souffle de fond pendant la transmission, quelques craquements, puis le « kssht ».', jouer: () => { declic(0); talkie(0.01, 0.75, 0.03, { crack: 8, dur: 1.2 }); talkie(0.76, 0.2, 0.12); } },
+    { id: 'permis', nom: 'Bips d’autorisation', desc: "Les trois petits bips qu'un talkie pro fait quand on appuie, puis le « kssht ».", jouer: () => { declic(0); [0.03, 0.1, 0.17].forEach((t) => note(910, t, 0.05, 0.06, 'square')); talkie(0.8, 0.17, 0.11); } },
+    { id: 'roger', nom: 'Bip de fin + kssht', desc: "Un bip « roger » à la fin, suivi du souffle de relâchement.", jouer: () => { note(1050, 0, 0.12, 0.06, 'square'); talkie(0.13, 0.18, 0.12); } },
+    { id: 'lointain', nom: 'Émetteur lointain', desc: 'Souffle plus présent qui ondule, comme une équipe loin du relais.', jouer: () => { declic(0, 0.15); talkie(0.01, 0.6, 0.05, { trem: 7, crack: 15, dur: 1.5, lp: 2400 }); talkie(0.62, 0.22, 0.12, { lp: 2400 }); } },
+    { id: 'court', nom: 'Kssht très court', desc: 'Juste une coupure sèche, discrète.', jouer: () => talkie(0, 0.09, 0.1) },
+    { id: 'polycom', nom: 'Radio numérique (Polycom)', desc: "Sans souffle : deux petites notes numériques à l'ouverture, comme la radio des services suisses.", jouer: () => { note(1200, 0, 0.04, 0.06, 'square'); note(1600, 0.05, 0.05, 0.06, 'square'); note(800, 0.75, 0.06, 0.05, 'square'); } },
   ] },
 };
 /** Sons choisis par Pablo (15.12) : appel C « Alarme de centrale », partenaire D « Tonalité française »,

@@ -140,7 +140,7 @@ export function newCall(p: Poste, tpl?: Scenario, addr?: Adresse, vague?: boolea
   tpl = tpl || tirerScenario(p);
   // Pendant un gros événement, beaucoup d'appels viennent de là-bas
   const E = S.evt;
-  if (!addr && E && !tpl.tpg && tpl.pool !== 'hw' && E.boost[tpl.m] && Math.random() < 0.7) addr = adresseProche(E.p, E.rayon, undefined, 0) || undefined;
+  if (!addr && E && !tpl.tpg && tpl.pool !== 'hw' && (tpl.evt === E.id || (E.boost[tpl.m] && Math.random() < 0.8))) addr = adresseProche(E.p, E.rayon, undefined, 0) || undefined;
   let X: LieuX;
   if (tpl.tpg && !addr) {
     const ar = arretAuHasard(/tram/i.test(tpl.o('', { ligne: '', vehicule: '', arret: '' })));
@@ -191,7 +191,9 @@ export function newCall(p: Poste, tpl?: Scenario, addr?: Adresse, vague?: boolea
 /** Choisit un scénario en tenant compte de l'heure, de la météo et de l'événement en cours. */
 function tirerScenario(p: Poste): Scenario {
   const h = heureBoost(Math.floor((S.now % 86400) / 3600)).boost, m = S.meteo.boost, e = S.evt?.boost || {};
-  const L = SCEN[p], w = L.map((s) => (s.w ?? 1) * (h[s.m] ?? 1) * (m[s.m] ?? 1) * (e[s.m] ?? 1));
+  const ev = S.evt?.id;
+  // Les appels propres à un événement n'arrivent que pendant celui-ci, et souvent
+  const L = SCEN[p], w = L.map((s) => (s.evt ? (s.evt === ev ? 5 : 0) : 1) * (s.w ?? 1) * (h[s.m] ?? 1) * (m[s.m] ?? 1) * (e[s.m] ?? 1));
   let r = Math.random() * w.reduce((a, b) => a + b, 0);
   for (let i = 0; i < L.length; i++) { r -= w[i]; if (r <= 0) return L[i]; }
   return L[L.length - 1];
@@ -776,8 +778,10 @@ export function step() {
     if (!S.multi && p !== S.poste) continue;
     if (S.now >= S.next[p]) {
       // « Stopper les appels » : le service continue, mais plus aucun nouvel appel n'arrive
-      if (!S.stopAppels && S.Q[p].length < (S.evt ? 5 : 3) && !(Math.random() < 0.25 && doublon(p))) newCall(p);
-      const rythme = heureBoost(Math.floor((S.now % 86400) / 3600)).rythme * S.meteo.rythme * (S.evt?.rythme || 1) * S.diff;
+      if (!S.stopAppels && S.Q[p].length < (S.evt ? 6 : 3) && !(Math.random() < 0.25 && doublon(p))) newCall(p);
+      // Gros événement : vague d'appels, encore plus forte pendant le premier quart d'heure
+      const vague = S.evt ? S.evt.rythme * (S.now - (S.evt.fin - S.evt.duree * 60) < 15 * 60 ? 1.6 : 1.2) : 1;
+      const rythme = heureBoost(Math.floor((S.now % 86400) / 3600)).rythme * S.meteo.rythme * vague * S.diff;
       S.next[p] = S.now + rnd(150, 320) / rythme;
     }
   }
@@ -794,7 +798,7 @@ export function step() {
   else if (!S.evt && S.evtA && S.now > S.evtA) {
     S.evtA = 0;
     const E = S.evtMode === 'alea' ? pick1(EVENEMENTS) : EVENEMENTS.find((e) => e.id === S.evtMode);
-    if (E) { S.evt = { ...E, fin: S.now + E.duree * 60 }; radio(S.poste, `${E.nom} : ${E.annonce} Attendez-vous à une vague d'appels.`, 'warn', 'CTA'); ev.tout(); }
+    if (E) { S.evt = { ...E, fin: S.now + E.duree * 60 }; for (const q of POSTES) S.next[q] = Math.min(S.next[q], S.now + 20); radio(S.poste, `${E.nom} : ${E.annonce} Attendez-vous à une vague d'appels.`, 'warn', 'CTA'); ev.tout(); }
   }
   for (const u of UL) {
     if (u.st !== 'route' && u.st !== 'retour') continue;
