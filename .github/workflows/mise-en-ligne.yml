@@ -3,11 +3,11 @@ name: Mise en ligne
 # Publie le jeu sur GitHub Pages :
 #   - la version validée (branche main) à la racine du site ;
 #   - la version à tester (dernière pull request ouverte) dans /preview/.
+# Pas de déclencheur pull_request_target : il échouait à chaque push (startup_failure) et envoyait un e-mail
+# à chaque fois. La version à tester se publie en relançant ce workflow à la main (workflow_dispatch).
 on:
   push:
     branches: [main]
-  pull_request_target:
-    types: [opened, synchronize, reopened, closed]
   workflow_dispatch:
 
 permissions:
