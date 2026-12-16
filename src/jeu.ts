@@ -1,6 +1,6 @@
 // Moteur du jeu : appels, engagements, déplacements, interventions, score.
 import { ACK, SUR_PLACE, PROGRES, BILAN, AMBIANCE, HOPITAUX, POSTES_POLICE } from './data/radio';
-import { POSTES, TY, MOT, SCEN, PN, fits, isNul, MINOR, QS, ACCUEIL, IMPATIENCE, REPONSE_OK, REPONSE_DEGEN, ATTENTE_ENGAGE, ATTENTE_FIN, QV, QTU, QVO, QMOI, QM, QCACHE, REQ, INFO_DEM, CALMES, CALME_OK, CALME_KO, PANIQUE, RAPPEL_CONF, PREC, FERME_ROUTE, RIRES, INDICES_CANULAR, QGENRE, genreTiers, CALMER_V, PRESSE_V, PRESSE_OK, RASSURER_V, RASSURER_OUI, QUOI_FAIRE, QUOI_FAIRE_RE, CONSIGNE_OK, CONSIGNES, CONSIGNES_DEF, ROUTE_FERMEE, ROUTE_OUVERTE, ROUTE_FERMEE_RE, type Poste, type Partenaire, type Scenario, type LieuX } from './data/regles';
+import { POSTES, TY, MOT, SCEN, PN, fits, isNul, MINOR, QS, ACCUEIL, IMPATIENCE, REPONSE_OK, REPONSE_DEGEN, ATTENTE_ENGAGE, ATTENTE_FIN, QV, QTU, QVO, QMOI, QM, QCACHE, REQ, INFO_DEM, CALMES, CALME_OK, CALME_KO, PANIQUE, RAPPEL_CONF, PREC, FERME_ROUTE, RIRES, INDICES_CANULAR, QGENRE, genreTiers, CALMER_V, PRESSE_V, PRESSE_OK, RASSURER_V, RASSURER_OUI, QUOI_FAIRE, QUOI_FAIRE_RE, CONSIGNE_OK, CONSIGNES, CONSIGNES_DEF, CONSIGNES_FAUSSES, CONSIGNE_KO, ROUTE_FERMEE, ROUTE_OUVERTE, ROUTE_FERMEE_RE, type Poste, type Partenaire, type Scenario, type LieuX } from './data/regles';
 import { G, adresseAuHasard, adresseProche, lieuX, fmtA, arretAuHasard, arretProche, type Adresse, type Base, type LngLat } from './data/lieux';
 import { SAVE, sauver } from './sauvegarde';
 import { METEOS, EVENEMENTS, DIFFICULTES, meteoAuHasard, heureBoost, type Meteo, type Evenement } from './data/ambiance';
@@ -30,7 +30,7 @@ export interface Appel {
   vague: boolean; engaged?: number; calme: number; nag: number; added: string[];
   tel?: string; infos: string[]; rassure: boolean;
   /** Route fermée ou circulation maintenue (accidents, arbre…), dit par l'appelant. */ route?: 'fermee' | 'ouverte';
-  /** L'appelant a demandé quoi faire en attendant ; consignes déjà données. */ quoi?: boolean; consignes?: string[]; donnees?: string[];
+  /** L'appelant a demandé quoi faire en attendant ; consignes déjà données. */ quoi?: boolean; consignes?: string[]; donnees?: string[]; bonne?: string; mauvaises?: number;
   /** Phrase d'opérateur tirée pour l'état courant de la conversation (calmer, rassurer). */ phr?: { k: number; calmer: string; rassure: string; presse: boolean };
   /** Intervention réelle à laquelle cet appel se rapporte (doublon ou rappel). */
   lien?: number; rappel?: boolean;
@@ -288,11 +288,16 @@ function phrases(c: Appel) {
 }
 /** Consignes à proposer quand l'appelant demande quoi faire. */
 function consignes(c: Appel) {
-  if (!c.consignes) c.consignes = shuffle(CONSIGNES[c.tpl.m] || CONSIGNES_DEF).slice(0, 3);
+  if (!c.consignes) {
+    // Une seule bonne consigne, entre deux mauvaises faciles à reconnaître
+    c.bonne = pick1(CONSIGNES[c.tpl.m] || CONSIGNES_DEF);
+    c.consignes = shuffle([c.bonne, ...shuffle([...CONSIGNES_FAUSSES[c.p]]).slice(0, 2)]);
+  }
+  if (c.donnees?.includes(c.bonne!)) return [];
   return c.consignes.filter((x) => !c.donnees?.includes(x));
 }
 /** Bon moment pour raccrocher : départ annoncé (et consigne donnée si l'appelant en demandait une), ou canular dévoilé. */
-export const propice = (c: Appel) => !!c.revele || (!!c.engaged && (c.rassure || c.attache != null) && (!c.quoi || !!c.donnees?.length));
+export const propice = (c: Appel) => !!c.revele || (!!c.engaged && (c.rassure || c.attache != null) && (!c.quoi || !!c.donnees?.includes(c.bonne!)));
 export function questionsDispo(c: Appel): [string, string][] {
   if (c.revele) return [];
   const ph = phrases(c);
@@ -315,7 +320,10 @@ export function ask(q: string) {
   if (q.startsWith('ins:')) {
     const L = consignes(c), ins = L[+q.slice(4)]; if (!ins) return;
     (c.donnees ||= []).push(ins);
-    const t = pick1(CONSIGNE_OK);
+    const bon = ins === c.bonne;
+    if (!bon) c.mauvaises = (c.mauvaises || 0) + 1;
+    const t = pick1(bon ? CONSIGNE_OK : CONSIGNE_KO);
+    if (!bon) { c.log.push({ w: 'o', t: ins }, { w: 'c', t }, { w: 'i', t: 'Mauvaise consigne (−5).' }); ev.voix(t, c); ev.tout(); return; }
     c.log.push({ w: 'o', t: ins }, { w: 'c', t }); ev.voix(t, c); ev.tout(); return;
   }
   if (q === 'calmer') {
@@ -459,7 +467,7 @@ export function raccrocher() {
   if (c.attache != null) {
     const ok = c.lien === c.attache, why: string[] = [];
     let s = pickPen(c, ok ? 100 : 0, why);
-    if (c.indice) { s -= 5; why.push('indice de motif utilisé (−5)'); }
+    if (c.indice) { s -= 5; why.push('indice de motif utilisé (−5)'); } if (c.mauvaises) { s -= 5 * c.mauvaises; why.push(`mauvaise consigne donnée à l'appelant (−${5 * c.mauvaises})`); }
     why.push(ok ? (c.rappel ? 'rappel rattaché à son intervention' : 'doublon bien rattaché') : 'appel rattaché à la mauvaise intervention');
     s = Math.max(0, s);
     S.score += s; S.done.push({ l: (c.rappel ? 'Rappel : ' : 'Doublon : ') + MOT[c.tpl.m].l, a: fmtA(c.addr), s, why, p: c.p });
@@ -799,7 +807,7 @@ function scoreOf(I: Inter) {
   if (I.pen.info) { s -= 5; why.push("il a fallu rappeler l'appelant pour une info indispensable (−5)"); }
   if (I.pen.infoKo) { s -= 15; why.push('info réclamée par les équipes jamais transmise (−15)'); }
   if (I.pen.annulee) { s = 0; why.push("mission annulée faute d'informations (0 pt)"); }
-  if (c.indice) { s -= 5; why.push('indice de motif utilisé (−5)'); }
+  if (c.indice) { s -= 5; why.push('indice de motif utilisé (−5)'); } if (c.mauvaises) { s -= 5 * c.mauvaises; why.push(`mauvaise consigne donnée à l'appelant (−${5 * c.mauvaises})`); }
   if (I.pen.conf) { s -= 10; why.push("secours non confirmés à l'appelant (−10)"); }
   if (nonAvises) { s -= 15 * nonAvises; why.push(`partenaire non avisé (−${15 * nonAvises})`); }
   if (I.pen.ligne) { s -= 10 * I.pen.ligne; why.push(`mauvaise info donnée au partenaire (−${10 * I.pen.ligne})`); }

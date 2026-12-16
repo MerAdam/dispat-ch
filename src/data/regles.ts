@@ -408,6 +408,13 @@ export const CONSIGNES: Record<string, string[]> = {
   escr: "Ne donnez ni argent ni bijoux.|N'ouvrez pas la porte.|Gardez-le au téléphone si c'est possible.".split('|'),
 };
 export const CONSIGNES_DEF = ['Restez où vous êtes, en sécurité.', 'Rappelez-nous si la situation change.'];
+/** Mauvaises consignes, faciles à reconnaître : on en propose deux à côté de la bonne. */
+export const CONSIGNES_FAUSSES: Record<Poste, string[]> = {
+  '118': ["Jetez de l'eau sur les flammes, même sur de l'huile ou de l'essence.", "Prenez l'ascenseur, c'est plus rapide.", 'Approchez-vous au plus près pour bien nous décrire.', 'Ouvrez toutes les portes en grand pour faire de l\'air.', 'Retournez chercher vos affaires à l\'intérieur.', 'Montez sur le toit pour mieux voir.'],
+  '144': ["Donnez-lui un petit verre d'alcool pour la remonter.", 'Faites-la marcher un peu pour voir si ça passe.', 'Secouez-la fort pour la réveiller.', 'Donnez-lui à manger, ça ira mieux.', 'Mettez-la sous une douche froide.', 'Asseyez-la dans votre voiture et amenez-la vous-même aux urgences.'],
+  '117': ["Essayez de l'arrêter vous-même.", 'Allez lui parler pour le raisonner.', 'Suivez-le en voiture sans nous lâcher.', 'Ouvrez-lui la porte pour discuter.', "Nettoyez tout avant l'arrivée des agents.", 'Criez-lui dessus pour lui faire peur.'],
+};
+export const CONSIGNE_KO = ['Euh… vous êtes sûr ? Ça me paraît pas une bonne idée…', "Quoi ? Mais c'est dangereux, non ?", "Attendez… vous êtes sûr de ce que vous dites ?", "Euh… je ne crois pas que ce soit une bonne idée."];
 /** Route fermée ou circulation maintenue, dit par l'appelant (accidents, arbre, hydrocarbures, feu de véhicule). */
 export const ROUTE_FERMEE = ['La route est complètement bloquée, plus rien ne passe.', 'Plus personne ne passe, ça bloque toute la route.', 'Ça bloque la route dans les deux sens.'];
 export const ROUTE_OUVERTE = ['Les voitures arrivent encore à passer à côté.', 'Ça ne bloque pas la route, la circulation passe encore.', "Ça gêne un peu, mais les voitures passent."];
