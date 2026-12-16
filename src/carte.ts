@@ -128,7 +128,10 @@ function majBatiAppel() {
   for (const p of pts) {
     const k = p.join(',');
     if (!batiTrouves.get(k) && map.getZoom() >= 13 && map.getBounds().contains(p)) {
-      const f = map.queryRenderedFeatures(map.project(p), { layers: ['bati'] })[0];
+      // Le point d'adresse est souvent sur la façade ou juste à côté : on prend le bâtiment le plus proche (12 px autour)
+      const q = map.project(p);
+      const L = map.queryRenderedFeatures([[q.x - 12, q.y - 12], [q.x + 12, q.y + 12]], { layers: ['bati'] });
+      const f = L.find((f) => map.queryRenderedFeatures(q, { layers: ['bati'] }).some((g) => g.id != null ? g.id === f.id : JSON.stringify(g.geometry) === JSON.stringify(f.geometry))) || L[0];
       if (f) batiTrouves.set(k, { type: 'Feature', geometry: f.geometry, properties: f.properties });
     }
     const f = batiTrouves.get(k); if (f) feats.push(f);

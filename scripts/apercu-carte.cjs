@@ -31,7 +31,9 @@ const VUES = [['avant', [6.1432, 46.1983], 14.4], ['apres', [6.1432, 46.1983], 1
         await p.evaluate(() => window.__jeu.ev.tout());
         await p.waitForTimeout(800);
         await p.locator('#map').screenshot({ path: `public/apercu/${v}-${nom}.png` });
-        console.log('ok', v, nom);
+        console.log('ok', v, nom, await p.evaluate((pt) => { const m = window.__map, q = m.project(pt);
+          return JSON.stringify({ sous: m.queryRenderedFeatures(q, { layers: ['bati'] }).length, autour: m.queryRenderedFeatures([[q.x - 12, q.y - 12], [q.x + 12, q.y + 12]], { layers: ['bati'] }).length,
+            rouge: (m.getSource('bati-appel') && m.getSource('bati-appel')._data && m.getSource('bati-appel')._data.features) ? m.getSource('bati-appel')._data.features.length : 'n/a' }); }, pt));
       }
     }
     await p.close();

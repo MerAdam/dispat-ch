@@ -126,7 +126,7 @@ function styleSatellite(): StyleSpecification {
       { id: 'fond', type: 'background', paint: { 'background-color': '#1a1f1c' } },
       { id: 'ign', type: 'raster', source: 'ign', paint: { 'raster-saturation': -0.25, 'raster-brightness-max': 0.85 } },
       { id: 'swiss', type: 'raster', source: 'swiss', paint: { 'raster-saturation': -0.25, 'raster-brightness-max': 0.85 } },
-      { id: 'bati', type: 'fill', source: 'omt', 'source-layer': 'building', minzoom: 13, paint: { 'fill-color': '#000000', 'fill-opacity': 0 } },
+      { id: 'bati', type: 'fill', source: 'omt', 'source-layer': 'building', minzoom: 13, paint: { 'fill-color': '#000000', 'fill-opacity': 0.01 } },
       { id: 'grands-axes', type: 'line', source: 'omt', 'source-layer': 'transportation', maxzoom: 13, filter: ['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], true, false],
         paint: { 'line-color': '#f2c230', 'line-opacity': 0.55, 'line-width': z(8, 1, 13, 2) } },
       { id: 'noms-rues', type: 'symbol', source: 'omt', 'source-layer': 'transportation_name', minzoom: 14,
