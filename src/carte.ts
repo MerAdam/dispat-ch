@@ -44,7 +44,6 @@ export function creerCarte(conteneur: HTMLElement) {
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
   const zoomCls = () => conteneur.classList.toggle('proche', map.getZoom() >= 12.5);
   map.on('zoom', zoomCls); zoomCls();
-  map.on('idle', () => majBatiAppel());
   // Après chaque changement de style (réglages), on redessine la limite du canton
   map.on('style.load', limiteCanton);
   // Si le joueur déplace la carte, on arrête de suivre le véhicule
@@ -70,17 +69,6 @@ function limiteCanton() {
   // Limite du canton : tracé rouge bien visible, avec un liseré sombre pour ressortir sur tous les fonds
   map.addLayer({ id: 'canton-halo', type: 'line', source: 'canton', paint: { 'line-color': '#000000', 'line-opacity': 0.55, 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 5, 14, 8] } });
   map.addLayer({ id: 'canton', type: 'line', source: 'canton', paint: { 'line-color': '#e5392e', 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 2.5, 14, 4], 'line-opacity': 0.95 } });
-  // Bâtiment concerné par un appel ou une intervention : en rouge (à plat, puis en relief)
-  map.addSource('bati-appel', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
-  const avant = map.getLayer('bati-relief') ? 'bati-relief' : undefined;
-  map.addLayer({ id: 'bati-appel-plat', type: 'fill', source: 'bati-appel', paint: { 'fill-color': '#e5392e', 'fill-opacity': 0.75 } }, avant);
-  if (avant) map.addLayer({ id: 'bati-appel', type: 'fill-extrusion', source: 'bati-appel', minzoom: 14.5, paint: {
-    'fill-extrusion-color': '#e5392e',
-    'fill-extrusion-height': ['interpolate', ['linear'], ['zoom'], 14.5, 0, 16, ['+', 0.6, ['*', 2.5, ['coalesce', ['get', 'render_height'], 8]]]],
-    'fill-extrusion-base': ['*', 2.5, ['coalesce', ['get', 'render_min_height'], 0]],
-    'fill-extrusion-opacity': ['interpolate', ['linear'], ['zoom'], 14.5, 0, 15.3, 1],
-  } }, 'canton-halo');
-  batiCle = '';
 }
 
 /** Applique le fond de carte choisi dans les réglages. */
@@ -112,36 +100,6 @@ export function dessinerUnites() {
   }
 }
 
-/** Motifs qui se passent dans la rue (pas dans un bâtiment) : on ne colore pas de bâtiment. */
-const RUE = new Set(['f_veh', 'f_pou', 'inc', 'hydro', 'brous', 'arbre', 'avp', 'heli', 'accm', 'ctr', 'excv', 'fuite', 'gib', 'volar', 'bag', 'agrt', 'const', 'susp', 'stup', 'disp']);
-type Feat = { type: 'Feature'; geometry: maplibregl.GeoJSONFeature['geometry']; properties: Record<string, unknown> };
-const batiTrouves = new Map<string, Feat | null>();
-let batiCle = '';
-/** Cherche le bâtiment sous chaque point d'appel (dans les tuiles affichées) et le colore en rouge. */
-function majBatiAppel() {
-  if (!map || !map.getSource('bati-appel') || !map.getLayer('bati')) return;
-  const pts: LngLat[] = [];
-  for (const I of S.inters) if (I.st === 'run' && I.p === S.poste && I.c.motif && !RUE.has(I.c.motif)) pts.push(I.target);
-  const c = S.A[S.poste];
-  if (c?.addrSel && c.motif && !RUE.has(c.motif)) pts.push(c.addrSel.p);
-  const feats: Feat[] = [];
-  for (const p of pts) {
-    const k = p.join(',');
-    if (!batiTrouves.get(k) && map.getZoom() >= 13 && map.getBounds().contains(p)) {
-      // Le point d'adresse est souvent sur la façade ou juste à côté : on prend le bâtiment le plus proche (12 px autour)
-      const q = map.project(p);
-      const L = map.queryRenderedFeatures([[q.x - 12, q.y - 12], [q.x + 12, q.y + 12]], { layers: ['bati'] });
-      const f = L.find((f) => map.queryRenderedFeatures(q, { layers: ['bati'] }).some((g) => g.id != null ? g.id === f.id : JSON.stringify(g.geometry) === JSON.stringify(f.geometry))) || L[0];
-      if (f) batiTrouves.set(k, { type: 'Feature', geometry: f.geometry, properties: f.properties });
-    }
-    const f = batiTrouves.get(k); if (f) feats.push(f);
-  }
-  const cle = feats.map((f) => JSON.stringify(f.geometry).length + ':' + JSON.stringify(f.properties)).join('|');
-  if (cle === batiCle) return;
-  batiCle = cle;
-  (map.getSource('bati-appel') as maplibregl.GeoJSONSource).setData({ type: 'FeatureCollection', features: feats } as Parameters<maplibregl.GeoJSONSource['setData']>[0]);
-}
-
 /** Interventions en cours et adresse en cours de saisie. */
 export function dessinerMarques() {
   const vus = new Set<number>();
@@ -160,5 +118,4 @@ export function dessinerMarques() {
     pin.setLngLat(c.addrSel.p);
   } else if (pin) { pin.remove(); pin = null; }
   for (const b of baseMk) b.e.classList.toggle('dim', b.po !== S.poste);
-  majBatiAppel();
 }

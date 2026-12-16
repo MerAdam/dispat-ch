@@ -19,23 +19,6 @@ const VUES = [['avant', [6.1432, 46.1983], 14.4], ['apres', [6.1432, 46.1983], 1
       await p.locator('#map').screenshot({ path: `public/apercu/${v}-${nom}.png` });
       console.log('ok', v, nom);
     }
-    if (v === 'nuit' || v === 'satellite') {
-      // Appel dans un bâtiment : le bâtiment doit passer en rouge
-      const pt = await p.evaluate(() => { const J = window.__jeu, S = J.S; S.stopAppels = true; let c;
-        for (let k = 0; k < 500; k++) { S.Q['118'].length = 0; J.newCall('118'); c = S.Q['118'][0]; if (c.tpl.m === 'f_app' && !c.addr.hw) break; }
-        J.pickCall(c.id); c.addrSel = c.addr; c.motif = 'f_app'; S.reduit = true; J.ev.tout(); return c.addr.p; });
-      for (const [nom, zm] of [['appel-plat', 14.2], ['appel-relief', 16.6]]) {
-        await p.evaluate(([c, zm]) => window.__map.jumpTo({ center: c, zoom: zm }), [pt, zm]);
-        await p.evaluate(() => new Promise((r) => { window.__map.once('idle', r); setTimeout(r, 20000); }));
-        await p.waitForTimeout(1500);
-        await p.evaluate(() => window.__jeu.ev.tout());
-        await p.waitForTimeout(800);
-        await p.locator('#map').screenshot({ path: `public/apercu/${v}-${nom}.png` });
-        console.log('ok', v, nom, await p.evaluate((pt) => { const m = window.__map, q = m.project(pt);
-          return JSON.stringify({ sous: m.queryRenderedFeatures(q, { layers: ['bati'] }).length, autour: m.queryRenderedFeatures([[q.x - 12, q.y - 12], [q.x + 12, q.y + 12]], { layers: ['bati'] }).length,
-            src: !!m.getSource('bati-appel'), plat: !!m.getLayer('bati-appel-plat'), relief: !!m.getLayer('bati-appel'), data: JSON.stringify(m.getSource('bati-appel') && m.getSource('bati-appel').serialize().data).slice(0, 200), motif: window.__jeu.S.A['118'] && window.__jeu.S.A['118'].motif, poste: window.__jeu.S.poste }); }, pt));
-      }
-    }
     await p.close();
   }
   await b.close();

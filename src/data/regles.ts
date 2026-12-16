@@ -418,6 +418,22 @@ export const CONSIGNES: Record<string, string[]> = {
   excv: "Ne le poursuivez pas.|Notez la plaque et la direction.".split('|'),
   escr: "Ne donnez ni argent ni bijoux.|N'ouvrez pas la porte.|Gardez-le au téléphone si c'est possible.".split('|'),
 };
+/** Consignes propres à un sous-type (motif:précision) : elles remplacent celles du motif. */
+export const CONSIGNES_PREC: Record<string, string[]> = {
+  'anim:Sur un arbre': ["Ne montez pas dans l'arbre pour aller le chercher.", "Éloignez les chiens et les curieux pour ne pas l'effrayer.", "Ne secouez pas l'arbre, il risque de tomber."],
+  'plaie:Fracture': ['Ne bougez pas le membre blessé, calez-le tel quel.', "N'essayez pas de remettre l'os en place.", 'Couvrez la personne pour qu\'elle n\'ait pas froid.'],
+  'plaie:Brûlure': ["Refroidissez la brûlure sous l'eau tiède, pas glacée, pendant 20 minutes.", "Ne mettez ni crème, ni beurre, ni glace dessus."],
+  'plaie:Morsure': ["Lavez la plaie à l'eau et au savon.", "Éloignez-vous de l'animal qui a mordu.", 'Si ça saigne, appuyez dessus avec un linge propre.'],
+  'intox:Alcool': ['Mettez la personne sur le côté, en position latérale de sécurité.', 'Ne la laissez pas seule.', 'Ne lui donnez rien à boire, même pas de café.'],
+  'intox:Drogue': ["Si vous trouvez ce qui a été pris, gardez-le pour l'équipe.", 'Si la personne vomit, tournez-la sur le côté.', 'Restez avec elle et continuez à lui parler.'],
+  'intox:Monoxyde de carbone': ["Sortez tout de suite à l'air libre, laissez la porte ouverte.", "N'allumez rien et ne retournez pas dans le logement.", 'Faites sortir tout le monde, les voisins aussi.'],
+};
+export const CONSIGNES_MOI_PREC: Record<string, string[]> = {
+  'plaie:Fracture': ['Ne bougez pas le membre blessé, calez-le tel quel.', "N'essayez pas de le redresser."],
+  'plaie:Brûlure': ["Passez la brûlure sous l'eau tiède, pas glacée, pendant 20 minutes.", 'Ne mettez ni crème, ni beurre, ni glace dessus.'],
+  'plaie:Morsure': ["Lavez la plaie à l'eau et au savon.", 'Si ça saigne, appuyez dessus avec un linge propre.'],
+  'intox:Monoxyde de carbone': ["Sortez tout de suite à l'air libre.", "Ne retournez pas dans le logement."],
+};
 export const CONSIGNES_DEF = ['Restez où vous êtes, en sécurité.', 'Rappelez-nous si la situation change.'];
 /** Mauvaises consignes, faciles à reconnaître : on en propose deux à côté de la bonne. */
 export const CONSIGNES_FAUSSES: Record<Poste, string[]> = {
