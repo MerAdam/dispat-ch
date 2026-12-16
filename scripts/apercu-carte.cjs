@@ -7,7 +7,7 @@ const VUES = [['avant', [6.1432, 46.1983], 14.4], ['apres', [6.1432, 46.1983], 1
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   for (const v of ['nuit', 'console', 'jour', 'satellite']) {
     const p = await b.newPage({ viewport: { width: 1100, height: 700 } });
-    p.on('pageerror', (e) => console.log('ERR', e.message));
+    p.on('pageerror', (e) => console.log('ERR', e.message)); p.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') console.log('CONSOLE', m.text().slice(0, 200)); });
     await p.addInitScript((v) => localStorage.setItem('dispatch.reglages', JSON.stringify({ carte: v, relief: true })), v);
     await p.goto('http://localhost:4173/');
     await p.waitForFunction(() => window.__map && window.__map.isStyleLoaded(), null, { timeout: 60000 });
@@ -33,7 +33,7 @@ const VUES = [['avant', [6.1432, 46.1983], 14.4], ['apres', [6.1432, 46.1983], 1
         await p.locator('#map').screenshot({ path: `public/apercu/${v}-${nom}.png` });
         console.log('ok', v, nom, await p.evaluate((pt) => { const m = window.__map, q = m.project(pt);
           return JSON.stringify({ sous: m.queryRenderedFeatures(q, { layers: ['bati'] }).length, autour: m.queryRenderedFeatures([[q.x - 12, q.y - 12], [q.x + 12, q.y + 12]], { layers: ['bati'] }).length,
-            rouge: (m.getSource('bati-appel') && m.getSource('bati-appel')._data && m.getSource('bati-appel')._data.features) ? m.getSource('bati-appel')._data.features.length : 'n/a' }); }, pt));
+            src: !!m.getSource('bati-appel'), plat: !!m.getLayer('bati-appel-plat'), relief: !!m.getLayer('bati-appel'), data: JSON.stringify(m.getSource('bati-appel') && m.getSource('bati-appel').serialize().data).slice(0, 200), motif: window.__jeu.S.A['118'] && window.__jeu.S.A['118'].motif, poste: window.__jeu.S.poste }); }, pt));
       }
     }
     await p.close();
