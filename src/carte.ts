@@ -5,6 +5,8 @@ import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import { S, UL, BASES, type Unite } from './jeu';
 import { TY } from './data/regles';
 import type { LngLat } from './data/lieux';
+import { styleCarte } from './style-carte';
+import { REG_CARTE } from './reglages';
 
 let map: maplibregl.Map;
 const CANTON: [LngLat, LngLat] = [[5.95, 46.125], [6.31, 46.37]];
@@ -29,7 +31,7 @@ export function creerCarte(conteneur: HTMLElement) {
   maplibregl.setWorkerUrl(new URL(workerUrl, location.href).href);
   map = new maplibregl.Map({
     container: conteneur,
-    style: 'https://tiles.openfreemap.org/styles/dark',
+    style: styleCarte(REG_CARTE.variante, REG_CARTE.relief),
     bounds: CANTON,
     fitBoundsOptions: { padding: 20 },
     maxBounds: [[5.6, 45.95], [6.7, 46.55]],
@@ -38,10 +40,12 @@ export function creerCarte(conteneur: HTMLElement) {
     pitchWithRotate: false,
   });
   map.touchZoomRotate.disableRotation();
+  (window as unknown as { __map: maplibregl.Map }).__map = map;
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
   const zoomCls = () => conteneur.classList.toggle('proche', map.getZoom() >= 12.5);
   map.on('zoom', zoomCls); zoomCls();
-  map.on('load', limiteCanton);
+  // Après chaque changement de style (réglages), on redessine la limite du canton
+  map.on('style.load', limiteCanton);
   // Si le joueur déplace la carte, on arrête de suivre le véhicule
   map.on('dragstart', () => { if (S.suivi) { S.suivi = null; surArretSuivi(); } });
 
@@ -60,10 +64,14 @@ function marqueUnite(u: (typeof UL)[number]) {
 
 /** Limite du canton, en pointillés. */
 function limiteCanton() {
+  if (map.getSource('canton')) return;
   map.addSource('canton', { type: 'geojson', data: import.meta.env.BASE_URL + 'data/canton.json' });
   map.addLayer({ id: 'canton-halo', type: 'line', source: 'canton', paint: { 'line-color': '#e9eef2', 'line-opacity': 0.12, 'line-width': 7 } });
   map.addLayer({ id: 'canton', type: 'line', source: 'canton', paint: { 'line-color': '#c9d4de', 'line-width': 2, 'line-dasharray': [3, 2] } });
 }
+
+/** Applique le fond de carte choisi dans les réglages. */
+export function majStyleCarte() { if (map) map.setStyle(styleCarte(REG_CARTE.variante, REG_CARTE.relief)); }
 
 export function centrerSur(p: LngLat) { map.flyTo({ center: p, zoom: Math.max(map.getZoom(), 14), speed: 1.6 }); }
 export function vueCanton(gauche = 20) { map.resize(); map.fitBounds(CANTON, { padding: { top: 30, bottom: 30, right: 30, left: gauche } }); }

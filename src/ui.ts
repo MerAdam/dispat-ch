@@ -6,12 +6,12 @@ import {
   encaisser, demanderIndice, questionsDispo, propice, agir, missing, besoin, aviser, aPrevenir, couverts, libre, libreDans, annulerMoyen, mettreEnAttente, acheter, ACHATS, ev, rattacher, intersProches, appelerPartenaire, rappelerAppelant, annulerMission, repondrePartenaire, finLigne, etapeLigne, type Ligne2, type Inter, type Appel, type Demande,
 } from './jeu';
 import { LIGNE, DEMANDES_PART, CENTRALE } from './data/regles';
-import { centrerSur, dessinerMarques, vueCanton, suivre, onArretSuivi } from './carte';
+import { centrerSur, dessinerMarques, vueCanton, suivre, onArretSuivi, majStyleCarte } from './carte';
 import { dire, initSon, couperVoix } from './son';
 import { PIPER, chargerPiper } from './piper';
 import { noter } from './data/notes';
 import { jouerSon, CHOIX_SONS, tonaliteAttente } from './sons';
-import { appliquerReglages, brancherReglages, reglagesSonsHTML, reglagesVoixHTML } from './reglages';
+import { appliquerReglages, brancherReglages, reglagesSonsHTML, reglagesVoixHTML, reglagesCarteHTML, onCarte } from './reglages';
 import { ICONES } from './icones';
 import { SAVE, PERMANENTS, acheterPermanent } from './sauvegarde';
 import { COMPTE, connecter, connecterAvec, deconnecter, FOURNISSEURS } from './compte';
@@ -484,11 +484,11 @@ export function brancherUI() {
   // Réglages : fenêtre au centre, le jeu se met en pause tant qu'elle est ouverte
   appliquerReglages();
   const regl = $('#regl'); let pauseAvant = false;
-  brancherReglages(regl);
+  brancherReglages(regl); onCarte(majStyleCarte);
   const fermerReglages = () => { if (!regl.classList.contains('on')) return; regl.classList.remove('on'); if (S.run) mettrePause(pauseAvant); };
   $('#reglb').onclick = () => {
     if (regl.classList.contains('on')) { fermerReglages(); return; }
-    $('#rsons').innerHTML = reglagesSonsHTML(); $('#rvoix').innerHTML = reglagesVoixHTML(); boutonVoix();
+    $('#rsons').innerHTML = reglagesSonsHTML(); $('#rcarte').innerHTML = reglagesCarteHTML(); $('#rvoix').innerHTML = reglagesVoixHTML(); boutonVoix();
     pauseAvant = S.pause; if (S.run) mettrePause(true); regl.classList.add('on');
   };
   $('#reglx').onclick = fermerReglages;

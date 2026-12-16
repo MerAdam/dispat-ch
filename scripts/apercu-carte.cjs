@@ -1,0 +1,25 @@
+// Captures des fonds de carte (variantes du style dispatCH), pour comparer sans ouvrir le jeu.
+const { chromium } = require('playwright');
+const fs = require('fs');
+const VUES = [['ville', [6.1432, 46.1983], 16.3], ['quartier', [6.1395, 46.2005], 14.6], ['canton', [6.14, 46.22], 11]];
+(async () => {
+  fs.mkdirSync('public/apercu', { recursive: true });
+  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  for (const v of ['nuit', 'console', 'jour']) {
+    const p = await b.newPage({ viewport: { width: 1100, height: 700 } });
+    p.on('pageerror', (e) => console.log('ERR', e.message));
+    await p.addInitScript((v) => localStorage.setItem('dispatch.reglages', JSON.stringify({ carte: v, relief: true })), v);
+    await p.goto('http://localhost:4173/');
+    await p.waitForFunction(() => window.__map && window.__map.isStyleLoaded(), null, { timeout: 60000 });
+    await p.click('[data-poste="118"]'); await p.click('#start');
+    for (const [nom, c, zm] of VUES) {
+      await p.evaluate(([c, zm]) => window.__map.jumpTo({ center: c, zoom: zm }), [c, zm]);
+      await p.evaluate(() => new Promise((r) => { window.__map.once('idle', r); setTimeout(r, 20000); }));
+      await p.waitForTimeout(800);
+      await p.locator('#map').screenshot({ path: `public/apercu/${v}-${nom}.png` });
+      console.log('ok', v, nom);
+    }
+    await p.close();
+  }
+  await b.close();
+})();

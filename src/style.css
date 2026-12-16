@@ -421,3 +421,9 @@ body.enmenu #meteo{display:none}
 #regl select{background:#0d1419;color:inherit;border:1px solid var(--ln);border-radius:6px;padding:5px 6px;font:inherit;font-size:13px}
 #regl select:disabled{opacity:.45}
 #regl .mute{font-size:12px;margin-top:16px}
+#regl .rvar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+#regl .rvar label{display:flex;flex-direction:column;gap:3px;border:1px solid var(--ln);border-radius:8px;padding:8px 10px;cursor:pointer;background:#0d1419}
+#regl .rvar label.on{border-color:var(--acc);background:#1b2731}
+#regl .rvar input{position:absolute;opacity:0;pointer-events:none}
+#regl .rvar b{font-size:15px}
+#regl .rvar small{font-size:12px;color:var(--mu);line-height:1.3}

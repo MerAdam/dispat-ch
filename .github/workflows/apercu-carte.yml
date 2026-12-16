@@ -1,0 +1,37 @@
+name: Aperçu carte
+
+# Photographie les variantes du fond de carte dans un vrai navigateur (le conteneur de Claude n'a pas accès aux tuiles).
+on:
+  push:
+    paths:
+      - src/style-carte.ts
+      - scripts/apercu-carte.cjs
+      - .github/workflows/apercu-carte.yml
+
+permissions:
+  contents: write
+
+jobs:
+  apercu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci && npm run build
+      - run: npm i --no-save playwright && npx playwright install --with-deps chromium
+      - name: Captures
+        run: |
+          npx vite preview --port 4173 &
+          sleep 3
+          node scripts/apercu-carte.cjs
+      - name: Enregistrer
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add public/apercu
+          git commit -m "Aperçu des fonds de carte" || exit 0
+          git pull --no-rebase -q origin ${GITHUB_REF_NAME}
+          git push
