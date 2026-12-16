@@ -88,7 +88,7 @@ export function styleCarte(v: Variante, relief: boolean): StyleSpecification {
       paint: { ...halo, 'text-color': c.texteRue } },
     { id: 'numeros', type: 'symbol', source: 'omt', 'source-layer': 'housenumber', minzoom: 17,
       layout: { 'text-field': ['get', 'housenumber'], 'text-font': F_R, 'text-size': 10 }, paint: { ...halo, 'text-color': c.numero } },
-    { id: 'noms-eau', type: 'symbol', source: 'omt', 'source-layer': 'water_name', filter: cls('lake', 'river', 'sea', 'ocean'), layout: { 'text-field': ['get', 'name'], 'text-font': F_R, 'text-size': 12, 'text-letter-spacing': 0.2 }, paint: { ...halo, 'text-color': c.eauTexte } },
+    { id: 'noms-eau', type: 'symbol', source: 'omt', 'source-layer': 'water_name', filter: ['all', cls('lake', 'river', 'sea', 'ocean'), ['!', ['in', 'Fontaine', ['coalesce', ['get', 'name'], '']]]], layout: { 'text-field': ['get', 'name'], 'text-font': F_R, 'text-size': 12, 'text-letter-spacing': 0.2 }, paint: { ...halo, 'text-color': c.eauTexte } },
     { id: 'quartiers', type: 'symbol', source: 'omt', 'source-layer': 'place', minzoom: 12.5, filter: cls('suburb', 'neighbourhood', 'quarter', 'hamlet'),
       layout: { 'text-field': ['get', 'name'], 'text-font': F_R, 'text-size': 11, 'text-transform': 'uppercase', 'text-letter-spacing': 0.12 }, paint: { ...halo, 'text-color': c.texteRue } },
     { id: 'localites', type: 'symbol', source: 'omt', 'source-layer': 'place', filter: cls('city', 'town', 'village'),
