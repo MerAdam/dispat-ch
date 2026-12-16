@@ -557,7 +557,7 @@ export function showIntro() {
   const flotte = UL.filter((u) => u.po === p).length;
   const nbBases = new Set(UL.filter((u) => u.po === p).map((u) => u.b)).size;
   ov.innerHTML = `<div class="mpanel" style="--pc:${COUL[p]}">
-    <div class="mtete"><span class="logo">dispat<i>CH</i></span><span class="mbank"><b>${SAVE.banque.toLocaleString('fr-CH')}</b> pts en banque</span></div>
+    <div class="mtete"><img class="logo" src="./logo.png" alt="dispatCH" width="116" height="40"><span class="mbank"><b>${SAVE.banque.toLocaleString('fr-CH')}</b> pts en banque</span></div>
     ${compteHTML()}
     <div class="mpostes" role="group" aria-label="Poste">${POSTES.map((q) => `<button data-poste="${q}" class="${q === p ? 'on' : ''}" style="--c:${COUL[q]}" aria-pressed="${q === p}"><b>${q}</b><span>${SOUS[q][0]}</span></button>`).join('')}</div>
     <div class="mopts">

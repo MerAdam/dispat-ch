@@ -430,3 +430,7 @@ body.enmenu #meteo{display:none}
 /* Points d'appel en rouge à tous les postes */
 .im b,.im .pulse{background:#e5392e!important}
 .pin{border-color:#e5392e}.pin::before,.pin::after{background:#e5392e}
+/* Logo de Pablo (16.12) */
+.brand{display:flex;align-items:center}
+.brand .logoimg{height:32px;width:auto;display:block}
+.mtete img.logo{height:40px;width:auto;display:block}

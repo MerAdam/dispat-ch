@@ -5,12 +5,21 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>dispatCH, centrale d'appels d'urgence à Genève</title>
 <meta name="description" content="Jeu gratuit de simulation de centrale d'appels d'urgence sur la vraie carte du canton de Genève : pompiers 118, sanitaire 144, police 117.">
+<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="./favicon-64.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="dispatCH, centrale d'appels d'urgence à Genève">
+<meta property="og:description" content="Jeu gratuit : prends les appels du 118, du 144 ou du 117 sur la vraie carte du canton de Genève.">
+<meta property="og:image" content="https://meradam.github.io/dispat-ch/vignette.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0d161a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body class="p118">
 <header id="top">
-  <div class="gauche"><div class="brand"><b>dispat<i>CH</i></b><span>version de développement</span></div>
+  <div class="gauche"><div class="brand"><img class="logoimg" src="./logo.png" alt="dispatCH" width="93" height="32"><span>version de développement</span></div>
   <nav id="tabs" aria-label="Postes"></nav><span id="amb"></span></div>
   <span id="meteo"></span>
   <div class="hud">
@@ -45,7 +54,7 @@
   <section id="radiow"><div id="grip" title="Glisser pour agrandir ou réduire la radio (double-clic : taille normale)"></div><h2>Radio</h2><div id="radio"></div></section>
   <aside id="right"><h2>Moyens</h2><div id="res"></div></aside>
 </main>
-<div id="ov" class="on"><div class="card"><h1>dispat<i>CH</i></h1><p id="load">Chargement de la carte et des adresses de Genève…</p></div></div>
+<div id="ov" class="on"><div class="card"><h1><img src="./logo.png" alt="dispatCH" style="height:48px;width:auto;display:block;margin:0 auto"></h1><p id="load">Chargement de la carte et des adresses de Genève…</p></div></div>
 <script type="module" src="/src/main.ts"></script>
 </body>
 </html>
