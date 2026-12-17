@@ -525,3 +525,6 @@ body.enmenu #cartew{display:none}
 #regl .rbwl{display:grid;grid-template-columns:1fr 210px 34px 34px;align-items:center;gap:8px}
 #regl .rbwl .rchk svg{width:18px;height:18px;flex-shrink:0}
 #regl .rbwl .mini{display:inline-flex;align-items:center;justify-content:center;padding:0;min-height:30px}
+/* Appels stoppés : fond ambre foncé, bordure jaune, combiné blanc barré de rouge */
+#stopap.on{background:#6b5a30;border:2px solid #f2bd55;color:#fff;padding:0 6px}
+#stopap.on:hover{border-color:#ffd77a;background:#7a6738}
