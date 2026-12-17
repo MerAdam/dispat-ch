@@ -7,6 +7,7 @@ import { S, step, installerBases, tickAppel, tickLigne } from './jeu';
 import { creerCarte, dessinerUnites } from './carte';
 import { initCompte } from './compte';
 import * as piper from './piper';
+import { brancherMusique, tickMusique, etatMusique } from './musique';
 import { brancherUI, renderAll, hud, showIntro } from './ui';
 
 async function demarrer() {
@@ -20,8 +21,10 @@ async function demarrer() {
   // Accès de test depuis la console du navigateur
   (window as unknown as { __jeu: typeof jeu }).__jeu = jeu;
   (window as unknown as { __piper: typeof piper }).__piper = piper;
+  (window as unknown as { __musique: typeof etatMusique }).__musique = etatMusique;
   creerCarte(document.querySelector('#map') as HTMLElement);
   brancherUI();
+  brancherMusique();
   renderAll();
   showIntro();
   // Comptes joueurs : on réaffiche le menu quand la connexion change
@@ -32,6 +35,8 @@ async function demarrer() {
   const loop = (t: number) => {
     const dt = Math.min(0.25, (t - last) / 1000); last = t;
     if (S.run && !S.pause) { S.now += dt * S.sp; S.real += dt; step(); tickAppel(dt); tickLigne(); }
+    // Radio musicale : volume réduit tant qu'un appel (urgence ou partenaire) est en ligne
+    tickMusique(dt, S.run && (Object.values(S.A).some(Boolean) || !!S.ligne));
     dessinerUnites();
     mapw.classList.toggle('enpause', S.run && S.pause && !document.body.classList.contains('enmenu') && !ov.classList.contains('on'));
     acc += dt; if (acc > 0.3) { acc = 0; hud(); }
