@@ -6,13 +6,15 @@ import {
   encaisser, demanderIndice, questionsDispo, propice, agir, missing, besoin, aviser, aPrevenir, couverts, libre, libreDans, annulerMoyen, mettreEnAttente, acheter, ACHATS, ev, rattacher, intersProches, changerMotif, ecartEngagement, adapterEngagement, moyensPartis, PEN_MOTIF, appelerPartenaire, rappelerAppelant, annulerMission, repondrePartenaire, finLigne, etapeLigne, tpgTiers, type Ligne2, type Inter, type Bilan, type Ligne, type Appel, type Demande,
 } from './jeu';
 import { LIGNE, DEMANDES_PART, CENTRALE, VERS } from './data/regles';
-import { centrerSur, dessinerMarques, vueCanton, suivre, onArretSuivi, majStyleCarte, onClicInter } from './carte';
+import { promenade, centrerSur, dessinerMarques, vueCanton, suivre, onArretSuivi, majStyleCarte, onClicInter } from './carte';
 import { dire, initSon, couperVoix } from './son';
 import { PIPER, chargerPiper } from './piper';
 import { noter } from './data/notes';
 import { jouerSon, CHOIX_SONS, tonaliteAttente } from './sons';
 import { actionDe, annulerSaisie, brancherReglagesRaccourcis, nomTouche, reglagesRaccourcisHTML } from './raccourcis';
-import { icoAppels, reglagesBarreHTML, brancherReglagesBarre } from './barre';
+import { icoAppels, reglagesBarreHTML, brancherReglagesBarre, ICO } from './barre';
+import { basculerPanneau, fermerPanneau, infoMusique, surMusique } from './musique';
+import { MENUS, VERSION_MENU, ETAT_MENU, type CtxMenu } from './menus';
 import { appliquerReglages, brancherReglages, reglagesSonsHTML, reglagesVoixHTML, reglagesCarteHTML, onCarte } from './reglages';
 import { ICONES } from './icones';
 import { SAVE, PERMANENTS, acheterPermanent } from './sauvegarde';
@@ -622,6 +624,53 @@ let choixPoste: Poste = (localStorage.getItem('dispatch.poste') as Poste) || '11
 const SOUS: Record<Poste, [string, string]> = { '118': ['Pompiers', 'Feu, sauvetage, technique'], '144': ['Ambulances', 'Urgences sanitaires'], '117': ['Police', 'Sécurité, circulation'] };
 const COUL: Record<Poste, string> = { '118': '#e5392e', '144': '#f2c230', '117': '#4a8ef5' };
 const pts = (n: number) => n.toLocaleString('fr-CH') + ' pts';
+/** Après un nouveau rendu du menu, remet le focus clavier sur le bouton équivalent. */
+function refocus(b: HTMLElement) {
+  const sel = (['poste', 'diff', 'onglet', 'perm'] as const).map((k) => b.dataset[k] != null ? `[data-${k}="${b.dataset[k]}"]` : '').find(Boolean)
+    || (b.dataset.ch ? `[data-ch="${b.dataset.ch}"][data-v="${b.dataset.v}"]` : '');
+  if (sel) $('#ov').querySelector<HTMLElement>(sel)?.focus();
+}
+/** Bouton de la radio musicale dans le menu : on peut l'allumer avant de prendre le service. */
+function boutonRadio(cls = 'mradio') {
+  const m = infoMusique();
+  return `<button class="${cls}${m.joue ? ' on' : ''}" data-mradio title="${m.joue ? 'Radio : ' + esc(m.station) : 'Radio musicale'}" aria-label="Radio musicale">${ICO.radio}<span>${m.joue ? esc(m.station) : 'Radio'}</span></button>`;
+}
+// Le bouton suit l'état de la radio (allumée, station) sans redessiner le menu
+surMusique(() => {
+  const m = infoMusique();
+  document.querySelectorAll<HTMLElement>('#ov [data-mradio]').forEach((b) => {
+    b.classList.toggle('on', m.joue); b.title = m.joue ? 'Radio : ' + m.station : 'Radio musicale';
+    const s = b.querySelector('span'); if (s) s.textContent = m.joue ? m.station : 'Radio';
+  });
+});
+/** Raccourcis du menu (variantes) : flèches gauche/droite pour le poste, Entrée pour commencer. */
+function brancherClavierMenu() {
+  document.addEventListener('keydown', (e) => {
+    if (!VERSION_MENU || !document.body.classList.contains('enmenu') || e.ctrlKey || e.metaKey || e.altKey) return;
+    const t = e.target as HTMLElement;
+    if (t.closest('input,textarea,select,[contenteditable],#musw,#regl')) return;
+    if (e.key === 'Escape' && ETAT_MENU.tiroir) { ETAT_MENU.tiroir = ''; showIntro(); return; }
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      const i = POSTES.indexOf(choixPoste), n = POSTES[(i + (e.key === 'ArrowRight' ? 1 : -1) + POSTES.length) % POSTES.length];
+      choixPoste = n; localStorage.setItem('dispatch.poste', n); e.preventDefault(); showIntro();
+    }
+    if (e.key === 'Enter' && (t === document.body || t.id === 'ov')) { e.preventDefault(); $('#start')?.click(); }
+  });
+}
+/** Morceaux du menu pour les variantes (src/menus.ts). */
+function ctxMenu(p: Poste, flotte: number, nbBases: number): CtxMenu {
+  const flottes = Object.fromEntries(POSTES.map((q) => [q, q === p ? flotte : UL.filter((u) => u.po === q).length])) as Record<Poste, number>;
+  return {
+    p, postes: POSTES, coul: COUL, sous: SOUS, centrale: CENTRALE, flottes, nbBases,
+    banque: SAVE.banque.toLocaleString('fr-CH'), adresses: G.adresses.length.toLocaleString('fr-CH'), compte: compteHTML(),
+    heure: choix.heure, selHeure: `<select id="mheure" aria-label="Début du service">${Array.from({ length: 24 }, (_, h) => `<option value="${h}" ${h === choix.heure ? 'selected' : ''}>${String(h).padStart(2, '0')}:00</option>`).join('')}</select>`,
+    meteos: METEOS, meteo: choix.meteo, evts: EVENEMENTS, evt: choix.evt, diffs: DIFFICULTES, diff: choix.diff,
+    perm: PERMANENTS[p].map(([t, prix, max]) => { const n = SAVE.moyens[p][t] || 0, plein = n >= max; return { t, nom: TY[t][0], n, max, prix: pts(prix), plein, pauvre: !plein && SAVE.banque < prix }; }),
+    aide: AIDE, credits: CREDITS, radio: boutonRadio,
+  };
+}
+const AIDE = `<ol><li>Décroche : la fenêtre d'appel s'ouvre. Pose les questions, elles s'enchaînent selon les réponses.</li><li>Tape la rue et le numéro (par exemple « lausanne 45 ») et choisis l'adresse.</li><li>Tape un mot pour trouver le motif : le départ-type s'affiche, ajuste les moyens.</li><li>Engage le départ, dis à l'appelant que les secours arrivent, puis raccroche. Un appelant paniqué doit d'abord être calmé.</li><li>« Fin de service » verse tes points à la banque. Pour changer de poste, reviens à ce menu.</li></ol>`;
+const CREDITS = `<p class="mcred">Version de développement. Carte et adresses réelles (OpenStreetMap). Moyens et procédures simplifiés et en partie fictifs, sans lien avec les services officiels.</p><p class="mcred"><a href="motifs/" target="_blank" rel="noopener">Voir tous les motifs et les appels du jeu</a> · <a href="site1.html">Page du projet</a></p>`;
 /** Menu de démarrage : panneau flottant sur la carte de Genève (poste, banque, moyens permanents). */
 export function showIntro() {
   const ov = $('#ov'), p = choixPoste;
@@ -629,11 +678,20 @@ export function showIntro() {
   S.poste = p; renderAll();
   const premier = !document.body.classList.contains('enmenu');
   document.body.classList.add('enmenu');
-  if (premier) requestAnimationFrame(() => vueCanton(Math.min(560, window.innerWidth * 0.45)));
+  document.body.classList.toggle('menuv', !!VERSION_MENU);
+  if (premier) requestAnimationFrame(() => {
+    if (VERSION_MENU === '3') promenade(true);
+    else vueCanton(VERSION_MENU === '2' ? 20 : Math.min(VERSION_MENU === '1' ? 620 : 560, window.innerWidth * 0.45));
+  });
+  if (premier) brancherClavierMenu();
   const flotte = UL.filter((u) => u.po === p).length;
   const nbBases = new Set(UL.filter((u) => u.po === p).map((u) => u.b)).size;
-  ov.innerHTML = `<div class="mpanel" style="--pc:${COUL[p]}">
-    <div class="mtete"><img class="logo" src="./logo.svg" alt="dispatCH" width="116" height="40"><span class="mbank"><b>${SAVE.banque.toLocaleString('fr-CH')}</b> pts en banque</span></div>
+  // Les zones qui défilent gardent leur position quand le menu se redessine
+  const DEFILE = '.mpanel, .m1corps, .m2body, .m2pop, .m3fiche, .m3tiroir';
+  const defile = [...ov.querySelectorAll<HTMLElement>(DEFILE)].map((e) => [e.className.split(' ')[0], e.scrollTop] as const);
+  if (VERSION_MENU) ov.innerHTML = MENUS[VERSION_MENU](ctxMenu(p, flotte, nbBases));
+  else ov.innerHTML = `<div class="mpanel" style="--pc:${COUL[p]}">
+    <div class="mtete"><img class="logo" src="./logo.svg" alt="dispatCH" width="116" height="40"><span class="mtd">${boutonRadio('mradio')}<span class="mbank"><b>${SAVE.banque.toLocaleString('fr-CH')}</b> pts en banque</span></span></div>
     ${compteHTML()}
     <div class="mpostes" role="group" aria-label="Poste">${POSTES.map((q) => `<button data-poste="${q}" class="${q === p ? 'on' : ''}" style="--c:${COUL[q]}" aria-pressed="${q === p}"><b>${q}</b><span>${SOUS[q][0]}</span></button>`).join('')}</div>
     <div class="mopts">
@@ -655,15 +713,25 @@ export function showIntro() {
     <button class="mgo" id="start">Prendre le service au ${p}</button>
   </div>
   <div class="mchips"><span>Genève · ${G.adresses.length.toLocaleString('fr-CH')} adresses</span><span>${nbBases} bases · poste ${p}</span></div>`;
-  ov.className = 'on menu';
-  ov.querySelectorAll<HTMLElement>('[data-poste]').forEach((b) => (b.onclick = () => { choixPoste = b.dataset.poste as Poste; localStorage.setItem('dispatch.poste', choixPoste); showIntro(); }));
-  ov.querySelectorAll<HTMLElement>('[data-diff]').forEach((b) => (b.onclick = () => { choix.diff = b.dataset.diff!; localStorage.setItem('dispatch.choix', JSON.stringify(choix)); showIntro(); }));
-  for (const [id, k] of [['#mheure', 'heure'], ['#mmeteo', 'meteo'], ['#mevt', 'evt']] as const)
-    $<HTMLSelectElement>(id).onchange = (e) => { const v = (e.target as HTMLSelectElement).value; (choix as Record<string, string | number>)[k] = k === 'heure' ? +v : v; localStorage.setItem('dispatch.choix', JSON.stringify(choix)); };
+  ov.className = 'on menu' + (VERSION_MENU ? ' menu' + VERSION_MENU : '');
+  for (const [c, y] of defile) { const e = ov.querySelector<HTMLElement>('.' + c); if (e) e.scrollTop = y; }
+  ov.querySelectorAll<HTMLElement>('[data-poste]').forEach((b) => (b.onclick = () => { choixPoste = b.dataset.poste as Poste; localStorage.setItem('dispatch.poste', choixPoste); showIntro(); refocus(b); }));
+  ov.querySelectorAll<HTMLElement>('[data-diff]').forEach((b) => (b.onclick = () => { choix.diff = b.dataset.diff!; localStorage.setItem('dispatch.choix', JSON.stringify(choix)); showIntro(); refocus(b); }));
+  for (const [id, k] of [['#mheure', 'heure'], ['#mmeteo', 'meteo'], ['#mevt', 'evt']] as const) {
+    const sel = document.querySelector<HTMLSelectElement>(id); if (!sel) continue;
+    sel.onchange = (e) => { const v = (e.target as HTMLSelectElement).value; (choix as Record<string, string | number>)[k] = k === 'heure' ? +v : v; localStorage.setItem('dispatch.choix', JSON.stringify(choix)); if (VERSION_MENU) showIntro(); };
+  }
+  // Variantes du menu : choix en boutons (météo, événement), onglets et tiroirs
+  ov.querySelectorAll<HTMLElement>('[data-ch]').forEach((b) => (b.onclick = () => { (choix as Record<string, string | number>)[b.dataset.ch!] = b.dataset.v!; localStorage.setItem('dispatch.choix', JSON.stringify(choix)); showIntro(); refocus(b); }));
+  ov.querySelectorAll<HTMLElement>('[data-onglet]').forEach((b) => (b.onclick = () => { ETAT_MENU.onglet = b.dataset.onglet!; showIntro(); refocus(b); }));
+  ov.querySelectorAll<HTMLElement>('[data-tiroir]').forEach((b) => (b.onclick = () => { const avant = ETAT_MENU.tiroir; ETAT_MENU.tiroir = b.dataset.tiroir!; showIntro(); if (ETAT_MENU.tiroir) ov.querySelector<HTMLElement>('.m3tiroir button, .m2pop button')?.focus(); else ov.querySelector<HTMLElement>(`[data-tiroir="${avant}"]`)?.focus(); }));
+  ov.querySelectorAll<HTMLElement>('[data-mradio]').forEach((b) => (b.onclick = () => basculerPanneau(b)));
   brancherCompte();
   ov.querySelectorAll<HTMLElement>('[data-perm]').forEach((b) => (b.onclick = () => { if (acheterPermanent(p, b.dataset.perm!)) showIntro(); }));
   $('#start').onclick = () => {
     initSon(); ov.className = ''; document.body.classList.remove('enmenu');
+    // La radio continue ; son panneau se refermera, le bouton du menu disparaît
+    fermerPanneau(); promenade(false);
     if (S.voice) chargerPiper(boutonVoix);
     demarrer(p, choix); requestAnimationFrame(() => vueCanton());
     window.addEventListener('pagehide', () => encaisser());

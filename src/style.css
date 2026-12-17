@@ -463,7 +463,6 @@ body.enmenu #meteo{display:none}
 #musb.on{border-color:var(--ok);color:var(--ok)}
 #musw{position:fixed;top:70px;right:16px;z-index:15;width:300px;display:none;flex-direction:column;gap:8px;background:var(--pn);border:1px solid var(--ln);border-radius:12px;box-shadow:0 12px 40px #000a;padding:10px 12px 12px}
 #musw.on{display:flex}
-body.enmenu #musw{display:none}
 #musw header{display:flex;align-items:center;justify-content:space-between}
 #musw header b{font:700 17px "Barlow Condensed",sans-serif;letter-spacing:.03em}
 #musw select{width:100%;background:var(--pn2);border:1px solid var(--ln);border-radius:8px;padding:6px 8px}
@@ -551,3 +550,6 @@ dd .prec{margin:6px 0 0}
 #regl .kbd{min-height:32px;padding:3px 10px;font:600 14px/1 ui-monospace,Consolas,monospace;background:#0d1419;border-bottom-width:3px}
 #regl .kbd.attend{border-color:var(--acc);color:var(--acc);font-family:inherit;font-weight:500;animation:hl 1.4s infinite}
 #regl #rkmsg:empty{display:none}
+/* Bouton de la radio musicale dans le menu de démarrage */
+.mtd{display:flex;align-items:center;gap:10px}
+.mradio{display:flex;align-items:center;gap:6px;min-height:36px;padding:0 10px;border-radius:999px;font-size:14px;font-weight:600}

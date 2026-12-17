@@ -159,3 +159,36 @@ export function dessinerMarques() {
   } else if (pin) { pin.remove(); pin = null; }
   for (const b of baseMk) b.e.classList.toggle('dim', b.po !== S.poste);
 }
+
+/* Promenade lente au-dessus de Genève derrière le menu (variante 3) : la caméra glisse d'un lieu à l'autre. */
+const LIEUX_PROMENADE: [number, number, number, number][] = [
+  // [longitude, latitude, zoom, orientation]
+  [6.1557, 46.2073, 14.6, -20], // la rade et le Jet d'eau
+  [6.1424, 46.2102, 15.2, 25], // gare Cornavin
+  [6.1480, 46.2010, 15.6, 70], // Vieille-Ville
+  [6.1405, 46.1980, 15.0, 120], // Plainpalais
+  [6.1395, 46.1830, 15.2, 160], // Carouge
+  [6.1090, 46.2370, 14.2, 210], // aéroport
+  [6.1210, 46.2210, 14.6, 260], // Servette, Charmilles
+];
+let promene = false, etapePromenade = 0;
+function pasPromenade() {
+  if (!promene || !map) return;
+  const [lng, lat, zoom, bearing] = LIEUX_PROMENADE[etapePromenade++ % LIEUX_PROMENADE.length];
+  map.easeTo({ center: [lng, lat], zoom, bearing, pitch: 55, duration: 22000, easing: (t) => t });
+  map.once('moveend', () => { if (promene) setTimeout(pasPromenade, 50); });
+}
+export function promenade(on: boolean) {
+  if (!map) return;
+  if (!on) { promene = false; map.stop(); map.jumpTo({ bearing: 0, pitch: 0 }); return; }
+  if (promene) return;
+  promene = true;
+  {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { promene = false; map.jumpTo({ center: [6.1500, 46.2040], zoom: 13.6, pitch: 45, bearing: -15 }); return; }
+    const [lng, lat, zoom, bearing] = LIEUX_PROMENADE[LIEUX_PROMENADE.length - 1];
+    map.jumpTo({ center: [lng, lat], zoom: zoom - 0.6, bearing: bearing - 360, pitch: 50 });
+    etapePromenade = 0; pasPromenade();
+    // Si le joueur prend la carte en main, la promenade s'arrête
+    map.once('dragstart', () => { promene = false; });
+  }
+}

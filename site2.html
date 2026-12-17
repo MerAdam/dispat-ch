@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>dispatCH · le jeu de centrale d'appels d'urgence à Genève</title>
+<meta name="description" content="Jeu gratuit dans le navigateur : décroche les appels du 118, du 144 ou du 117 et envoie les secours sur la vraie carte du canton de Genève.">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="dispatCH · le jeu de centrale d'appels d'urgence à Genève">
+<meta property="og:description" content="Décroche, localise, engage : prends les appels du 118, du 144 ou du 117 sur la vraie carte de Genève. Gratuit, dans le navigateur.">
+<meta property="og:image" content="https://meradam.github.io/dispat-ch/vignette.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f3efe6">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/src/site2.css">
+</head>
+<body data-carte="jour">
+<a class="saut" href="#appel-type">Aller au contenu</a>
+<div class="bandes" aria-hidden="true"><i style="background:#e5392e"></i><i style="background:#f2c230"></i><i style="background:#4a8ef5"></i></div>
+<header id="nav">
+  <a href="#haut" aria-label="dispatCH, haut de la page"><img src="./logo-sombre.svg" alt="dispatCH" width="116" height="40"></a>
+  <nav aria-label="Sections"><a href="#appel-type">Un appel</a><a href="#postes">Les postes</a><a href="#contenu">Dans le jeu</a><a href="#faq">Questions</a></nav>
+  <a class="bnoir petit" href="./home1.html">Jouer</a>
+</header>
+
+<section class="hero" id="haut">
+  <div class="htexte">
+    <p class="kicker">Jeu gratuit · Genève · 118 · 144 · 117</p>
+    <h1>Genève compte <em>sur toi</em> au bout du fil.</h1>
+    <p class="hlead">dispatCH te met aux commandes d'une centrale d'appels d'urgence. Tu décroches, tu poses les questions, tu trouves l'adresse sur la vraie carte du canton et tu envoies les secours. Le reste dépend de toi.</p>
+    <div class="hboutons">
+      <a class="bnoir" href="./home1.html">Jouer gratuitement<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <span class="hnote">Dans le navigateur, sur ordinateur.<br>Rien à installer, aucune pub.</span>
+    </div>
+  </div>
+  <div class="fenetre" aria-hidden="true">
+    <div class="fbarre"><i></i><i></i><i></i><span>dispatCH · Genève</span></div>
+    <div class="fcorps"><div id="carte"></div><div id="appel" class="appel"></div></div>
+  </div>
+</section>
+
+<section class="defile" aria-label="En chiffres">
+  <div class="dpiste">
+    <span><b data-compte="48240">48 240</b> adresses</span><span><b>45</b> communes</span><span><b>51</b> motifs d'appel</span><span><b>3</b> centrales</span><span><b>6</b> météos</span><span><b>3</b> gros événements</span><span><b>0</b> franc</span>
+  </div>
+</section>
+
+<main>
+<section class="bloc" id="appel-type">
+  <div class="titre2"><span class="num">01</span><h2>Anatomie d'un appel</h2></div>
+  <p class="lead">Un feu d'appartement à Plainpalais, vu depuis ton poste. Tout se joue dans la première minute.</p>
+  <ol class="ligne">
+    <li class="anim"><time>00:00</time><b>Ça sonne</b><span>Tu décroches : « Urgence pompiers, j'écoute. » L'appelant crie qu'il y a de la fumée.</span></li>
+    <li class="anim"><time>00:12</time><b>L'adresse</b><span>« Carouge 52 » : tu la tapes, la carte la trouve parmi les 48 000 du canton.</span></li>
+    <li class="anim"><time>00:30</time><b>Les questions</b><span>Quelqu'un à l'intérieur ? Quel étage ? Chaque réponse ouvre la suivante.</span></li>
+    <li class="anim"><time>00:45</time><b>Le départ</b><span>Motif « Feu d'appartement » : deux tonnes-pompes, une échelle, les premiers secours.</span></li>
+    <li class="anim"><time>01:10</time><b>Les partenaires</b><span>Un blessé ? Préviens le 144. Le tram est bloqué ? Appelle la régulation des TPG.</span></li>
+    <li class="anim"><time>fin</time><b>Le bilan</b><span>Ce que tu as bien fait, ce qui manquait, et les points qui vont à ta banque.</span></li>
+  </ol>
+</section>
+
+<section class="bloc" id="postes">
+  <div class="titre2"><span class="num">02</span><h2>Trois postes, trois métiers</h2></div>
+  <div class="onglets" data-onglets style="--c:#e5392e">
+    <div class="otabs" role="tablist" aria-label="Postes">
+      <button role="tab" id="t118" aria-controls="p118" aria-selected="true" data-c="#e5392e"><b>118</b>Pompiers</button>
+      <button role="tab" id="t144" aria-controls="p144" aria-selected="false" data-c="#f2c230"><b>144</b>Ambulances</button>
+      <button role="tab" id="t117" aria-controls="p117" aria-selected="false" data-c="#4a8ef5"><b>117</b>Police</button>
+    </div>
+    <div class="opanneau" role="tabpanel" id="p118" aria-labelledby="t118">
+      <div class="ogros">118</div>
+      <div><h3>Pompiers · CETA 118</h3><p>Le feu, bien sûr, mais pas seulement : désincarcérations sur l'autoroute, caves inondées après l'orage, odeurs de gaz, ascenseurs bloqués et cygnes en détresse.</p>
+      <dl><dt>Appels typiques</dt><dd>Feu d'appartement, feu de véhicule, accident avec personne incarcérée, inondation, odeur de gaz</dd><dt>Ta flotte</dt><dd>Tonnes-pompes, échelles, premiers secours, désincarcération, chimique, compagnies de volontaires</dd></dl></div>
+    </div>
+    <div class="opanneau" role="tabpanel" id="p144" aria-labelledby="t144" hidden>
+      <div class="ogros">144</div>
+      <div><h3>Ambulances · CASU 144</h3><p>Les appels où chaque minute compte. Il faut reconnaître l'arrêt cardiaque derrière « il bouge plus », envoyer le SMUR quand il le faut, et l'hélicoptère quand la route ne suffit pas.</p>
+      <dl><dt>Appels typiques</dt><dd>Arrêt cardio-respiratoire, AVC, douleur thoracique, chute, accouchement, accident avec blessé</dd><dt>Ta flotte</dt><dd>Ambulances, SMUR avec médecin, hélicoptère</dd></dl></div>
+    </div>
+    <div class="opanneau" role="tabpanel" id="p117" aria-labelledby="t117" hidden>
+      <div class="ogros">117</div>
+      <div><h3>Police · CECAL 117</h3><p>Le poste le plus varié : un cambriolage en cours, une bagarre à la sortie du stade, une personne âgée disparue, un faux neveu au téléphone. Et parfois, juste un tapage nocturne.</p>
+      <dl><dt>Appels typiques</dt><dd>Cambriolage, bagarre, violences domestiques, personne disparue, conduite dangereuse, escroquerie</dd><dt>Ta flotte</dt><dd>Patrouilles, police municipale, brigade d'intervention, maîtres-chiens, motards</dd></dl></div>
+    </div>
+  </div>
+</section>
+
+<section class="bloc" id="contenu">
+  <div class="titre2"><span class="num">03</span><h2>Dans le jeu</h2></div>
+  <div class="grille">
+    <article class="anim"><h3>La vraie carte</h3><p>Rues, numéros, casernes et postes viennent d'OpenStreetMap. Les véhicules roulent sur le vrai réseau routier.</p></article>
+    <article class="anim"><h3>Des appelants qui parlent</h3><p>Chaque appelant a sa voix. Pressé quand ça brûle, perdu quand il ne sait pas où il est.</p></article>
+    <article class="anim"><h3>Un canton vivant</h3><p>L'heure, la météo et les gros événements changent les appels : tapages la nuit, accrochages à l'heure de pointe.</p></article>
+    <article class="anim"><h3>Les partenaires</h3><p>TPG, SIG, garde-faune et les autres centrales : à toi de savoir qui prévenir, et quoi leur dire.</p></article>
+    <article class="anim"><h3>Un bilan honnête</h3><p>Chaque appel est corrigé en détail. Tu vois ce qui était attendu et où tu as perdu des points.</p></article>
+    <article class="anim"><h3>Ta progression</h3><p>Tes points achètent des moyens permanents. Avec un compte gratuit, ils te suivent partout.</p></article>
+  </div>
+</section>
+
+<section class="bloc" id="faq">
+  <div class="titre2"><span class="num">04</span><h2>Questions</h2></div>
+  <div class="faq">
+    <details open><summary>C'est vraiment gratuit ?</summary><p>Oui. Pas de pub, pas d'achat dans le jeu, pas de compte obligatoire.</p></details>
+    <details><summary>Sur quel appareil ?</summary><p>Sur ordinateur, dans un navigateur récent (Chrome, Edge, Firefox, Safari). Le téléphone n'est pas prévu.</p></details>
+    <details><summary>C'est réaliste ?</summary><p>La carte, les adresses et les routes sont réelles. Les moyens, les procédures et les appels sont simplifiés et en partie inventés.</p></details>
+    <details><summary>C'est officiel ?</summary><p>Non. dispatCH est un projet indépendant, sans lien avec les services d'urgence ni avec l'État de Genève. En cas d'urgence réelle, appelle le 112, le 117, le 118 ou le 144.</p></details>
+    <details><summary>Et la suite ?</summary><p>Un tutoriel guidé, des renforts depuis l'Ain et la Haute-Savoie, puis une carte de Nyon et de la Côte vaudoise.</p></details>
+  </div>
+</section>
+</main>
+
+<section class="final">
+  <p class="kicker">Ton service commence maintenant</p>
+  <h2>Décroche.</h2>
+  <a class="bblanc" href="./home1.html">Jouer gratuitement<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+</section>
+<footer class="pied">
+  <img src="./logo.svg" alt="dispatCH" width="93" height="32">
+  <p>Jeu indépendant, sans lien avec les services d'urgence. En cas d'urgence réelle : 112, 117, 118, 144.</p>
+  <p class="cred">Carte © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">contributeurs OpenStreetMap</a> · tuiles <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> · <a href="https://maplibre.org" target="_blank" rel="noopener">MapLibre</a> · voix Piper · <a href="./versions.html">toutes les versions</a></p>
+</footer>
+<script type="module" src="/src/site.ts"></script>
+</body>
+</html>

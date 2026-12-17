@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>dispatCH · versions à comparer</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{color-scheme:dark;--bg:#0b1014;--pn:#121a20;--ln:#25313c;--ink:#e9eef2;--mu:#93a3b1;--r:#e5392e;--y:#f2c230;--b:#4a8ef5}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif}
+  main{max-width:1120px;margin:0 auto;padding:48px 32px 70px}
+  header img{display:block;margin-bottom:22px}
+  h1{margin:0 0 8px;font:700 48px/1 "Barlow Condensed",sans-serif;text-transform:uppercase}
+  .intro{color:#c7d2da;max-width:720px;margin:0 0 10px}
+  h2{margin:46px 0 6px;font:700 28px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.02em}
+  h2+p{margin:0 0 18px;color:var(--mu)}
+  .grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+  a.carte{display:flex;flex-direction:column;gap:8px;padding:22px;border-radius:16px;background:var(--pn);border:1px solid var(--ln);color:inherit;text-decoration:none;transition:transform .15s,border-color .2s}
+  a.carte:hover{transform:translateY(-3px);border-color:var(--c,var(--r))}
+  .apercu{height:120px;border-radius:10px;margin-bottom:8px;position:relative;overflow:hidden;border:1px solid #ffffff14}
+  .carte b{font:700 26px "Barlow Condensed",sans-serif}
+  .carte span{color:#b6c3cd;font-size:15px}
+  .carte em{font-style:normal;font-size:13px;color:var(--mu)}
+  .tag{align-self:flex-start;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--ln);color:var(--mu)}
+  .tag.ok{border-color:#2c7a4f;color:#43c78a}
+  /* Petits aperçus dessinés */
+  .a-s1{background:linear-gradient(90deg,#0b1014 0,#0b1014 45%,#16222c 100%)}
+  .a-s1::before{content:"";position:absolute;left:14px;top:30px;width:120px;height:14px;border-radius:3px;background:#e9eef2;box-shadow:0 22px 0 #e5392e,0 48px 0 -3px #e5392e}
+  .a-s1::after{content:"";position:absolute;right:16px;top:20px;width:90px;height:80px;border-radius:8px;background:#121a20;border-top:3px solid #e5392e}
+  .a-s2{background:#f3efe6}
+  .a-s2::before{content:"";position:absolute;left:14px;top:26px;width:130px;height:16px;border-radius:3px;background:#10161b;box-shadow:0 24px 0 #e5392e,0 48px 0 #10161b}
+  .a-s2::after{content:"";position:absolute;right:20px;top:18px;width:110px;height:80px;border-radius:8px;background:#10161b;box-shadow:8px 8px 0 #f2c230}
+  .a-m0{background:#141c22}.a-m0::before{content:"";position:absolute;left:12px;top:10px;bottom:10px;width:90px;border-radius:6px;background:#1d2730;border:1px solid #2a3844}
+  .a-m1{background:#141c22}.a-m1::before{content:"";position:absolute;left:12px;top:10px;bottom:10px;width:110px;border-radius:8px;background:#1d2730;border-top:3px solid #e5392e;box-shadow:inset 0 -18px 0 #e5392e}
+  .a-m1::after{content:"";position:absolute;right:14px;bottom:14px;width:80px;height:46px;border-radius:6px;background:#1d2730;border-left:3px solid #e5392e}
+  .a-m2{background:#0d1317;display:flex;gap:6px;padding:10px}.a-m2 i{flex:1;border-radius:6px;border:1px solid}
+  .a-m2 i:nth-child(1){flex:2;border-color:#e5392e;background:linear-gradient(#e5392e33,#121a20 50%)}.a-m2 i:nth-child(2){border-color:#f2c23066}.a-m2 i:nth-child(3){border-color:#4a8ef566}
+  .a-m3{background:radial-gradient(ellipse at 70% 30%,#1c2a35,#070b0e)}
+  .a-m3::before{content:"118";position:absolute;left:12px;bottom:4px;font:700 70px/1 "Barlow Condensed",sans-serif;color:#e5392e}
+  .a-m3::after{content:"";position:absolute;right:14px;top:16px;bottom:14px;width:90px;border-radius:8px;background:#0e151a;border:1px solid #ffffff22;box-shadow:inset 0 -16px 0 #e5392e}
+  footer{margin-top:50px;color:var(--mu);font-size:14px}
+</style>
+</head>
+<body>
+<main>
+  <header><img src="./logo.svg" alt="dispatCH" width="116" height="40">
+    <h1>Versions à comparer</h1>
+    <p class="intro">Chaque version est sur sa propre page : rien n'est remplacé. Le jeu actuel reste tel quel. Dis-moi lesquelles tu préfères (ou ce que tu veux mélanger) et je garde celles-là.</p>
+  </header>
+
+  <h2>Page du projet</h2>
+  <p>La page qui présente le jeu, avec le bouton Jouer. Le bouton mène à l'accueil du jeu, version 1.</p>
+  <div class="grille">
+    <a class="carte" href="./site1.html" style="--c:#e5392e"><div class="apercu a-s1"></div><b>Version 1 · Nuit sur Genève</b><span>Sombre, comme le jeu. La vraie carte de Genève bouge derrière le titre et un appel se joue tout seul.</span><em>site1.html</em></a>
+    <a class="carte" href="./site2.html" style="--c:#f2c230"><div class="apercu a-s2"></div><b>Version 2 · Affiche</b><span>Claire et éditoriale : très grands titres, fenêtre de jeu, déroulé d'un appel minute par minute, onglets par poste.</span><em>site2.html</em></a>
+  </div>
+
+  <h2>Accueil du jeu</h2>
+  <p>Le menu où l'on choisit son poste avant de prendre le service. Le bouton Radio permet d'écouter de la musique dès le menu.</p>
+  <div class="grille">
+    <a class="carte" href="./" style="--c:#93a3b1"><div class="apercu a-m0"></div><span class="tag ok">Actuel</span><b>Menu actuel</b><span>Le panneau sur la carte, gardé tel quel (avec le nouveau bouton Radio).</span><em>page principale</em></a>
+    <a class="carte" href="./home1.html" style="--c:#e5392e"><div class="apercu a-m1"></div><b>Version 1 · Salle de régulation</b><span>Le panneau sur la carte, retravaillé : grandes cartes de poste, onglets Service, Moyens, Compte, Aide, météo en icônes et fiche de briefing.</span><em>home1.html</em></a>
+    <a class="carte" href="./home2.html" style="--c:#f2c230"><div class="apercu a-m2"></div><b>Version 2 · Trois colonnes</b><span>Un poste par colonne, comme un écran de choix de personnage. La colonne choisie s'agrandit avec ses réglages.</span><em>home2.html</em></a>
+    <a class="carte" href="./home3.html" style="--c:#4a8ef5"><div class="apercu a-m3"></div><b>Version 3 · Briefing de nuit</b><span>Plein écran, la caméra survole Genève. Numéro du poste en géant, flèches ← → pour changer, ordre de service à droite.</span><em>home3.html</em></a>
+  </div>
+  <footer>Version de test. Les pages finales seront choisies avec toi avant d'aller sur le site principal.</footer>
+</main>
+</body>
+</html>
