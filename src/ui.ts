@@ -3,7 +3,7 @@ import { POSTES, MOTL, MOT, PARTS, PN, TY, PREC, isNul, fits, type Poste, type P
 import { fmtA, chercher, norm, G, type LngLat } from './data/lieux';
 import {
   S, U, UL, eta, dur, mins, clock, pickCall, ask, propose, engage, closeNo, transferer, annulerInter, dureeInter, renfort, raccrocher, demarrer,
-  encaisser, demanderIndice, questionsDispo, propice, agir, missing, besoin, aviser, aPrevenir, couverts, libre, libreDans, annulerMoyen, mettreEnAttente, acheter, ACHATS, ev, rattacher, intersProches, appelerPartenaire, rappelerAppelant, annulerMission, repondrePartenaire, finLigne, etapeLigne, tpgTiers, type Ligne2, type Inter, type Bilan, type Ligne, type Appel, type Demande,
+  encaisser, demanderIndice, questionsDispo, propice, agir, missing, besoin, aviser, aPrevenir, couverts, libre, libreDans, annulerMoyen, mettreEnAttente, acheter, ACHATS, ev, rattacher, intersProches, changerMotif, ecartEngagement, adapterEngagement, moyensPartis, PEN_MOTIF, appelerPartenaire, rappelerAppelant, annulerMission, repondrePartenaire, finLigne, etapeLigne, tpgTiers, type Ligne2, type Inter, type Bilan, type Ligne, type Appel, type Demande,
 } from './jeu';
 import { LIGNE, DEMANDES_PART, CENTRALE, VERS } from './data/regles';
 import { centrerSur, dessinerMarques, vueCanton, suivre, onArretSuivi, majStyleCarte, onClicInter } from './carte';
@@ -108,14 +108,21 @@ function ajoutMoyen(sel: Set<string>, to: LngLat, p: Poste) {
 }
 const partsHTML = (p: Poste, on: (q: Partenaire) => string) => `<div class="parts"><span>Aviser :</span>${PARTS[p].map((q) => `<label><input type="checkbox" data-part="${q}" ${on(q)}> ${PN[q]}</label>`).join('')}</div>`;
 
+/** Motifs qui correspondent au texte tapé ; celui qui s'appelle exactement comme le texte passe devant. */
+function motifsTrouves(p: Poste, txt: string) {
+  const q = norm(txt).replace(/\s+/g, ' ').trim();
+  if (q.length < 2) return null;
+  const toks = q.split(' ');
+  const exact = (m: { l: string }) => +(norm(m.l).replace(/\s+/g, ' ').trim() === q);
+  return MOTL[p].filter((m) => { const k = norm(m.l + ' ' + m.kw); return toks.every((t) => k.includes(t)); }).sort((a, b) => exact(b) - exact(a));
+}
+const sugMotifs = (p: Poste, txt: string, attr: string) => {
+  const L = motifsTrouves(p, txt);
+  if (!L) return '';
+  return L.length ? `<div class="msug">${L.slice(0, 8).map((m) => `<button ${attr}="${m.id}">${esc(m.l)}</button>`).join('')}</div>` : '<p class="mute">Aucun motif ne correspond.</p>';
+};
 function motifHTML(c: Appel) {
-  const p = c.p, q = norm(c.motTxt || '').trim();
-  let sug = '';
-  if (q.length >= 2) {
-    const toks = q.split(/\s+/);
-    const L = MOTL[p].filter((m) => { const k = norm(m.l + ' ' + m.kw); return toks.every((t) => k.includes(t)); });
-    sug = L.length ? `<div class="msug">${L.slice(0, 8).map((m) => `<button data-mot="${m.id}">${esc(m.l)}</button>`).join('')}</div>` : '<p class="mute">Aucun motif ne correspond.</p>';
-  }
+  const p = c.p, sug = sugMotifs(p, c.motTxt || '', 'data-mot');
   if (c.motif) return `<button class="motif-on" data-mot="">${esc(MOT[c.motif].l)}<small>changer</small></button>`;
   return `<input type="text" id="mtxt" autocomplete="off" spellcheck="false" placeholder="Tapez un mot : feu, gaz, malaise…" value="${esc(c.motTxt || '')}">
     ${sug}
@@ -123,6 +130,34 @@ function motifHTML(c: Appel) {
 }
 
 const infosHTML = (c: Appel) => `${(c.tpl.tpg || (tpgTiers(c) && c.asked.has('vehtpg'))) && c.X.vehicule ? `<dt>TPG</dt><dd>Ligne ${esc(c.X.ligne)}, véhicule ${esc(c.X.vehicule)}${c.X.arret ? `, arrêt ${esc(c.X.arret)}` : ''}</dd>` : ''}${c.tel ? `<dt>Rappel</dt><dd>${esc(c.tel)}</dd>` : ''}${c.infos.length ? `<dt>Précisions</dt><dd><ul class="pr">${c.infos.map((t) => `<li>${esc(noter(t))}</li>`).join('')}</ul></dd>` : ''}`;
+/** Changement de motif après l'engagement : intervention concernée, fenêtre où on l'édite, texte tapé. */
+let motEdit: { I: number; ou: 'appel' | 'det'; txt: string } | null = null;
+function motifDD(I: Inter, ou: 'appel' | 'det', modifiable: boolean) {
+  const c = I.c;
+  if (modifiable && I.st === 'run' && motEdit && motEdit.I === I.id && motEdit.ou === ou) {
+    const avert = moyensPartis(I) && !I.pen.motif ? `<p class="warnbox">Des moyens ont déjà quitté leur base : changer le motif coûte ${PEN_MOTIF} points.</p>` : '';
+    return `<dd><div class="medit"><input type="text" id="metxt" autocomplete="off" spellcheck="false" placeholder="Nouveau motif : tapez un mot…" value="${esc(motEdit.txt)}">
+      ${sugMotifs(I.p, motEdit.txt, 'data-mote')}
+      <select id="mote"><option value="">…ou choisir dans la liste</option>${MOTL[I.p].filter((m) => m.id !== c.motif).map((m) => `<option value="${m.id}">${esc(m.l)}</option>`).join('')}</select>
+      ${avert}<button class="mini" id="metx">Garder « ${esc(MOT[c.motif].l)} »</button></div></dd>`;
+  }
+  const btn = modifiable && I.st === 'run' ? ` <button class="mini" data-medit="${I.id}" data-ou="${ou}">Modifier</button>` : '';
+  // Après un changement de motif, on peut aussi choisir la nouvelle précision
+  const prec = modifiable && I.st === 'run' && I.motifs?.length && PREC[c.motif]
+    ? `<div class="prec"><span>Précision</span>${PREC[c.motif].map((x) => `<button class="${c.prec === x ? 'on' : ''}" data-preci="${I.id}" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>` : '';
+  return `<dd>${esc(MOT[c.motif].l)}${c.prec ? ', ' + esc(c.prec) : ''}${btn}${prec}</dd>`;
+}
+/** Après un changement de motif : ce qu'il faudrait ajouter ou faire rentrer, et le bouton pour le faire. */
+function adaptHTML(I: Inter) {
+  if (I.st !== 'run' || !I.motifs?.length) return '';
+  const { manque, ajout, retour } = ecartEngagement(I);
+  if (!manque.length && !retour.length) return '';
+  const nb = manque.reduce((a, [, n]) => a + n, 0);
+  return `<div class="adapt"><p><b>Les moyens ne correspondent plus au motif.</b> Départ-type : ${departType(MOT[I.c.motif].need) || 'aucun moyen'}.</p>
+    ${ajout.length ? `<p>À envoyer en plus : ${ajout.join(', ')}</p>` : ''}${ajout.length < nb ? `<p class="mute">Pas assez de moyens libres : utilise « Renforcer » pour réserver le suivant.</p>` : ''}
+    ${retour.length ? `<p>À faire rentrer : ${retour.join(', ')}</p>` : ''}
+    ${ajout.length || retour.length ? `<button class="go" data-adapt="${I.id}">Adapter l'engagement</button>` : ''}</div>`;
+}
 let aideOuverte = false;
 /** Aide de la fiche : indice de motif contre 5 points. */
 function aideHTML(c: Appel) {
@@ -139,7 +174,7 @@ function ficheHTML(c: Appel) {
   const p = c.p;
   if (c.engaged) {
     const I = S.inters.find((I) => I.id === c.engaged)!;
-    return `<h3>Fiche</h3><dl><dt>Adresse</dt><dd class="ok">✓ ${esc(fmtA(I.ch))}</dd><dt>Motif</dt><dd>${esc(MOT[I.c.motif].l)}${I.c.prec ? ', ' + esc(I.c.prec) : ''}</dd>${infosHTML(c)}<dt>Départ</dt><dd>${I.units.join(', ')}</dd></dl>
+    return `<h3>Fiche</h3><dl><dt>Adresse</dt><dd class="ok">✓ ${esc(fmtA(I.ch))}</dd><dt>Motif</dt>${motifDD(I, 'appel', c.attache == null)}${infosHTML(c)}<dt>Départ</dt><dd>${I.units.join(', ')}</dd></dl>${c.attache == null ? adaptHTML(I) : ''}
       ${c.revele ? '<p class="warnbox">L\'appelant a raccroché en riant.</p>' : `<p class="info">${c.attache != null ? 'Appel rattaché.' : 'Départ engagé.'}${c.rassure ? '' : ' Dites à l\'appelant que les secours arrivent.'} Vous pouvez encore poser des questions, puis raccrocher.</p>`}
       <div class="finfiche"><button class="raccl${propice(c) ? ' propice' : ''}" id="racc2">Raccrocher</button>${I.st === 'run' && c.attache == null ? annulHTML(I) : ''}</div>`;
   }
@@ -263,8 +298,8 @@ function etatMoyen(u: (typeof UL)[number], I: Inter) {
 function detailHTML(I: Inter) {
   const c = I.c;
   return `<header class="wh"><b>Intervention</b><span>${esc(MOT[c.motif].l)}</span><button class="mini" id="detx">Fermer</button></header>
-    <div class="wb one"><div class="fiche"><h3>Fiche d'appel</h3><dl><dt>Adresse</dt><dd class="ok">${esc(fmtA(I.ch))}</dd><dt>Motif</dt><dd>${esc(MOT[c.motif].l)}${c.prec ? ', ' + esc(c.prec) : ''}</dd>${infosHTML(c)}
-      <dt>Avisés</dt><dd>${I.parts.map((q) => PN[q]).join(', ') || '—'}</dd><dt>État</dt><dd>${dyn('st' + I.id, I.st === 'run' ? status(I) : 'Terminée')}</dd></dl>
+    <div class="wb one"><div class="fiche"><h3>Fiche d'appel</h3><dl><dt>Adresse</dt><dd class="ok">${esc(fmtA(I.ch))}</dd><dt>Motif</dt>${motifDD(I, 'det', true)}${infosHTML(c)}
+      <dt>Avisés</dt><dd>${I.parts.map((q) => PN[q]).join(', ') || '—'}</dd><dt>État</dt><dd>${dyn('st' + I.id, I.st === 'run' ? status(I) : 'Terminée')}</dd></dl>${adaptHTML(I)}
       <h3>Moyens engagés</h3><div class="mvs">${I.units.map((id) => { const u = U[id]; return `<div class="mv det"><span class="tag p${u.po}">${u.t}</span><span>${u.id} <small>${esc(u.b.name)}</small></span><i>${dyn('m' + u.id, etatMoyen(u, I))}</i><button class="mini" data-suivre="${u.id}">${S.suivi === u.id ? 'Suivi' : 'Suivre'}</button>${u.I === I.id && u.st === 'route' ? `<button class="mini annul" data-annul="${u.id}" title="Annuler (−5 pts)">Annuler</button>` : ''}</div>`; }).join('')}
       ${UL.filter((u) => u.apres === I.id).map((u) => `<div class="mv det"><span class="tag p${u.po}">${u.t}</span><span>${u.id} <small>en attente, fin de mission en cours</small></span><i>${dyn('lib' + u.id, '~' + mins(libreDans(u)))}</i><button class="mini annul" data-annul="${u.id}">Retirer</button></div>`).join('')}</div>
       ${I.st === 'run' ? `<div class="finfiche"><button class="go" data-rf="${I.id}">Renforcer</button>${annulHTML(I)}</div>` : ''}</div></div>`;
@@ -280,7 +315,9 @@ function renderDet() {
   if (!I) { w._det = undefined; w._h = ''; w.innerHTML = ''; return; }
   // Garder la position de défilement quand la fiche se met à jour
   const neuf = w._det !== I.id, st = w.querySelector('.fiche')?.scrollTop ?? 0;
+  const fo = document.activeElement as HTMLInputElement | null, fid = fo && w.contains(fo) ? fo.id : '', pos = fid ? fo!.selectionStart : null;
   memoDyn(w, detailHTML(I)); w._det = I.id;
+  if (fid && document.activeElement !== fo) { const e = document.getElementById(fid) as HTMLInputElement | null; if (e) { e.focus(); if (pos != null && e.setSelectionRange) e.setSelectionRange(pos, pos); } }
   const fi2 = w.querySelector('.fiche'); if (fi2) fi2.scrollTop = neuf ? 0 : st;
 }
 export function renderWin() {
@@ -390,6 +427,15 @@ export function brancherUI() {
     }
     const mo = t.closest<HTMLElement>('[data-mot]');
     if (mo && c) { c.motif = mo.dataset.mot!; c.motTxt = ''; c.prec = undefined; agir(c); renderWin(); if (!c.motif) $('#mtxt')?.focus(); return; }
+    const me = t.closest<HTMLElement>('[data-medit]');
+    if (me) { motEdit = { I: +me.dataset.medit!, ou: me.dataset.ou as 'appel' | 'det', txt: '' }; renderWin(); $(motEdit.ou === 'det' ? '#detw' : '#win').querySelector<HTMLInputElement>('#metxt')?.focus(); return; }
+    const mt = t.closest<HTMLElement>('[data-mote]');
+    if (mt && motEdit) { const I = S.inters.find((I) => I.id === motEdit!.I); motEdit = null; if (I) changerMotif(I, mt.dataset.mote!); renderWin(); return; }
+    if (t.closest('#metx')) { motEdit = null; renderWin(); return; }
+    const pi = t.closest<HTMLElement>('[data-preci]');
+    if (pi) { const I = S.inters.find((I) => I.id === +pi.dataset.preci!); if (I) I.c.prec = I.c.prec === pi.dataset.v ? undefined : pi.dataset.v; renderWin(); return; }
+    const ad = t.closest<HTMLElement>('[data-adapt]');
+    if (ad) { const I = S.inters.find((I) => I.id === +ad.dataset.adapt!); if (I) adapterEngagement(I); renderWin(); return; }
     const bid = t.closest('button')?.id || '';
     const rp = t.closest<HTMLElement>('[data-rep],[data-lrep]'); if (rp) { repondrePartenaire(rp.dataset.rep ?? rp.dataset.lrep!); return; }
     const lr = t.closest<HTMLElement>('[data-lrue]'); if (lr && S.ligne) { S.ligne.txt = lr.dataset.lrue + ' '; renderLigne(); const i = $<HTMLInputElement>('#ltxt'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); return; }
@@ -429,9 +475,15 @@ export function brancherUI() {
     const enRenfort = !!t.closest('#detw') && !!S.reinf;
     if (t.id === 'add' && t.value) { (enRenfort ? S.reinf!.sel : c!.sel).add(t.value); agir(c); renderWin(); return; }
     if (t instanceof HTMLInputElement && t.dataset.part) { const set = enRenfort ? S.reinf!.parts : c!.parts; const q = t.dataset.part as Partenaire; if (t.checked) set.add(q); else set.delete(q); agir(c); if (enRenfort) renderWin(); }
+    if (t.id === 'mote' && t.value && motEdit) { const I = S.inters.find((I) => I.id === motEdit!.I); motEdit = null; if (I) changerMotif(I, t.value); renderWin(); return; }
     if (t.id === 'mot' && c) { c.motif = t.value; c.motTxt = ''; c.prec = undefined; agir(c); renderWin(); }
   };
   for (const el of [w, $('#detw'), $('#ligne')]) { el.addEventListener('click', clic); el.addEventListener('change', change); rendreDeplacable(el); }
+  // Nouveau motif tapé après l'engagement (fenêtre d'appel ou détail de l'intervention)
+  for (const el of [w, $('#detw')]) {
+    el.addEventListener('input', (e) => { const t = e.target as HTMLInputElement; if (t.id === 'metxt' && motEdit) { motEdit.txt = t.value; renderWin(); } });
+    el.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.target as HTMLElement).id === 'metxt') (el.querySelector('.medit .msug button') as HTMLElement | null)?.click(); });
+  }
   $('#ligne').addEventListener('input', (e) => {
     const t = e.target as HTMLInputElement, L = S.ligne; if (!L) return;
     if (t.id === 'ltxt' || t.id === 'lln') L.txt = t.value;

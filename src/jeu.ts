@@ -57,7 +57,7 @@ export interface Appel {
 }
 export interface Inter {
   id: number; p: Poste; c: Appel; target: LngLat; ch: Adresse; units: string[]; parts: Partenaire[];
-  t0: number; pen: { addr?: number; miss?: number; part?: number; nul?: number; rappel?: number; ligne?: number; conf?: number; annul?: number; info?: number; infoKo?: number; annulee?: number }; infoA?: number; rappele?: boolean; confA?: number; pa: Partenaire[]; /** Le 144 n'était pas requis à l'engagement (aucun blessé signalé) : l'équipe sur place pourra le demander. */ pa144?: boolean; st: 'run' | 'fini'; arr?: boolean; tw?: number; chef?: string; extra?: Record<string, number>; rappelA?: number; /** Intervention annulée par l'opérateur, avec sa raison. */ annulR?: 'canular' | 'autre'; /** Canular sur place : levée automatique du dispositif. */ canA?: number; /** Durée du travail sur place (s), propre à cet appel. */ dw?: number; /** Point de situation déjà donné. */ prog?: boolean; /** Mauvaises infos données aux partenaires (détail pour le bilan). */ errLigne?: string[]; /** Conversations avec les partenaires et rappels de l'appelant. */ lignes?: { q: string; log: Ligne[] }[];
+  t0: number; pen: { addr?: number; miss?: number; part?: number; nul?: number; rappel?: number; ligne?: number; conf?: number; annul?: number; info?: number; infoKo?: number; annulee?: number; /** Motif changé alors que des moyens avaient déjà quitté leur base. */ motif?: number }; /** Motifs choisis avant le motif actuel (changés après l'engagement). */ motifs?: string[]; infoA?: number; rappele?: boolean; confA?: number; pa: Partenaire[]; /** Le 144 n'était pas requis à l'engagement (aucun blessé signalé) : l'équipe sur place pourra le demander. */ pa144?: boolean; st: 'run' | 'fini'; arr?: boolean; tw?: number; chef?: string; extra?: Record<string, number>; rappelA?: number; /** Intervention annulée par l'opérateur, avec sa raison. */ annulR?: 'canular' | 'autre'; /** Canular sur place : levée automatique du dispositif. */ canA?: number; /** Durée du travail sur place (s), propre à cet appel. */ dw?: number; /** Point de situation déjà donné. */ prog?: boolean; /** Mauvaises infos données aux partenaires (détail pour le bilan). */ errLigne?: string[]; /** Conversations avec les partenaires et rappels de l'appelant. */ lignes?: { q: string; log: Ligne[] }[];
 }
 /** Demande d'un chef d'intervention (fenêtre « Renforts »). */
 export interface Demande { id: number; I: Inter; type: 'moyens' | 'part' | 'info'; info?: string; q?: Partenaire; texte: string; t: number }
@@ -461,6 +461,47 @@ export function engage() {
   if (REQ[c.tpl.m] && c.motif === c.tpl.m && c.tpl.a[REQ[c.tpl.m]] && !c.tpl.canular) I.infoA = S.now + rnd(60, 150);
   ev.tout();
 }
+/* ---------- Changer le motif après l'engagement ---------- */
+/** Points perdus si on change le motif alors que des moyens ont déjà quitté leur base. */
+export const PEN_MOTIF = 10;
+/** Un moyen engagé a-t-il déjà quitté sa base (ou y est-il revenu) ? */
+export const moyensPartis = (I: Inter) => I.units.some((id) => { const u = U[id]; return !u || u.I !== I.id || u.st !== 'route' || (u.tDep ?? 0) <= S.now; });
+export function changerMotif(I: Inter, m: string) {
+  const c = I.c; if (I.st !== 'run' || !MOT[m] || c.motif === m) return;
+  const avant = c.motif;
+  (I.motifs ||= []).push(avant);
+  c.motif = m; c.prec = undefined;
+  if (moyensPartis(I)) I.pen.motif = 1;
+  radio(I.p, `Motif modifié : « ${MOT[m].l} » au lieu de « ${MOT[avant].l} ». ${fmtA(I.ch)}.`, undefined, 'CTA');
+  ev.tout();
+}
+/** Écart entre le départ-type du motif choisi et les moyens engagés : types manquants, moyens libres à ajouter, moyens en trop. */
+export function ecartEngagement(I: Inter) {
+  const need: Record<string, number> = { ...MOT[I.c.motif].need }, reste = couverts(I);
+  // D'abord les moyens du type exact, puis ceux qui peuvent le remplacer
+  for (const exact of [true, false]) for (const k in need) {
+    for (let i = 0; i < reste.length && need[k] > 0;) {
+      if (exact ? reste[i].t === k : fits(k, reste[i].t)) { reste.splice(i, 1); need[k]--; } else i++;
+    }
+  }
+  const manque = Object.entries(need).filter(([, n]) => n > 0);
+  return { manque, ajout: propose(Object.fromEntries(manque), I.target, I.p), retour: reste.map((u) => u.id) };
+}
+/** Adapter l'engagement au nouveau motif : on envoie ce qui manque, on fait rentrer ce qui est en trop. */
+export function adapterEngagement(I: Inter) {
+  if (I.st !== 'run') return;
+  const { ajout, retour } = ecartEngagement(I);
+  for (const id of retour) {
+    const u = U[id];
+    if (u.apres === I.id) u.apres = undefined;
+    else if (u.I === I.id) { goHome(u); I.units = I.units.filter((x) => x !== id); }
+  }
+  ajout.forEach((id) => send(U[id], I));
+  const t = [ajout.length ? `en plus : ${ajout.join(', ')}` : '', retour.length ? `rentrent : ${retour.join(', ')}` : ''].filter(Boolean).join(' ; ');
+  if (t) radio(I.p, `Engagement adapté « ${MOT[I.c.motif].l} » : ${t}.`, undefined, 'CTA');
+  if (!missing(besoin(I), couverts(I)).length) S.demandes = S.demandes.filter((d) => d.I !== I || d.type !== 'moyens');
+  ev.tout();
+}
 /** Une phrase parle-t-elle d'un blessé (et pas « pas de blessé ») ? */
 const BLESSE = /bless|saign|par terre|frapp|inconscien|touss|coinc|ne bouge plus|a respiré|il a mal|brûlé la|au visage|se battent/i;
 const parleBlesse = (t: string) => t.split(/[.!?…]+/).some((x) => BLESSE.test(x) && !/(pas|aucun|ni|personne n'est)\b[^,]*bless|\bnon\b/i.test(x));
@@ -829,7 +870,7 @@ export function detailAppel(c: Appel, I?: Inter): Detail {
   const corr: Corr[] = [];
   const motifOk = c.motif === c.tpl.m && (!c.tpl.prec || !PREC[c.motif] || c.prec === c.tpl.prec);
   if (c.tpl.canular) corr.push({ k: 'Nature', att: 'Canular', fait: I ? (I.annulR === 'canular' ? 'Moyens engagés puis annulés (canular)' : I.annulR ? 'Moyens engagés puis annulés' : 'Moyens engagés') : 'Clos sans engager', ok: !I || I.annulR === 'canular' });
-  else if (!c.tpl.vers) corr.push({ k: 'Motif', att: nomM(c.tpl.m, PREC[c.tpl.m] ? c.tpl.prec : undefined), fait: c.motif ? nomM(c.motif, c.prec || undefined) : (I ? '—' : c.transfert ? 'Transféré' : 'Clos sans engager'), ok: c.motif ? motifOk : isNul(c.tpl.m) && !c.transfert });
+  else if (!c.tpl.vers) corr.push({ k: 'Motif', att: nomM(c.tpl.m, PREC[c.tpl.m] ? c.tpl.prec : undefined), fait: c.motif ? nomM(c.motif, c.prec || undefined) + (I?.motifs?.length ? ` (modifié en cours de route, d'abord ${I.motifs.map((x) => `« ${MOT[x]?.l || x} »`).join(' puis ')})` : '') : (I ? '—' : c.transfert ? 'Transféré' : 'Clos sans engager'), ok: c.motif ? motifOk : isNul(c.tpl.m) && !c.transfert });
   if (I) {
     corr.push({ k: 'Adresse', att: fmtA(c.addr), fait: fmtA(I.ch), ok: !I.pen.addr });
     if (!c.tpl.canular && !isNul(c.tpl.m)) {
@@ -867,6 +908,7 @@ function scoreOf(I: Inter) {
     if (!c.prec) { s -= 5; why.push('précision du motif non renseignée (−5)'); }
     else if (c.prec !== c.tpl.prec) { s -= 10; why.push(`précision « ${c.prec} » au lieu de « ${c.tpl.prec} » (−10)`); }
   }
+  if (I.pen.motif) { s -= PEN_MOTIF; why.push(`motif changé après le départ des moyens (−${PEN_MOTIF})`); }
   if (I.pen.annul) { s -= 5 * I.pen.annul; why.push(`${I.pen.annul} moyen(s) annulé(s) en route (−${5 * I.pen.annul})`); }
   if (I.pen.info) { s -= 5; why.push("il a fallu rappeler l'appelant pour une info indispensable (−5)"); }
   if (I.pen.infoKo) { s -= 15; why.push('info réclamée par les équipes jamais transmise (−15)'); }

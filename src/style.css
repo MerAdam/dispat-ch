@@ -536,3 +536,12 @@ body.enmenu #cartew{display:none}
 #cartew .cvar b{padding:0 2px 2px}
 #regl .rvar{grid-template-columns:repeat(4,1fr)}
 #regl .rvar label{padding:6px}
+/* Changer le motif après l'engagement */
+.medit{display:flex;flex-direction:column;gap:6px;margin-top:2px}
+.medit .msug{margin-bottom:0}
+.medit .warnbox{margin:0}
+.medit #metx{align-self:flex-start}
+dd .prec{margin:6px 0 0}
+.adapt{background:#2a2410;border:1px solid #6b5615;border-radius:8px;padding:8px 10px;font-size:14px;margin:0 0 10px}
+.adapt p{margin:0 0 6px}
+.adapt .go{margin-top:4px}
