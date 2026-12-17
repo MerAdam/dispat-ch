@@ -109,13 +109,13 @@ function ajoutMoyen(sel: Set<string>, to: LngLat, p: Poste) {
 }
 const partsHTML = (p: Poste, on: (q: Partenaire) => string) => `<div class="parts"><span>Aviser :</span>${PARTS[p].map((q) => `<label><input type="checkbox" data-part="${q}" ${on(q)}> ${PN[q]}</label>`).join('')}</div>`;
 
-/** Motifs qui correspondent au texte tapé ; celui qui s'appelle exactement comme le texte passe devant. */
+/** Motifs qui correspondent au texte tapé. Devant : le nom exact, puis les noms qui commencent par le texte, puis ceux dont un mot commence par le texte. */
 function motifsTrouves(p: Poste, txt: string) {
   const q = norm(txt).replace(/\s+/g, ' ').trim();
   if (q.length < 2) return null;
   const toks = q.split(' ');
-  const exact = (m: { l: string }) => +(norm(m.l).replace(/\s+/g, ' ').trim() === q);
-  return MOTL[p].filter((m) => { const k = norm(m.l + ' ' + m.kw); return toks.every((t) => k.includes(t)); }).sort((a, b) => exact(b) - exact(a));
+  const rang = (m: { l: string }) => { const l = norm(m.l).replace(/\s+/g, ' ').trim(); return l === q ? 3 : l.startsWith(q) ? 2 : (' ' + l).includes(' ' + q) ? 1 : 0; };
+  return MOTL[p].filter((m) => { const k = norm(m.l + ' ' + m.kw); return toks.every((t) => k.includes(t)); }).sort((a, b) => rang(b) - rang(a));
 }
 const sugMotifs = (p: Poste, txt: string, attr: string) => {
   const L = motifsTrouves(p, txt);
