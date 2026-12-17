@@ -8,6 +8,7 @@ import { creerCarte, dessinerUnites } from './carte';
 import { initCompte } from './compte';
 import * as piper from './piper';
 import { brancherMusique, tickMusique, etatMusique } from './musique';
+import { brancherBarre } from './barre';
 import { brancherUI, renderAll, hud, showIntro } from './ui';
 
 async function demarrer() {
@@ -25,6 +26,7 @@ async function demarrer() {
   creerCarte(document.querySelector('#map') as HTMLElement);
   brancherUI();
   brancherMusique();
+  brancherBarre();
   renderAll();
   showIntro();
   // Comptes joueurs : on réaffiche le menu quand la connexion change

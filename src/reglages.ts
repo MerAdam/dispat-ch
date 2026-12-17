@@ -18,6 +18,9 @@ export function reglagesCarteHTML() {
   return `<div class="rvar">${VARIANTES.map(([id, nom, desc]) => `<label class="${R.carte === id ? 'on' : ''}"><input type="radio" name="rcarte" value="${id}" ${R.carte === id ? 'checked' : ''}><b>${nom}</b><small>${desc}</small></label>`).join('')}</div>
   <label class="rchk"><input type="checkbox" id="rrelief" ${R.relief ? 'checked' : ''}>Bâtiments en relief (vus de près)</label>`;
 }
+/** Change le fond de carte depuis la barre d'outils (même effet que dans les Réglages). */
+export function choisirCarte(v: Variante) { R.carte = v; appliquerReglages(); sauver(); surCarte(); }
+export function choisirRelief(b: boolean) { R.relief = b; appliquerReglages(); sauver(); surCarte(); }
 export function appliquerReglages() {
   REG_CARTE.variante = R.carte; REG_CARTE.relief = R.relief;
   REG_SONS.vol = R.sons / 100; REG_SONS.off = R.off;

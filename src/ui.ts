@@ -1,5 +1,5 @@
 // Interface : postes, appels entrants, fenêtre d'appel, interventions, radio, écrans.
-import { POSTES, MOTL, MOT, PARTS, PN, NAME, TY, PREC, isNul, fits, type Poste, type Partenaire } from './data/regles';
+import { POSTES, MOTL, MOT, PARTS, PN, TY, PREC, isNul, fits, type Poste, type Partenaire } from './data/regles';
 import { fmtA, chercher, norm, G, type LngLat } from './data/lieux';
 import {
   S, U, UL, eta, dur, mins, clock, pickCall, ask, propose, engage, closeNo, transferer, annulerInter, dureeInter, renfort, raccrocher, demarrer,
@@ -11,6 +11,7 @@ import { dire, initSon, couperVoix } from './son';
 import { PIPER, chargerPiper } from './piper';
 import { noter } from './data/notes';
 import { jouerSon, CHOIX_SONS, tonaliteAttente } from './sons';
+import { icoAppels, reglagesBarreHTML, brancherReglagesBarre } from './barre';
 import { appliquerReglages, brancherReglages, reglagesSonsHTML, reglagesVoixHTML, reglagesCarteHTML, onCarte } from './reglages';
 import { ICONES } from './icones';
 import { SAVE, PERMANENTS, acheterPermanent } from './sauvegarde';
@@ -29,10 +30,14 @@ const mmss = (min: number) => { const s = Math.max(0, Math.round(min * 60)); ret
 const departType = (need: Record<string, number>) => Object.entries(need).map(([k, n]) => `${n} ${k}`).join(' + ');
 
 /* ---------- Barre du haut ---------- */
-export function renderTabs() {
-  // Le poste se choisit dans le menu de démarrage : ici on l'affiche seulement
-  const p = S.poste;
-  memo($('#tabs'), `<span class="poste on">${p} ${NAME[p]}${S.Q[p].length ? `<em>${S.Q[p].length}</em>` : ''}</span>`);
+// Le poste se choisit dans le menu de démarrage ; il n'est plus affiché en haut (la couleur du bandeau suffit).
+export function renderTabs() { if ($('#stopap').classList.contains('on') !== S.stopAppels || !$('#stopap').firstChild) boutonAppels(); }
+/** Bouton Stopper les appels : combiné seul, ou barré et surligné en jaune quand les appels sont stoppés. */
+function boutonAppels() {
+  const b = $('#stopap'), st = S.stopAppels;
+  b.innerHTML = icoAppels(st); b.classList.toggle('on', st); b.setAttribute('aria-pressed', String(st));
+  b.title = st ? 'Appels stoppés : clique pour les reprendre' : "Stopper les appels : le service continue, mais plus aucun nouvel appel n'arrive";
+  b.setAttribute('aria-label', st ? 'Reprendre les appels' : 'Stopper les appels');
 }
 const ICO_PAUSE = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="3" y="2" width="3.6" height="12" rx="1" fill="currentColor"/><rect x="9.4" y="2" width="3.6" height="12" rx="1" fill="currentColor"/></svg>';
 const ICO_LECTURE = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 2.2v11.6a.8.8 0 0 0 1.2.7l9.3-5.8a.8.8 0 0 0 0-1.4L5.2 1.5A.8.8 0 0 0 4 2.2z" fill="currentColor"/></svg>';
@@ -475,7 +480,9 @@ export function brancherUI() {
     const go = t.closest<HTMLElement>('[data-go]');
     if (go) { const I = S.inters.find((I) => I.id === +go.dataset.go!); if (I) { S.det = I.id; S.reinf = null; S.suivi = null; renderAll(); centrerSur(I.target); } }
   });
-  $('#stopap').onclick = () => { S.stopAppels = !S.stopAppels; $('#stopap').textContent = S.stopAppels ? 'Reprendre les appels' : 'Stopper les appels'; $('#stopap').classList.toggle('on', S.stopAppels); };
+  boutonAppels();
+  $('#stopap').onclick = () => { S.stopAppels = !S.stopAppels; boutonAppels(); };
+  brancherReglagesBarre($('#rbarre'));
   // Raccourcis : Espace = pause, 1/2/3 = vitesse ×1/×5/×20 (pas quand on tape dans un champ)
   document.addEventListener('keydown', (e) => {
     const t = e.target as HTMLElement;
@@ -492,7 +499,7 @@ export function brancherUI() {
   const fermerReglages = () => { if (!regl.classList.contains('on')) return; regl.classList.remove('on'); if (S.run) mettrePause(pauseAvant); };
   $('#reglb').onclick = () => {
     if (regl.classList.contains('on')) { fermerReglages(); return; }
-    $('#rsons').innerHTML = reglagesSonsHTML(); $('#rcarte').innerHTML = reglagesCarteHTML(); $('#rvoix').innerHTML = reglagesVoixHTML(); boutonVoix();
+    $('#rsons').innerHTML = reglagesSonsHTML(); $('#rcarte').innerHTML = reglagesCarteHTML(); $('#rbarre').innerHTML = reglagesBarreHTML(); $('#rvoix').innerHTML = reglagesVoixHTML(); boutonVoix();
     pauseAvant = S.pause; if (S.run) mettrePause(true); regl.classList.add('on');
   };
   $('#reglx').onclick = fermerReglages;
