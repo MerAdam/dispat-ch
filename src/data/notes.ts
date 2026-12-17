@@ -1,6 +1,14 @@
 // Notes de la fiche : chaque réponse d'appelant reformulée en note courte (écrites à la main, 16.12).
 // Une réponse absente d'ici est nettoyée automatiquement (voir noter).
 export const NOTES: Record<string, string> = {
+  "Non, personne n'est blessé, c'est juste de la tôle.": "Pas de blessé, dégâts matériels",
+  "Non, tout le monde va bien, ce n'est que matériel.": "Pas de blessé, dégâts matériels",
+  "Non, personne n'est blessé, c'est juste la voiture.": "Pas de blessé, dégâts au véhicule",
+  "Non, je n'ai rien, ce sont seulement des dégâts.": "Pas de blessé, dégâts matériels",
+  "Oui, le cycliste est blessé, il a mal au genou.": "Cycliste blessé au genou",
+  "Oui, il saigne au bras, il n'arrive pas à se relever.": "Cycliste blessé au bras, au sol",
+  "Oui ! La personne est par terre, elle bouge à peine !": "Piéton blessé au sol, bouge à peine",
+  "Oui, elle saigne à la tête, des gens s'occupent d'elle.": "Piéton blessé à la tête",
   "C'est l'huile de la poêle, j'ai voulu mettre de l'eau et ça a explosé.": "Feu d'huile, eau jetée dessus",
   "Les flammes sont sur la hotte maintenant, ça noircit tout.": "Flammes sur la hotte",
   "Ça vient du rez, je crois que ce sont les poussettes dans le hall qui brûlent.": "Poussettes en feu dans le hall, au rez",

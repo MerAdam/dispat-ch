@@ -73,9 +73,9 @@ const MOT_SRC: Record<Poste, [string, string, Record<string, number>, number, st
     ['ctr', 'Véhicule à contresens', { MOTO: 1, PAT: 1 }, 10, 'contresens autoroute circulation'],
     ['susp', 'Individu suspect', { PAT: 1 }, 8, 'suspect rode individu louche'],
     ['gib', 'Collision avec du gibier', { PAT: 1 }, 10, 'gibier chevreuil sanglier cerf renard percute collision animal garde faune'],
-    ['const', 'Constat', { PM: 1 }, 8, 'constat litige accrochage parti fuite refuse tiers'],
+    ['const', 'Constat', { PM: 1 }, 8, 'constat litige accrochage parti fuite degats refuse tiers'],
     ['indes', 'Indésirable', { PM: 1 }, 8, 'indesirable alcoolise perturbateur mendiant faire descendre sortir client'],
-    ['fuite', 'Délit de fuite', { PAT: 1 }, 10, 'delit fuite accident parti renverse plaque'],
+    ['fuite', 'Délit de fuite avec blessé', { PAT: 1 }, 10, 'delit fuite blesse accident parti renverse pieton cycliste plaque'],
     ['etal', "Vol à l'étalage", { PM: 1 }, 8, 'vol etalage magasin vigile retenu supermarche'],
     ['vand', 'Dommages à la propriété', { PM: 1 }, 8, 'vandalisme dommages degradation casse tags vitre'],
     ['stup', 'Trafic de stupéfiants', { PAT: 2 }, 10, 'drogue deal dealer trafic stupefiants'],
@@ -97,7 +97,7 @@ const VEH = ['VL seul', 'VL / VL', 'VL / PL', 'VL / 2 roues', 'VL / piéton', 'B
 export const PREC: Record<string, string[]> = {
   inc: [...VEH, 'PL seul', 'PL / 2 roues', 'PL / piéton'], avp: VEH, accm: VEH,
   anim: ['Chute dans l\'eau', 'Noyade', 'Sur un arbre'],
-  const: ['Litige', 'Fuite'],
+  const: ['Litige', 'Fuite (dégâts seuls)'],
   gib: ['Animal mort', 'Animal blessé', 'Bus ou tram impliqué'],
   indes: ['Transports publics', 'Commerce'],
   f_veh: ['Voiture', 'Poids lourd', 'Bus', 'Deux-roues'],
@@ -110,7 +110,7 @@ export const PREC: Record<string, string[]> = {
 export const QS: Record<Poste, [string, string][]> = {
   '118': [['ou', 'Où êtes-vous exactement ?'], ['quoi', 'Que se passe-t-il ?'], ['vict', 'Y a-t-il des blessés ou des personnes bloquées ?'], ['det', 'Décrivez-moi ce que vous voyez.'], ['tel', 'Votre numéro de rappel ?']],
   '144': [['ou', 'Où êtes-vous exactement ?'], ['quoi', 'Que se passe-t-il ?'], ['cons', 'La personne est-elle consciente ? Respire-t-elle ?'], ['age', 'Quel âge a la personne ?'], ['tel', 'Votre numéro de rappel ?']],
-  '117': [['ou', 'Où êtes-vous exactement ?'], ['quoi', 'Que se passe-t-il ?'], ['arme', 'Voyez-vous une arme ?'], ['desc', 'Pouvez-vous décrire les personnes ?'], ['tel', 'Votre numéro de rappel ?']],
+  '117': [['ou', 'Où êtes-vous exactement ?'], ['quoi', 'Que se passe-t-il ?'], ['vict', 'Il y a des blessés ?'], ['arme', 'Voyez-vous une arme ?'], ['desc', 'Pouvez-vous décrire les personnes ?'], ['tel', 'Votre numéro de rappel ?']],
 };
 /** Façons variées de poser chaque question (une est tirée au hasard pour chaque appel). */
 export const QV: Record<string, string[]> = {
@@ -177,12 +177,12 @@ export const QM: Record<string, Record<string, string[]>> = {
   volar: { desc: ["À quoi ressemblait l'auteur ? Il est parti par où ?", "Vous pouvez décrire le voleur et sa direction de fuite ?"] },
   camb: { desc: ['Vous voyez les auteurs ? Vous pouvez les décrire ?'] },
   viod: { arme: ["Est-ce qu'il a une arme ou un objet dangereux ?"], desc: ["Pouvez-vous me décrire l'auteur ?"] },
-  accm: { desc: ["Vous avez la description du véhicule ou la plaque ?"] },
+  accm: { vict: ['Il y a des blessés ?', "Quelqu'un est blessé ?"], desc: ["Vous avez la description du véhicule ou la plaque ?"] },
   ctr: { desc: ['Quel type de véhicule ? Quelle couleur ?'] },
   excv: { desc: ['Quel type de véhicule ? Vous avez la plaque ?'] },
-  fuite: { desc: ['Vous avez la plaque ou la description du véhicule ?'] },
+  fuite: { vict: ['Il y a des blessés ?', "Quelqu'un est blessé ?"], desc: ['Vous avez la plaque ou la description du véhicule ?'] },
   gib: { desc: ['Quel animal ? Il est encore sur la route ?', "C'était quel animal ? Où est-il maintenant ?"] },
-  const: { desc: ["Vous avez la plaque ou la description de l'autre véhicule ?", "Pouvez-vous décrire l'autre conducteur ?"] },
+  const: { vict: ['Il y a des blessés ?', "Quelqu'un est blessé ?"], desc: ["Vous avez la plaque ou la description de l'autre véhicule ?", "Pouvez-vous décrire l'autre conducteur ?"] },
   indes: { desc: ['Pouvez-vous décrire la personne ?', 'À quoi ressemble cette personne ?'] },
   escr: { desc: ['Pouvez-vous décrire la personne qui doit venir ?'] },
   stup: { desc: ['Pouvez-vous décrire les personnes ?'] },
@@ -203,6 +203,13 @@ export const QM: Record<string, Record<string, string[]>> = {
 };
 /** Questions qui n'ont pas de sens pour ce motif. */
 export const QCACHE: Record<string, string[]> = { disp: ['arme'], tap: ['arme'], accm: ['arme'], ctr: ['arme'], const: ['arme'], gib: ['arme'], excv: ['arme'], fuite: ['arme'], escr: ['arme'], n117: ['arme'], susp: [] };
+/** 117 : la question des blessés n'est posée que pour les accidents de la route (elle sépare constat et délit de fuite). */
+export const VICT117 = ['accm', 'const', 'fuite'];
+/** Réponse par défaut à « Il y a des blessés ? » quand le scénario n'en donne pas (que des dégâts). */
+export const VICT_DEF: Record<string, string[]> = {
+  accm: ["Non, personne n'est blessé, c'est juste de la tôle.", "Non, tout le monde va bien, ce n'est que matériel."],
+  const: ["Non, personne n'est blessé, c'est juste la voiture.", "Non, je n'ai rien, ce sont seulement des dégâts."],
+};
 /** Information indispensable : si on ne l'a pas demandée, les équipes la réclament. */
 export const REQ: Record<string, string> = {
   disp: 'desc', volar: 'desc', camb: 'desc', agrt: 'desc', susp: 'desc', fuite: 'desc', stup: 'desc', arme: 'arme', viod: 'arme',

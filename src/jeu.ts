@@ -1,6 +1,6 @@
 // Moteur du jeu : appels, engagements, déplacements, interventions, score.
 import { ACK, SUR_PLACE, PROGRES, BILAN, AMBIANCE, HOPITAUX, POSTES_POLICE } from './data/radio';
-import { POSTES, TY, MOT, SCEN, PN, fits, isNul, MINOR, QS, ACCUEIL, IMPATIENCE, REPONSE_OK, REPONSE_DEGEN, ATTENTE_ENGAGE, ATTENTE_FIN, QV, QTU, QVO, QMOI, QM, QCACHE, REQ, INFO_DEM, CALMES, CALME_OK, CALME_KO, PANIQUE, RAPPEL_CONF, PREC, FERME_ROUTE, RIRES, INDICES_CANULAR, QGENRE, genreTiers, CALMER_V, PRESSE_V, PRESSE_OK, RASSURER_V, RASSURER_OUI, QUOI_FAIRE, QUOI_FAIRE_RE, CONSIGNE_OK, CONSIGNES, CONSIGNES_DEF, CONSIGNES_FAUSSES, CONSIGNE_KO, CONSIGNES_MOI, CONSIGNES_MOI_DEF, CONSIGNES_PREC, CONSIGNES_MOI_PREC, CONSIGNES_FAUSSES_MOI, ROUTE_FERMEE, ROUTE_OUVERTE, ROUTE_FERMEE_RE, type Poste, type Partenaire, type Scenario, type LieuX } from './data/regles';
+import { POSTES, TY, MOT, SCEN, PN, fits, isNul, MINOR, QS, ACCUEIL, IMPATIENCE, REPONSE_OK, REPONSE_DEGEN, ATTENTE_ENGAGE, ATTENTE_FIN, QV, QTU, QVO, QMOI, QM, QCACHE, REQ, INFO_DEM, CALMES, CALME_OK, CALME_KO, PANIQUE, RAPPEL_CONF, PREC, FERME_ROUTE, RIRES, INDICES_CANULAR, QGENRE, genreTiers, CALMER_V, PRESSE_V, PRESSE_OK, RASSURER_V, RASSURER_OUI, QUOI_FAIRE, QUOI_FAIRE_RE, CONSIGNE_OK, CONSIGNES, CONSIGNES_DEF, CONSIGNES_FAUSSES, CONSIGNE_KO, CONSIGNES_MOI, CONSIGNES_MOI_DEF, CONSIGNES_PREC, CONSIGNES_MOI_PREC, CONSIGNES_FAUSSES_MOI, ROUTE_FERMEE, ROUTE_OUVERTE, ROUTE_FERMEE_RE, VICT117, VICT_DEF, type Poste, type Partenaire, type Scenario, type LieuX } from './data/regles';
 import { G, adresseAuHasard, adresseProche, lieuX, fmtA, arretAuHasard, arretProche, type Adresse, type Base, type LngLat } from './data/lieux';
 import { SAVE, sauver } from './sauvegarde';
 import { METEOS, EVENEMENTS, DIFFICULTES, meteoAuHasard, heureBoost, type Meteo, type Evenement } from './data/ambiance';
@@ -322,6 +322,7 @@ export function questionsDispo(c: Appel): [string, string][] {
   if (tpgTiers(c) && !c.asked.has('vehtpg') && c.asked.has('quoi')) extra.push(['vehtpg', c.ql.vehtpg]);
   return extra.concat(QS[c.p].map(([q]): [string, string] => [q, c.ql[q]]).filter(([q]) => {
     if (c.asked.has(q) || QCACHE[c.tpl.m]?.includes(q)) return false;
+    if (c.p === '117' && q === 'vict' && !VICT117.includes(c.tpl.m)) return false;
     if (q === 'ou') return c.vague;
     if (c.tpl.xf) return q === 'quoi';
     if (q === 'quoi') return true;
@@ -399,7 +400,7 @@ export function ask(q: string) {
 /** Réponse de l'appelant à une question (tirée une fois au hasard parmi les variantes). */
 function reponse(c: Appel, q: string): string | undefined {
   if (c.rep[q] != null) return c.rep[q];
-  const a = c.tpl.a[q]; if (a == null) return undefined;
+  const a = c.tpl.a[q] ?? (q === 'vict' ? VICT_DEF[c.tpl.m] : undefined); if (a == null) return undefined;
   return (c.rep[q] = Array.isArray(a) ? pick1(a) : a);
 }
 /** Temps réel qui passe pendant l'appel (pas le temps du jeu) : l'appelant s'impatiente. */
