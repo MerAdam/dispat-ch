@@ -11,6 +11,7 @@ import { dire, initSon, couperVoix } from './son';
 import { PIPER, chargerPiper } from './piper';
 import { noter } from './data/notes';
 import { jouerSon, CHOIX_SONS, tonaliteAttente } from './sons';
+import { actionDe, annulerSaisie, brancherReglagesRaccourcis, nomTouche, reglagesRaccourcisHTML } from './raccourcis';
 import { icoAppels, reglagesBarreHTML, brancherReglagesBarre } from './barre';
 import { appliquerReglages, brancherReglages, reglagesSonsHTML, reglagesVoixHTML, reglagesCarteHTML, onCarte } from './reglages';
 import { ICONES } from './icones';
@@ -42,8 +43,8 @@ function boutonAppels() {
 const ICO_PAUSE = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="3" y="2" width="3.6" height="12" rx="1" fill="currentColor"/><rect x="9.4" y="2" width="3.6" height="12" rx="1" fill="currentColor"/></svg>';
 const ICO_LECTURE = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 2.2v11.6a.8.8 0 0 0 1.2.7l9.3-5.8a.8.8 0 0 0 0-1.4L5.2 1.5A.8.8 0 0 0 4 2.2z" fill="currentColor"/></svg>';
 function renderVitesse() {
-  memo($('#vit'), `<button data-pp class="pp${S.pause ? ' on' : ''}" title="${S.pause ? 'Reprendre' : 'Pause'} (barre d'espace)" aria-label="${S.pause ? 'Reprendre' : 'Pause'}">${S.pause ? ICO_LECTURE : ICO_PAUSE}</button>`
-    + [1, 5, 20].map((v) => `<button data-sp="${v}" class="${S.sp === v && !S.pause ? 'on' : ''}" title="Touche ${[1, 5, 20].indexOf(v) + 1}">×${v}</button>`).join(''));
+  memo($('#vit'), `<button data-pp class="pp${S.pause ? ' on' : ''}" title="${S.pause ? 'Reprendre' : 'Pause'}${nomTouche('pause') ? ` (touche ${nomTouche('pause')})` : ''}" aria-label="${S.pause ? 'Reprendre' : 'Pause'}">${S.pause ? ICO_LECTURE : ICO_PAUSE}</button>`
+    + [1, 5, 20].map((v) => `<button data-sp="${v}" class="${S.sp === v && !S.pause ? 'on' : ''}" title="${nomTouche(('x' + v) as 'x1') ? 'Touche ' + nomTouche(('x' + v) as 'x1') : 'Vitesse ×' + v}">×${v}</button>`).join(''));
 }
 export function mettrePause(on: boolean) { S.pause = on; renderVitesse(); }
 
@@ -535,23 +536,35 @@ export function brancherUI() {
   boutonAppels();
   $('#stopap').onclick = () => { S.stopAppels = !S.stopAppels; boutonAppels(); };
   brancherReglagesBarre($('#rbarre'));
-  // Raccourcis : Espace = pause, 1/2/3 = vitesse ×1/×5/×20 (pas quand on tape dans un champ)
+  // Raccourcis clavier (modifiables dans les Réglages) : jamais quand on tape dans un champ ni fenêtre des Réglages ouverte
+  brancherReglagesRaccourcis($('#rkeys'));
   document.addEventListener('keydown', (e) => {
     const t = e.target as HTMLElement;
-    if (!S.run || e.ctrlKey || e.metaKey || e.altKey || t.closest('input,textarea,select,[contenteditable]') || document.body.classList.contains('enmenu')) return;
-    if (e.code === 'Space') { e.preventDefault(); mettrePause(!S.pause); }
-    const v = { Digit1: 1, Digit2: 5, Digit3: 20, Numpad1: 1, Numpad2: 5, Numpad3: 20 }[e.code];
-    if (v) { e.preventDefault(); S.sp = v; mettrePause(false); }
+    if (!S.run || e.ctrlKey || e.metaKey || e.altKey || e.repeat || t.closest('input,textarea,select,[contenteditable]') || document.body.classList.contains('enmenu') || $('#regl').classList.contains('on')) return;
+    const a = actionDe(e); if (!a) return;
+    e.preventDefault();
+    if (a === 'pause') mettrePause(!S.pause);
+    else if (a === 'x1' || a === 'x5' || a === 'x20') { S.sp = { x1: 1, x5: 5, x20: 20 }[a]; mettrePause(false); }
+    else if (a === 'decrocher') {
+      // L'appel qui sonne depuis le plus longtemps, si on n'est pas déjà en ligne
+      const q = [...S.Q[S.poste]].sort((x, y) => x.ring - y.ring)[0];
+      const b = q && document.querySelector<HTMLButtonElement>(`#queue [data-pick="${q.id}"]`);
+      if (b && !b.disabled) b.click();
+    } else if (a === 'raccrocher') {
+      // Le bouton Raccrocher visible : ligne d'un partenaire d'abord, sinon l'appel d'urgence
+      const b = [...document.querySelectorAll<HTMLButtonElement>('#lfin, #racc2, #racc')].find((x) => x.offsetParent && !x.disabled);
+      b?.click();
+    }
   });
   // Réglages : fenêtre au centre, le jeu se met en pause tant qu'elle est ouverte
   appliquerReglages();
   const regl = $('#regl'); let pauseAvant = false;
   brancherReglages(regl); onClicInter((id) => { const I = S.inters.find((I) => I.id === id && I.st === 'run' && I.p === S.poste); if (I) { S.det = I.id; S.reinf = null; S.suivi = null; renderAll(); centrerSur(I.target); } });
   onCarte(majStyleCarte);
-  const fermerReglages = () => { if (!regl.classList.contains('on')) return; regl.classList.remove('on'); if (S.run) mettrePause(pauseAvant); };
+  const fermerReglages = () => { if (!regl.classList.contains('on')) return; regl.classList.remove('on'); annulerSaisie(); renderVitesse(); if (S.run) mettrePause(pauseAvant); };
   $('#reglb').onclick = () => {
     if (regl.classList.contains('on')) { fermerReglages(); return; }
-    $('#rsons').innerHTML = reglagesSonsHTML(); $('#rcarte').innerHTML = reglagesCarteHTML(); $('#rbarre').innerHTML = reglagesBarreHTML(); $('#rvoix').innerHTML = reglagesVoixHTML(); boutonVoix();
+    $('#rsons').innerHTML = reglagesSonsHTML(); $('#rcarte').innerHTML = reglagesCarteHTML(); $('#rbarre').innerHTML = reglagesBarreHTML(); annulerSaisie(); $('#rkeys').innerHTML = reglagesRaccourcisHTML(); $('#rvoix').innerHTML = reglagesVoixHTML(); boutonVoix();
     pauseAvant = S.pause; if (S.run) mettrePause(true); regl.classList.add('on');
   };
   $('#reglx').onclick = fermerReglages;
