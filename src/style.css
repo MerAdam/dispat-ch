@@ -528,3 +528,11 @@ body.enmenu #cartew{display:none}
 /* Appels stoppés : fond ambre foncé, bordure jaune, combiné blanc barré de rouge */
 #stopap.on{background:#6b5a30;border:2px solid #f2bd55;color:#fff;padding:0 6px}
 #stopap.on:hover{border-color:#ffd77a;background:#7a6738}
+/* Fonds de carte : les 4 côte à côte, avec un aperçu */
+#cartew{width:auto}
+#cartew .cvar{grid-template-columns:repeat(4,150px)}
+#cartew .cvar button{padding:6px;gap:6px;align-items:stretch}
+#cartew .cvar img,#regl .rvar img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:5px;border:1px solid var(--ln)}
+#cartew .cvar b{padding:0 2px 2px}
+#regl .rvar{grid-template-columns:repeat(4,1fr)}
+#regl .rvar label{padding:6px}

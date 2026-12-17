@@ -83,7 +83,7 @@ export function renderBarre() {
 
 /* ---------- Choix du fond de carte (s'ouvre sous le bouton) ---------- */
 function remplirCartes() {
-  cartew.innerHTML = `<div class="cvar">${VARIANTES.map(([id, nom, desc]) => `<button class="${REG_CARTE.variante === id ? 'on' : ''}" data-cv="${id}" aria-pressed="${REG_CARTE.variante === id}"><b>${nom}</b><small>${desc}</small></button>`).join('')}</div>
+  cartew.innerHTML = `<div class="cvar">${VARIANTES.map(([id, nom, desc]) => `<button class="${REG_CARTE.variante === id ? 'on' : ''}" data-cv="${id}" aria-pressed="${REG_CARTE.variante === id}" title="${esc(desc)}"><img src="${import.meta.env.BASE_URL}cartes/${id}.jpg" alt="" width="150" height="100"><b>${nom}</b></button>`).join('')}</div>
     <label class="rchk"><input type="checkbox" id="crelief" ${REG_CARTE.relief ? 'checked' : ''}>Bâtiments en relief (vus de près)</label>`;
 }
 function fermerCartes() { cartew?.classList.remove('on'); barre?.querySelector('[data-bw="carte"]')?.setAttribute('aria-expanded', 'false'); }

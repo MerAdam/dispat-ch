@@ -15,7 +15,7 @@ export const REG_CARTE = { variante: R.carte, relief: R.relief };
 let surCarte = () => {};
 export const onCarte = (f: () => void) => { surCarte = f; };
 export function reglagesCarteHTML() {
-  return `<div class="rvar">${VARIANTES.map(([id, nom, desc]) => `<label class="${R.carte === id ? 'on' : ''}"><input type="radio" name="rcarte" value="${id}" ${R.carte === id ? 'checked' : ''}><b>${nom}</b><small>${desc}</small></label>`).join('')}</div>
+  return `<div class="rvar">${VARIANTES.map(([id, nom, desc]) => `<label class="${R.carte === id ? 'on' : ''}"><input type="radio" name="rcarte" value="${id}" ${R.carte === id ? 'checked' : ''}><img src="${import.meta.env.BASE_URL}cartes/${id}.jpg" alt="" width="150" height="100"><b>${nom}</b><small>${desc}</small></label>`).join('')}</div>
   <label class="rchk"><input type="checkbox" id="rrelief" ${R.relief ? 'checked' : ''}>Bâtiments en relief (vus de près)</label>`;
 }
 /** Change le fond de carte depuis la barre d'outils (même effet que dans les Réglages). */
