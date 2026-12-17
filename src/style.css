@@ -536,3 +536,9 @@ body.enmenu #cartew{display:none}
 #cartew .cvar b{padding:0 2px 2px}
 #regl .rvar{grid-template-columns:repeat(4,1fr)}
 #regl .rvar label{padding:6px}
+/* Réglages : raccourcis clavier */
+#regl .rkey{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+#regl .rkl{display:grid;grid-template-columns:1fr 190px 70px;align-items:center;gap:8px;font-size:14px}
+#regl .kbd{min-height:32px;padding:3px 10px;font:600 14px/1 ui-monospace,Consolas,monospace;background:#0d1419;border-bottom-width:3px}
+#regl .kbd.attend{border-color:var(--acc);color:var(--acc);font-family:inherit;font-weight:500;animation:hl 1.4s infinite}
+#regl #rkmsg:empty{display:none}
