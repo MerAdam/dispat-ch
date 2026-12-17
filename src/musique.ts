@@ -28,7 +28,15 @@ let etat: 'arret' | 'charge' | 'direct' | 'erreur' = 'arret';
 /** Facteur de volume actuel (1 = normal, R.baisse/100 pendant un appel), qui glisse en douceur. */
 let facteur = 1;
 let enAppel = false;
-let w: HTMLElement, bouton: HTMLElement;
+let w: HTMLElement;
+/** Bouton de la barre d'outils sous lequel le panneau s'ouvre. */
+let ancre: HTMLElement | null = null;
+/** Titre en cours, seulement si la radio le publie (sinon vide). */
+let titre = '';
+const ecouteurs: (() => void)[] = [];
+/** Prévient la barre d'outils (mini lecteur) à chaque changement. */
+export const surMusique = (f: () => void) => { ecouteurs.push(f); };
+const prevenir = () => ecouteurs.forEach((f) => f());
 
 const station = () => toutes().find((s) => s.id === R.station) || STATIONS[0];
 const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
@@ -45,12 +53,15 @@ function lancer() {
   }
   // Un flux en direct se relance depuis le début pour ne pas rejouer un vieux morceau en mémoire
   audio.src = station().url;
+  titre = '';
   joue = true; etat = 'charge'; appliquerVolume(); statut();
   audio.play().catch((e: Error) => { if (joue && e.name !== 'AbortError') { etat = 'erreur'; joue = false; statut(); } });
+  chercherTitre();
 }
 function arreter() {
   joue = false; etat = 'arret';
   if (audio) { audio.pause(); audio.removeAttribute('src'); audio.load(); }
+  titre = '';
   statut();
 }
 
@@ -67,6 +78,7 @@ export function tickMusique(dt: number, appel: boolean) {
 
 function statut() {
   if (!w) return;
+  majSession();
   const s = w.querySelector('#muse') as HTMLElement;
   s.className = 'muse ' + etat;
   s.textContent = etat === 'erreur' ? 'Cette radio ne répond pas. Essaie une autre station.'
@@ -76,23 +88,86 @@ function statut() {
   const jb = w.querySelector('#mujoue') as HTMLElement;
   jb.textContent = joue ? '■ Arrêter' : '▶ Écouter';
   jb.classList.toggle('on', joue);
-  bouton.classList.toggle('on', joue);
-  bouton.title = joue ? `Musique : ${station().nom}` : 'Radio musicale';
+  const ti = w.querySelector('#muti') as HTMLElement;
+  ti.textContent = joue && titre ? titre : ''; ti.title = ti.textContent;
+  prevenir();
 }
 
+/** Place le panneau juste sous le bouton de la barre d'outils, sans sortir de l'écran. */
+function placer() {
+  if (!ancre || !R.ouvert) return;
+  const r = ancre.getBoundingClientRect();
+  w.style.top = Math.round(r.bottom + 8) + 'px';
+  w.style.left = Math.round(Math.max(8, Math.min(r.left, innerWidth - w.offsetWidth - 8))) + 'px';
+}
 function afficher() {
   w.classList.toggle('on', R.ouvert);
-  bouton.setAttribute('aria-expanded', String(R.ouvert));
+  placer();
+  prevenir();
+}
+/** Ouvre ou ferme le panneau complet sous le bouton donné. */
+export function basculerPanneau(sous: HTMLElement) {
+  R.ouvert = !(R.ouvert && ancre === sous); ancre = sous; afficher();
+}
+export function fermerPanneau() { if (R.ouvert) { R.ouvert = false; afficher(); } }
+export const panneauOuvert = () => R.ouvert;
+/** Lecture ou arrêt (un direct ne se met pas vraiment en pause : on le relance au présent). */
+export function jouerArreter() { if (joue) arreter(); else lancer(); }
+/** Station suivante (1) ou précédente (−1) ; la musique continue si elle jouait. */
+export function stationVoisine(d: 1 | -1) {
+  const l = toutes(), i = l.findIndex((s) => s.id === R.station);
+  R.station = l[(i + d + l.length) % l.length].id; sauver(); titre = '';
+  (w.querySelector('#musta') as HTMLSelectElement).value = R.station; majRetirer();
+  if (joue) lancer(); else statut();
+}
+/** Ce que le mini lecteur affiche. */
+export const infoMusique = () => ({ joue, etat, station: station().nom, titre: joue ? titre : '' });
+
+/* Titre en cours : beaucoup de radios Icecast publient /status-json.xsl. On l'interroge ;
+   si la radio ne répond pas (ou refuse), on n'affiche rien et on ne redemande plus. */
+const sansTitre = new Set<string>();
+let minuteurTitre = 0;
+async function chercherTitre() {
+  clearTimeout(minuteurTitre);
+  if (!joue) return;
+  const s = station(); let u: URL;
+  try { u = new URL(s.url); } catch { return; }
+  if (!sansTitre.has(u.origin)) {
+    try {
+      const rep = await fetch(u.origin + '/status-json.xsl', { signal: AbortSignal.timeout(6000), cache: 'no-store' });
+      if (!rep.ok) throw new Error(String(rep.status));
+      const src = (await rep.json())?.icestats?.source;
+      const liste: { listenurl?: string; title?: string; artist?: string }[] = Array.isArray(src) ? src : src ? [src] : [];
+      const m = liste.find((x) => x.listenurl && new URL(x.listenurl, u).pathname === u.pathname) || (liste.length === 1 ? liste[0] : undefined);
+      const t = m ? [m.artist, m.title].filter(Boolean).join(' – ').trim() : '';
+      if (station().id === s.id && joue) { titre = t; statut(); }
+    } catch { sansTitre.add(u.origin); }
+  }
+  if (!sansTitre.has(u.origin)) minuteurTitre = window.setTimeout(chercherTitre, 30000);
 }
 
-/** Construit le widget et le bouton de la barre du haut. */
+/** Commandes multimédias du système (touches du clavier, fenêtre de Windows) : même lecteur. */
+function majSession() {
+  const ms = navigator.mediaSession; if (!ms || typeof MediaMetadata === 'undefined') return;
+  ms.metadata = joue ? new MediaMetadata({ title: titre || station().nom, artist: titre ? station().nom : 'Radio en direct', album: 'dispatCH' }) : null;
+  ms.playbackState = joue ? 'playing' : 'paused';
+}
+function brancherSession() {
+  const ms = navigator.mediaSession; if (!ms) return;
+  const a = (n: MediaSessionAction, f: () => void) => { try { ms.setActionHandler(n, f); } catch { /* non pris en charge */ } };
+  a('play', () => { if (!joue) lancer(); }); a('pause', () => { if (joue) arreter(); }); a('stop', () => { if (joue) arreter(); });
+  a('nexttrack', () => stationVoisine(1)); a('previoustrack', () => stationVoisine(-1));
+}
+
+/** Construit le panneau de la radio (il s'ouvre depuis la barre d'outils). */
 export function brancherMusique() {
-  bouton = document.querySelector('#musb')!;
+  R.ouvert = false;
   w = document.createElement('div');
   w.id = 'musw'; w.setAttribute('role', 'region'); w.setAttribute('aria-label', 'Radio musicale');
   w.innerHTML = `<header><b>Radio musicale</b><button class="mini" id="mux" title="Fermer le lecteur (la musique continue)">Fermer</button></header>
     <div class="murow"><select id="musta" aria-label="Station"></select><button class="mini" id="musup" title="Retirer cette radio de ta liste" hidden>Retirer</button></div>
     <div class="murow"><button id="mujoue">▶ Écouter</button><span id="muse" class="muse"></span></div>
+    <p id="muti" class="muti"></p>
     <label class="murg"><span>Volume</span><input type="range" id="muvol" min="0" max="100" value="${R.vol}"><b>${R.vol} %</b></label>
     <label class="muchk"><input type="checkbox" id="muauto" ${R.auto ? 'checked' : ''}>Baisser pendant les appels</label>
     <label class="murg"><span>En appel</span><input type="range" id="mubas" min="0" max="80" step="5" value="${R.baisse}" ${R.auto ? '' : 'disabled'}><b>${R.baisse} %</b></label>
@@ -105,12 +180,13 @@ export function brancherMusique() {
   document.body.appendChild(w);
   remplirListe();
 
-  bouton.onclick = () => { R.ouvert = !R.ouvert; sauver(); afficher(); };
-  w.querySelector<HTMLElement>('#mux')!.onclick = () => { R.ouvert = false; sauver(); afficher(); bouton.focus(); };
+  w.querySelector<HTMLElement>('#mux')!.onclick = () => { R.ouvert = false; afficher(); ancre?.focus(); };
+  addEventListener('resize', placer);
+  brancherSession();
   w.querySelector<HTMLElement>('#mujoue')!.onclick = () => (joue ? arreter() : lancer());
   w.addEventListener('change', (e) => {
     const t = e.target as HTMLInputElement & HTMLSelectElement;
-    if (t.id === 'musta') { R.station = t.value; sauver(); majRetirer(); lancer(); }
+    if (t.id === 'musta') { R.station = t.value; titre = ''; sauver(); majRetirer(); lancer(); }
     if (t.id === 'muauto') { R.auto = t.checked; (w.querySelector('#mubas') as HTMLInputElement).disabled = !t.checked; sauver(); statut(); }
   });
   w.addEventListener('input', (e) => {
