@@ -222,6 +222,9 @@ export type Partenaire = Poste | 'SIG' | 'TPG' | 'PRESSE' | 'FAUNE';
 export const ACCUEIL: Record<Poste, string> = { '118': "Urgence pompiers, j'écoute.", '144': "Urgence sanitaire, j'écoute.", '117': "Urgence police, j'écoute." };
 /** Noms des centrales : CECAL 117 (Centrale d'Engagement, de Coordination et d'ALarme), CETA 118 (Centrale d'Engagement et de Traitement des Alarmes), CASU 144 (Centrale d'Appels Sanitaires Urgents). */
 export const CENTRALE: Record<Poste, string> = { '117': 'CECAL 117', '118': 'CETA 118', '144': 'CASU 144' };
+/** Transfert d'appel : « transférer … » et ce que dit l'opérateur à l'appelant. */
+export const VERS: Record<Poste, string> = { '118': 'aux pompiers (118)', '144': 'au sanitaire (144)', '117': 'à la police (117)' };
+export const VERS_DIT: Record<Poste, string> = { '118': 'les pompiers', '144': 'la centrale sanitaire', '117': 'la police' };
 /** Ce que dit l'appelant quand on ne fait rien. */
 export const IMPATIENCE = [
   'Allô ? Vous êtes toujours là ?',
@@ -329,6 +332,8 @@ export interface Scenario {
   plus?: Record<string, number>;
   /** Poids de base au tirage (1 par défaut, plus petit = plus rare). */
   w?: number;
+  /** L'appel concerne un autre service : il faut le transférer (sans rien engager chez soi). */
+  vers?: Poste;
 }
 export { SCEN } from './scenarios';
 

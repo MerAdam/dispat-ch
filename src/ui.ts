@@ -2,10 +2,10 @@
 import { POSTES, MOTL, MOT, PARTS, PN, NAME, TY, PREC, isNul, fits, type Poste, type Partenaire } from './data/regles';
 import { fmtA, chercher, norm, G, type LngLat } from './data/lieux';
 import {
-  S, U, UL, eta, dur, mins, clock, pickCall, ask, propose, engage, closeNo, annulerInter, dureeInter, renfort, raccrocher, demarrer,
+  S, U, UL, eta, dur, mins, clock, pickCall, ask, propose, engage, closeNo, transferer, annulerInter, dureeInter, renfort, raccrocher, demarrer,
   encaisser, demanderIndice, questionsDispo, propice, agir, missing, besoin, aviser, aPrevenir, couverts, libre, libreDans, annulerMoyen, mettreEnAttente, acheter, ACHATS, ev, rattacher, intersProches, appelerPartenaire, rappelerAppelant, annulerMission, repondrePartenaire, finLigne, etapeLigne, tpgTiers, type Ligne2, type Inter, type Bilan, type Ligne, type Appel, type Demande,
 } from './jeu';
-import { LIGNE, DEMANDES_PART, CENTRALE } from './data/regles';
+import { LIGNE, DEMANDES_PART, CENTRALE, VERS } from './data/regles';
 import { centrerSur, dessinerMarques, vueCanton, suivre, onArretSuivi, majStyleCarte, onClicInter } from './carte';
 import { dire, initSon, couperVoix } from './son';
 import { PIPER, chargerPiper } from './piper';
@@ -121,7 +121,7 @@ const infosHTML = (c: Appel) => `${(c.tpl.tpg || (tpgTiers(c) && c.asked.has('ve
 let aideOuverte = false;
 /** Aide de la fiche : indice de motif contre 5 points. */
 function aideHTML(c: Appel) {
-  return `<div class="aide">${c.indice ? `<p class="info">Indice : ${isNul(c.tpl.m) ? 'clôturer sans suite' : `« ${esc(MOT[c.tpl.m].l)} »`}</p>` : `<button class="mini" id="indice">Indice sur le motif (−5 pts)</button>`}</div>`;
+  return `<div class="aide">${c.indice ? `<p class="info">Indice : ${c.tpl.vers ? `transférer ${VERS[c.tpl.vers]}` : isNul(c.tpl.m) ? 'clôturer sans suite' : `« ${esc(MOT[c.tpl.m].l)} »`}</p>` : `<button class="mini" id="indice">Indice sur le motif (−5 pts)</button>`}</div>`;
 }
 /** Annuler une intervention : on choisit d'abord la raison. */
 let annulOuvert: number | null = null;
@@ -158,7 +158,8 @@ function ficheHTML(c: Appel) {
   const prec = c.motif && PREC[c.motif]
     ? `<div class="prec"><span>Précision</span>${PREC[c.motif].map((x) => `<button class="${c.prec === x ? 'on' : ''}" data-prec="${esc(x)}">${esc(x)}</button>`).join('')}</div>` : '';
   return `<h3 class="fh">Fiche <button class="mini aideb${aideOuverte ? ' on' : ''}" id="aide" aria-expanded="${aideOuverte}">? Aide</button></h3>${aideOuverte ? aideHTML(c) : ''}${c.rappel ? '<p class="warnbox">Rappel : l\'appelant dit avoir déjà appelé.</p>' : ''}<dl><dt>Adresse</dt>${adr}${infosHTML(c)}</dl>${ratt}<h3>Motif</h3>${motifHTML(c)}${prec}${dep}
-    <div class="clore"><span>Clore sans engager :</span><button class="sans" id="nulc">Canular</button><button class="sans" id="nul" title="Faux appel, erreur, renseignement…">Autre</button><small>Autre : faux appel, erreur, renseignement…</small></div>`;
+    <div class="clore"><span>Clore sans engager :</span><button class="sans" id="nulc">Canular</button><button class="sans" id="nul" title="Faux appel, erreur, renseignement…">Autre</button><small>Autre : faux appel, erreur, renseignement…</small></div>
+    <div class="clore trf"><span>Pas pour nous ? Transférer à :</span>${POSTES.filter((q) => q !== p).map((q) => `<button class="sans" data-trf="${q}">${esc(PN[q])}</button>`).join('')}</div>`;
 }
 
 /** Types réclamés sans aucun moyen libre : le prochain qui se libère, à réserver. */
@@ -398,6 +399,7 @@ export function brancherUI() {
     if (bid === 'eng') engage();
     if (bid === 'nul') closeNo();
     if (bid === 'nulc') closeNo('canular');
+    const trf = t.closest<HTMLElement>('[data-trf]'); if (trf) { transferer(trf.dataset.trf as Poste); return; }
     const ico = t.closest<HTMLElement>('[data-icano]'); if (ico) { annulOuvert = +ico.dataset.icano!; renderWin(); renderDet(); return; }
     if (t.closest('[data-icanx]')) { annulOuvert = null; renderWin(); renderDet(); return; }
     const ica = t.closest<HTMLElement>('[data-ican]');
@@ -622,6 +624,7 @@ function brancherCompte() {
 }
 /** Familles d'erreurs pour le bilan. */
 const ERREURS: [RegExp, string][] = [
+  [/au lieu d'être transféré|à transférer/, 'Appels non transférés'], [/mauvais service/, 'Transferts au mauvais service'],
   [/décroché après/, 'Décroché trop tard'], [/engagement après/, 'Engagement trop lent'], [/motif choisi/, 'Mauvais motif'],
   [/précision/, 'Précision du motif'], [/mauvaise adresse/, 'Mauvaise adresse'], [/manquant/, 'Pas assez de moyens au départ'],
   [/en trop/, 'Trop de moyens engagés'], [/partenaire non avisé/, 'Services non avisés'], [/mauvaise info/, 'Mauvaises infos aux partenaires'],

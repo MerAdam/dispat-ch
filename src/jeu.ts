@@ -5,7 +5,7 @@ import { G, adresseAuHasard, adresseProche, lieuX, fmtA, arretAuHasard, arretPro
 import { SAVE, sauver } from './sauvegarde';
 import { METEOS, EVENEMENTS, DIFFICULTES, meteoAuHasard, heureBoost, type Meteo, type Evenement } from './data/ambiance';
 import { tempsRoute, trajet, surTrajet, type Trajet } from './routage';
-import { DEMANDES_PART, BESOIN_PART, LIGNE } from './data/regles';
+import { DEMANDES_PART, BESOIN_PART, LIGNE, CENTRALE, VERS, VERS_DIT } from './data/regles';
 
 export const rnd = (a: number, b: number) => a + Math.random() * (b - a);
 export const pick1 = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
@@ -32,6 +32,7 @@ export interface Appel {
   /** Route fermée ou circulation maintenue (accidents, arbre…), dit par l'appelant. */ route?: 'fermee' | 'ouverte';
   /** L'appelant a demandé quoi faire en attendant ; consignes déjà données. */ quoi?: boolean; consignes?: string[]; donnees?: string[]; bonne?: string; mauvaises?: number;
   /** Phrase d'opérateur tirée pour l'état courant de la conversation (calmer, rassurer). */ phr?: { k: number; calmer: string; rassure: string; presse: boolean };
+  /** Service auquel le joueur a transféré l'appel. */ transfert?: Poste;
   /** Intervention réelle à laquelle cet appel se rapporte (doublon ou rappel). */
   lien?: number; rappel?: boolean;
   /** Intervention à laquelle le joueur a rattaché l'appel. */
@@ -715,10 +716,28 @@ export function closeNo(raison: 'canular' | 'autre' = 'autre') {
   const why: string[] = [];
   let s = pickPen(c, 100, why);
   if (c.tpl.canular) { s = raison === 'canular' ? 150 : 100; why.length = 0; why.push(raison === 'canular' ? 'canular démasqué avant tout engagement (150)' : 'canular clos sans engagement, mais pas signalé comme canular (100)'); }
+  else if (c.tpl.vers) { s = 30; why.length = 0; why.push(`appel à transférer ${VERS[c.tpl.vers]}, clos sans suite au lieu d'être transféré (30)`); }
   else if (!isNul(c.tpl.m)) { s = 0; why.push('appel urgent clôturé sans engagement (−100)'); } else why.push('appel non fondé bien identifié');
   if (c.indice) { s = Math.max(0, s - 5); why.push('indice de motif utilisé (−5)'); }
-  S.score += s; S.done.push({ l: MOT[c.tpl.m].l, a: fmtA(c.addr), s, why, p, d: detailAppel(c) });
+  S.score += s; S.done.push({ l: c.tpl.vers ? `Appel à transférer (${PN[c.tpl.vers]})` : MOT[c.tpl.m].l, a: fmtA(c.addr), s, why, p, d: detailAppel(c) });
   radio(p, `Appel clôturé sans suite${raison === 'canular' ? ', canular' : ''} (${s} pts).`, s ? 'ok' : 'warn', 'CTA');
+  S.A[p] = null; ev.silence(); ev.tout();
+}
+/** Transférer l'appel à un autre service : il est clos ici, sans créer d'appel au poste cible (postes indépendants). */
+export function transferer(q: Poste) {
+  const p = S.poste, c = S.A[p]; if (!c || c.engaged || q === p) return;
+  const why: string[] = [];
+  let s: number;
+  if (c.tpl.canular) { s = 50; why.push(`canular transféré ${VERS[q]} au lieu d'être démasqué (50)`); }
+  else if (c.tpl.vers === q) { s = pickPen(c, 100, why); why.push(`appel bien transféré ${VERS[q]}`); }
+  else if (c.tpl.vers) { s = 30; why.push(`transféré ${VERS[q]} au lieu du ${c.tpl.vers}, mauvais service (30)`); }
+  else if (isNul(c.tpl.m)) { s = 30; why.push(`appel non fondé transféré ${VERS[q]} pour rien, mauvais service (30)`); }
+  else { s = 0; why.push(`appel urgent transféré ${VERS[q]} au lieu d'engager des moyens, mauvais service (−100)`); }
+  if (c.indice) { s = Math.max(0, s - 5); why.push('indice de motif utilisé (−5)'); }
+  c.transfert = q;
+  c.log.push({ w: 'o', t: `Ne quittez pas, je vous passe ${VERS_DIT[q]}.` }, { w: 'i', t: `Appel transféré ${VERS[q]}.` });
+  S.score += s; S.done.push({ l: c.tpl.vers ? `Appel à transférer (${PN[c.tpl.vers]})` : MOT[c.tpl.m].l, a: fmtA(c.addr), s, why, p, d: detailAppel(c) });
+  radio(p, `Appel transféré au ${CENTRALE[q]} (${s} pts).`, s >= 100 ? 'ok' : 'warn', 'CTA');
   S.A[p] = null; ev.silence(); ev.tout();
 }
 export function missing(need: Record<string, number>, us: Unite[]) {
@@ -809,7 +828,7 @@ export function detailAppel(c: Appel, I?: Inter): Detail {
   const corr: Corr[] = [];
   const motifOk = c.motif === c.tpl.m && (!c.tpl.prec || !PREC[c.motif] || c.prec === c.tpl.prec);
   if (c.tpl.canular) corr.push({ k: 'Nature', att: 'Canular', fait: I ? (I.annulR === 'canular' ? 'Moyens engagés puis annulés (canular)' : I.annulR ? 'Moyens engagés puis annulés' : 'Moyens engagés') : 'Clos sans engager', ok: !I || I.annulR === 'canular' });
-  else corr.push({ k: 'Motif', att: nomM(c.tpl.m, PREC[c.tpl.m] ? c.tpl.prec : undefined), fait: c.motif ? nomM(c.motif, c.prec || undefined) : (I ? '—' : 'Clos sans engager'), ok: c.motif ? motifOk : isNul(c.tpl.m) });
+  else if (!c.tpl.vers) corr.push({ k: 'Motif', att: nomM(c.tpl.m, PREC[c.tpl.m] ? c.tpl.prec : undefined), fait: c.motif ? nomM(c.motif, c.prec || undefined) : (I ? '—' : c.transfert ? 'Transféré' : 'Clos sans engager'), ok: c.motif ? motifOk : isNul(c.tpl.m) && !c.transfert });
   if (I) {
     corr.push({ k: 'Adresse', att: fmtA(c.addr), fait: fmtA(I.ch), ok: !I.pen.addr });
     if (!c.tpl.canular && !isNul(c.tpl.m)) {
@@ -820,6 +839,7 @@ export function detailAppel(c: Appel, I?: Inter): Detail {
     }
     for (const e of I.errLigne || []) { const m = /^(.*?) : « (.*) » au lieu de « (.*) »$/.exec(e); if (m) corr.push({ k: m[1], att: m[3], fait: m[2], ok: false }); }
   }
+  if (c.tpl.vers || c.transfert) corr.push({ k: 'Transfert', att: c.tpl.vers ? PN[c.tpl.vers] : 'aucun', fait: c.transfert ? PN[c.transfert] : I ? 'aucun, moyens engagés' : 'aucun, clos sans suite', ok: c.tpl.vers === c.transfert });
   if (c.quoi && c.bonne) {
     const mauv = (c.donnees || []).filter((x) => x !== c.bonne);
     corr.push({ k: 'Consigne', att: c.bonne, fait: [...mauv, ...(c.donnees?.includes(c.bonne) ? [c.bonne] : [])].join(' / ') || 'aucune', ok: !mauv.length && !!c.donnees?.includes(c.bonne) });
@@ -945,7 +965,7 @@ export function demarrer(p: Poste, o: { heure: number; meteo: string; evt: strin
 export function demanderIndice() {
   const c = S.A[S.poste]; if (!c || c.indice) return;
   c.indice = true;
-  c.log.push({ w: 'i', t: isNul(c.tpl.m) ? "Indice : rien ne justifie d'engager des moyens, clôturez sans suite. (−5)" : `Indice : le motif est « ${MOT[c.tpl.m].l} ». (−5)` });
+  c.log.push({ w: 'i', t: c.tpl.vers ? `Indice : ce n'est pas pour nous, transférez l'appel ${VERS[c.tpl.vers]}. (−5)` : isNul(c.tpl.m) ? "Indice : rien ne justifie d'engager des moyens, clôturez sans suite. (−5)" : `Indice : le motif est « ${MOT[c.tpl.m].l} ». (−5)` });
   ev.tout();
 }
 /** Points du service versés à la banque (une seule fois, même si on reprend après le bilan). */

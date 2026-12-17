@@ -394,6 +394,7 @@ body.enmenu #meteo{display:none}
 .clore>span{grid-column:1/-1}
 .clore .sans{width:100%;text-align:center;min-height:38px}
 .clore>small{grid-column:1/-1;font-size:12px;color:var(--mu)}
+.clore.trf{margin-top:10px}
 /* Légende des moyens repliable */
 .dispol{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
 .dispol .mute{margin:0}
