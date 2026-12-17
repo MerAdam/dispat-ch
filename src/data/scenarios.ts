@@ -94,6 +94,11 @@ export const SCEN: Record<Poste, Scenario[]> = {
       a: { quoi: ["Ça crépite, il y a des étincelles qui sortent du conduit.", "Une épaisse fumée et ça sent fort."], vict: NON, det: ['Le voisin n\'a pas l\'air d\'être là.', "Le toit est en tuiles, je ne vois pas de flammes."] } },
     { m: 'n118', pool: 'r', stress: 0, o: () => "Bonjour, je voulais vous prévenir que je vais brûler des branches dans mon jardin cet après-midi, c'est autorisé ?",
       a: { quoi: "Juste un petit tas de branches, je reste à côté.", vict: 'Non, personne.', det: 'Il ne se passe rien, c\'est pour plus tard.' } },
+    // Appels pour un autre service, à transférer (17.12)
+    { m: 'n118', pool: 'u', stress: 1, vers: '117', w: 0.7, o: (L) => `Il y a quelqu'un qui essaie de forcer les voitures dans le parking en bas de chez moi, ${L} ! Je le vois depuis ma fenêtre.`,
+      a: { quoi: ['Il passe de voiture en voiture et il tire sur les poignées.', 'Il vient de casser une vitre avec quelque chose.'], vict: ['Non, personne de blessé.', 'Non, il est tout seul.'], det: ['Un homme en sweat noir à capuche, avec un sac à dos.', "Il a une petite lampe, il regarde à l'intérieur des voitures."] } },
+    { m: 'n118', pool: 'u', stress: 1, vers: '144', w: 0.7, o: (L) => `Mon grand-père a fait un malaise à table, il est assis mais il ne répond pas bien, ${L}.`,
+      a: { quoi: ['Il a eu un coup de mou, il a les yeux dans le vague.', 'Il mangeait et il a commencé à parler bizarrement.'], vict: ['Juste lui, il a 78 ans.', "C'est seulement mon grand-père."], det: ["Il n'y a pas de feu, rien, c'est vraiment un malaise.", 'Il respire, mais il répond à peine.'] } },
     // Sous-types demandés par Pablo (15.12)
     { m: 'f_app', pool: 'u', prec: 'Autre', pa: ['144'], o: (L) => `Il y a de la fumée qui sort de la buanderie de l'immeuble, ${L}. Je crois que c'est le séchoir.`,
       a: { quoi: ['Le sèche-linge a pris feu, les flammes sortent par la porte de la buanderie.', "Ça brûle dans le local à vélos au rez, il y a beaucoup de fumée."], vict: ['Non, mais les gens des étages sont chez eux.', 'Personne dans le local, je crois.'], det: ['La fumée monte dans la cage d\'escalier.', "J'ai fermé la porte du local."] } },
@@ -200,6 +205,11 @@ export const SCEN: Record<Poste, Scenario[]> = {
       a: { quoi: ["Ça serre et ça part dans le bras.", "J'ai une barre sur la poitrine, j'ai envie de vomir."], cons: ["J'ai du mal à respirer, je suis tout moite.", 'Je suis assis, ça tourne un peu.'], age: ['55 ans.', '64 ans.'] } },
     { m: 'n144', pool: 'u', moi: true, stress: 0, o: () => "Bonjour, je me suis fait piquer par une guêpe il y a une heure, c'est normal que ça gonfle un peu ?",
       a: { quoi: "J'ai une petite bosse rouge sur le bras, ça gratte.", cons: 'Je vais très bien, je respire normalement.', age: '29 ans.' } },
+    // Appels pour un autre service, à transférer (17.12)
+    { m: 'n144', pool: 'u', stress: 1, vers: '117', w: 0.7, o: (L) => `Mes voisins se disputent très fort, j'entends des coups et de la vaisselle qui casse, ${L} !`,
+      a: { quoi: ["Ça crie depuis un quart d'heure, et là ça tape contre le mur.", "J'entends une femme qui crie « arrête »."], cons: ["Je ne sais pas s'il y a des blessés, je ne vois rien.", "Je ne peux pas vous dire, j'entends juste à travers le mur."], age: ['Un couple, la quarantaine je crois.', 'Je ne sais pas, des jeunes.'] } },
+    { m: 'n144', pool: 'u', stress: 1, vers: '118', w: 0.7, o: (L) => `Il y a de la fumée qui sort de la cave de mon immeuble, ${L}. Ça sent le brûlé dans toute la cage d'escalier.`,
+      a: { quoi: ['Une fumée grise qui monte par les escaliers de la cave.', 'Ça sent le plastique brûlé, ça pique les yeux.'], cons: ["Non, personne n'est blessé, je vais bien.", "Tout le monde va bien pour l'instant."], age: ["C'est un immeuble de six étages, il y a du monde.", 'Je ne sais pas, je suis juste un habitant.'] } },
     // Chute (motif ajouté par Pablo) et sous-types manquants
     { m: 'chut', pool: 'u', stress: 1, o: (L) => `Mon mari est tombé de l'échelle en taillant la haie, ${L} !`,
       a: { quoi: ["Il est tombé de deux mètres, sur le dos.", "L'échelle a glissé, il est tombé sur la terrasse."], cons: ['Il est conscient, il a très mal au dos, il ne veut pas bouger.', "Il parle, il dit qu'il ne sent pas bien ses jambes."], age: ['58 ans.', '62 ans.'] } },
@@ -348,8 +358,13 @@ export const SCEN: Record<Poste, Scenario[]> = {
       a: { quoi: ["Ça venait de la rue, des gens se sont mis à courir.", "Une voiture est partie à toute vitesse juste après."], arme: ["Je n'ai pas vu d'arme, juste entendu.", "J'ai vu un homme avec un pistolet monter dans une voiture."], desc: ['Une voiture sombre, partie vers la douane.', "Je n'ai vu personne, j'étais à la fenêtre."] } },
     { m: 'n117', pool: 'u', stress: 0, o: () => "Bonjour, je voulais savoir si la route du Salève est ouverte aujourd'hui ?",
       a: { quoi: "Je voudrais monter en voiture cet après-midi.", arme: 'Pardon ?', desc: "Non, c'est juste pour savoir." } },
-    { m: 'n117', pool: 'u', stress: 0, o: () => "Oui bonjour, il y a un chat coincé dans un arbre devant chez moi, vous pouvez venir ?",
+    { m: 'n117', pool: 'u', stress: 0, vers: '118', o: () => "Oui bonjour, il y a un chat coincé dans un arbre devant chez moi, vous pouvez venir ?",
       a: { quoi: 'Il miaule depuis ce matin, il est en haut.', arme: 'Non !', desc: "C'est le chat d'une voisine, il est roux." } },
+    // Appels pour un autre service, à transférer (17.12)
+    { m: 'n117', pool: 'u', stress: 1, vers: '144', w: 0.7, o: (L) => `Mon père est tombé dans la salle de bain, il n'arrive pas à se relever, ${L}. Il a très mal à la hanche.`,
+      a: { quoi: ['Il a glissé en sortant de la douche.', 'Il est par terre depuis dix minutes, il ne peut pas bouger la jambe.'], arme: ['Une arme ? Non, il est tombé !', 'Non, rien de tout ça.'], desc: ['Il a 84 ans, il est conscient, il parle.', "Il est tout pâle, il dit qu'il a froid."] } },
+    { m: 'n117', pool: 'u', stress: 0, vers: '118', w: 0.7, o: (L) => `Bonjour, il y a de l'eau qui coule du plafond de la cave, ${L}. Je crois qu'un tuyau a lâché.`,
+      a: { quoi: ["Ça coule fort, il y a déjà de l'eau par terre.", 'Le tuyau goutte de partout, et ça monte.'], arme: 'Non.', desc: ["Il y a cinq centimètres d'eau, les cartons sont trempés.", "C'est la cave de l'immeuble, tout le monde y a ses affaires."] } },
     // Motifs et sous-types demandés par Pablo (15.12)
     { m: 'camb', pool: 'r', plus: { CHIEN: 1 }, stress: 1, o: (L) => `Deux hommes viennent de sortir de la maison des voisins et se sont enfuis dans les bois, ${L}.`,
       a: { quoi: ["Ils ont cassé la porte-fenêtre, ils sont partis en courant vers la forêt.", "L'alarme a sonné, ils ont sauté la clôture et ils sont dans les bois."], arme: ['Je ne crois pas.', 'Je ne vois pas.'], desc: ['Deux hommes en noir, un avec un sac de sport.', 'Des capuches, des gants, un sac à dos.'] } },
