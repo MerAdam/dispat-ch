@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dispatCH · motifs d'appel</title>
+<link rel="icon" type="image/png" href="../favicon-32.png">
+<style>
+  body{margin:0;background:#0b1014;color:#e8eef2;font:15px/1.45 system-ui,sans-serif}
+  main{max-width:980px;margin:0 auto;padding:28px 20px 120px}
+  h1{font-size:26px;margin:0 0 6px} p.aide{color:#9fb0bc;margin:0 0 16px}
+  .tabs{display:flex;gap:8px;margin:0 0 16px;position:sticky;top:0;background:#0b1014;padding:10px 0;z-index:2;flex-wrap:wrap}
+  .tabs button{font-weight:700}
+  .tabs button.on[data-p="118"]{background:#e5392e;border-color:#e5392e}
+  .tabs button.on[data-p="144"]{background:#f2c230;border-color:#f2c230;color:#111}
+  .tabs button.on[data-p="117"]{background:#4a8ef5;border-color:#4a8ef5}
+  .tabs .sp{flex:1}
+  button{background:#121a20;color:inherit;border:1px solid #2a3742;border-radius:8px;padding:7px 12px;font:inherit;cursor:pointer}
+  button:hover{border-color:#4a8ef5} button.go{background:#2c7a4f;border-color:#2c7a4f;font-weight:700}
+  .m{background:#121a20;border:1px solid #2a3742;border-radius:10px;padding:12px 14px;margin:0 0 10px}
+  .m.del{opacity:.45;border-style:dashed} .m.del .nom{text-decoration:line-through}
+  .m.neuf{border-color:#2c7a4f}
+  .hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .nom{font-weight:700;font-size:16px} .id{color:#6f8494;font-size:12px;font-family:monospace}
+  .info{color:#9fb0bc;font-size:13px} .hd .sp{flex:1}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;align-items:center}
+  .chip{background:#1b2730;border:1px solid #2a3742;border-radius:99px;padding:3px 6px 3px 11px;font-size:14px;display:inline-flex;gap:4px;align-items:center}
+  .chip.neuf{border-color:#2c7a4f;background:#123222} .chip.del{opacity:.5;text-decoration:line-through}
+  .chip button{border:0;background:none;padding:0 5px;color:#9fb0bc;font-size:15px;line-height:1}
+  .chip button:hover{color:#fff}
+  input,textarea{background:#0b1014;color:inherit;border:1px solid #2a3742;border-radius:8px;padding:6px 9px;font:inherit}
+  input:focus,textarea:focus{outline:none;border-color:#4a8ef5}
+  .chips input{width:180px;font-size:14px;padding:3px 9px}
+  textarea{width:100%;box-sizing:border-box;margin:10px 0 0;min-height:36px;resize:vertical;font-size:14px}
+  .ajout{display:flex;gap:8px;margin:16px 0}
+  .ajout input{flex:1}
+  .mod{color:#f2c230;font-size:12px;font-weight:700}
+  #exp{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:5}
+  #exp.on{display:flex} #exp>div{background:#121a20;border:1px solid #2a3742;border-radius:12px;padding:18px;width:min(760px,92vw)}
+  #exp textarea{min-height:320px;font-family:monospace;font-size:13px}
+  #exp .bt{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
+  h2{font-size:17px;margin:26px 0 8px}
+  .voir{font-size:13px;padding:4px 10px}
+  .scs{margin:10px 0 0;display:grid;gap:8px}
+  .sc{background:#0e151a;border:1px solid #22303a;border-radius:8px;padding:10px 12px;font-size:14px}
+  .sc .o{font-size:15px;margin:0 0 6px} .sc .o b{color:#9fb0bc;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em;margin-right:6px}
+  .tags{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 6px} .tag{font-size:12px;border-radius:5px;padding:1px 7px;background:#1b2730;color:#c6d3dc}
+  .tag.st2{background:#5a1d1a} .tag.st1{background:#4d3b12} .tag.pr{background:#16324f}
+  .sc dl{margin:0;display:grid;grid-template-columns:150px 1fr;gap:3px 10px} .sc dt{color:#9fb0bc} .sc dd{margin:0}
+  .sc dd span{display:block} .sc dd span+span{color:#b5c4ce}
+  .sc .d{color:#9fb0bc;font-size:13px;margin:6px 0 0}
+  .lien{color:#4a8ef5}
+</style>
+</head>
+<body>
+<main>
+  <h1>Motifs d'appel</h1>
+  <p class="aide"><a class="lien" href="../">← Retour au jeu</a></p>
+  <p class="aide">Tous les motifs du jeu, avec leurs sous-types, les moyens envoyés par défaut et les appels écrits pour chacun (bouton « Voir les appels »). Tu peux retirer ou ajouter un motif ou un sous-type et laisser un commentaire. Tes modifications restent dans ce navigateur. Quand tu as fini, clique sur « Exporter » et colle le texte dans le chat : je les appliquerai dans le jeu.</p>
+  <div class="tabs"><button data-p="118">118 Pompiers</button><button data-p="144">144 Sanitaire</button><button data-p="117">117 Police</button><span class="sp"></span><button id="raz">Tout annuler</button><button class="go" id="export">Exporter</button></div>
+  <div id="liste"></div>
+  <div class="ajout"><input id="nvnom" placeholder="Nom d'un nouveau motif (ex. Feu de cheminée)"><button id="nvadd">+ Ajouter le motif</button></div>
+  <h2>Commentaire général</h2>
+  <textarea id="gen" placeholder="Remarques sur l'ensemble des motifs de ce poste…"></textarea>
+</main>
+<div id="exp"><div><b>Tes modifications</b><p class="aide">Le texte est copié. Colle-le dans le chat.</p><textarea id="exptxt" readonly></textarea><div class="bt"><button id="copie">Copier à nouveau</button><button class="go" id="expx">Fermer</button></div></div></div>
+<script type="module" src="../src/motifs-edit.ts"></script>
+</body>
+</html>
