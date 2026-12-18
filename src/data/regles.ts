@@ -77,7 +77,7 @@ const MOT_SRC: Record<Poste, [string, string, Record<string, number>, number, st
     ['indes', 'Indésirable', { PM: 1 }, 8, 'indesirable alcoolise perturbateur mendiant faire descendre sortir client'],
     ['fuite', 'Délit de fuite avec blessé', { PAT: 1 }, 10, 'delit fuite blesse accident parti renverse pieton cycliste plaque'],
     ['etal', "Vol à l'étalage", { PM: 1 }, 8, 'vol etalage magasin vigile retenu supermarche'],
-    ['vand', 'Dommages à la propriété', { PM: 1 }, 8, 'vandalisme dommages degradation casse tags vitre'],
+    ['vand', 'Déprédation / Incivilité', { PM: 1 }, 8, 'depredation incivilite vandalisme dommages propriete degradation casse tags vitre'],
     ['stup', 'Trafic de stupéfiants', { PAT: 2 }, 10, 'drogue deal dealer trafic stupefiants'],
     ['harc', 'Menaces ou harcèlement', { PAT: 1 }, 10, 'menace harcelement suit insulte ex'],
     ['excv', 'Conduite dangereuse', { PAT: 1, MOTO: 1 }, 10, 'conduite dangereuse vitesse rodeo zigzag'],
