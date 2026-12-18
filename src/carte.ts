@@ -6,7 +6,7 @@ import { S, UL, BASES, type Unite } from './jeu';
 import { TY } from './data/regles';
 import type { LngLat } from './data/lieux';
 import { styleCarte } from './style-carte';
-import { REG_CARTE } from './reglages';
+import { REG_CARTE, on3D } from './reglages';
 
 let map: maplibregl.Map;
 const CANTON: [LngLat, LngLat] = [[5.95, 46.125], [6.31, 46.37]];
@@ -192,3 +192,11 @@ export function promenade(on: boolean) {
     map.once('dragstart', () => { promene = false; });
   }
 }
+
+/* Vue 3D (réglage) : carte inclinée et orientable au clic droit ; à plat, le nord reste en haut. */
+export function appliquer3D() {
+  if (!map || document.body.classList.contains('enmenu')) return;
+  if (REG_CARTE.vue3d) { map.dragRotate.enable(); map.touchZoomRotate.enableRotation(); map.easeTo({ pitch: 55, bearing: map.getBearing() || -15, duration: 900 }); }
+  else { map.dragRotate.disable(); map.touchZoomRotate.disableRotation(); map.easeTo({ pitch: 0, bearing: 0, duration: 900 }); }
+}
+on3D(appliquer3D);

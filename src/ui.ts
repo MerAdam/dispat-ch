@@ -6,7 +6,7 @@ import {
   encaisser, demanderIndice, questionsDispo, propice, agir, missing, besoin, aviser, aPrevenir, couverts, libre, libreDans, annulerMoyen, mettreEnAttente, acheter, ACHATS, ev, rattacher, intersProches, changerMotif, ecartEngagement, adapterEngagement, moyensPartis, PEN_MOTIF, appelerPartenaire, rappelerAppelant, annulerMission, repondrePartenaire, finLigne, etapeLigne, tpgTiers, type Ligne2, type Inter, type Bilan, type Ligne, type Appel, type Demande,
 } from './jeu';
 import { LIGNE, DEMANDES_PART, CENTRALE, VERS } from './data/regles';
-import { promenade, centrerSur, dessinerMarques, vueCanton, suivre, onArretSuivi, majStyleCarte, onClicInter } from './carte';
+import { promenade, appliquer3D, centrerSur, dessinerMarques, vueCanton, suivre, onArretSuivi, majStyleCarte, onClicInter } from './carte';
 import { dire, initSon, couperVoix } from './son';
 import { PIPER, chargerPiper } from './piper';
 import { noter } from './data/notes';
@@ -624,6 +624,9 @@ let choixPoste: Poste = (localStorage.getItem('dispatch.poste') as Poste) || '11
 const SOUS: Record<Poste, [string, string]> = { '118': ['Pompiers', 'Feu, sauvetage, technique'], '144': ['Ambulances', 'Urgences sanitaires'], '117': ['Police', 'Sécurité, circulation'] };
 const COUL: Record<Poste, string> = { '118': '#e5392e', '144': '#f2c230', '117': '#4a8ef5' };
 const pts = (n: number) => n.toLocaleString('fr-CH') + ' pts';
+/** Heure de début : « Maintenant » (−1, heure réelle de Genève) puis 00:00 à 23:00. */
+const heureGeneve = () => { const [h, m] = new Intl.DateTimeFormat('fr-CH', { timeZone: 'Europe/Zurich', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date()).split(':').map(Number); return h + m / 60; };
+const optionsHeure = () => `<option value="-1" ${choix.heure === -1 ? 'selected' : ''}>Maintenant</option>` + Array.from({ length: 24 }, (_, h) => `<option value="${h}" ${h === choix.heure ? 'selected' : ''}>${String(h).padStart(2, '0')}:00</option>`).join('');
 /** Après un nouveau rendu du menu, remet le focus clavier sur le bouton équivalent. */
 function refocus(b: HTMLElement) {
   const sel = (['poste', 'diff', 'onglet', 'perm'] as const).map((k) => b.dataset[k] != null ? `[data-${k}="${b.dataset[k]}"]` : '').find(Boolean)
@@ -663,7 +666,7 @@ function ctxMenu(p: Poste, flotte: number, nbBases: number): CtxMenu {
   return {
     p, postes: POSTES, coul: COUL, sous: SOUS, centrale: CENTRALE, flottes, nbBases,
     banque: SAVE.banque.toLocaleString('fr-CH'), adresses: G.adresses.length.toLocaleString('fr-CH'), compte: compteHTML(),
-    heure: choix.heure, selHeure: `<select id="mheure" aria-label="Début du service">${Array.from({ length: 24 }, (_, h) => `<option value="${h}" ${h === choix.heure ? 'selected' : ''}>${String(h).padStart(2, '0')}:00</option>`).join('')}</select>`,
+    heure: choix.heure, selHeure: `<select id="mheure" aria-label="Début du service">${optionsHeure()}</select>`,
     meteos: METEOS, meteo: choix.meteo, evts: EVENEMENTS, evt: choix.evt, diffs: DIFFICULTES, diff: choix.diff,
     perm: PERMANENTS[p].map(([t, prix, max]) => { const n = SAVE.moyens[p][t] || 0, plein = n >= max; return { t, nom: TY[t][0], n, max, prix: pts(prix), plein, pauvre: !plein && SAVE.banque < prix }; }),
     aide: AIDE, credits: CREDITS, radio: boutonRadio,
@@ -695,7 +698,7 @@ export function showIntro() {
     ${compteHTML()}
     <div class="mpostes" role="group" aria-label="Poste">${POSTES.map((q) => `<button data-poste="${q}" class="${q === p ? 'on' : ''}" style="--c:${COUL[q]}" aria-pressed="${q === p}"><b>${q}</b><span>${SOUS[q][0]}</span></button>`).join('')}</div>
     <div class="mopts">
-      <label>Début du service<select id="mheure">${Array.from({ length: 24 }, (_, h) => `<option value="${h}" ${h === choix.heure ? 'selected' : ''}>${String(h).padStart(2, '0')}:00</option>`).join('')}</select></label>
+      <label>Début du service<select id="mheure">${optionsHeure()}</select></label>
       <label>Météo<select id="mmeteo"><option value="alea" ${choix.meteo === 'alea' ? 'selected' : ''}>Aléatoire</option>${METEOS.map((m) => `<option value="${m.id}" ${m.id === choix.meteo ? 'selected' : ''}>${m.nom}</option>`).join('')}</select></label>
       <label>Gros événement<select id="mevt"><option value="alea" ${choix.evt === 'alea' ? 'selected' : ''}>Aléatoire</option><option value="aucun" ${choix.evt === 'aucun' ? 'selected' : ''}>Aucun</option>${EVENEMENTS.map((e) => `<option value="${e.id}" ${e.id === choix.evt ? 'selected' : ''}>${e.nom}</option>`).join('')}</select></label>
     </div>
@@ -733,7 +736,8 @@ export function showIntro() {
     // La radio continue ; son panneau se refermera, le bouton du menu disparaît
     fermerPanneau(); promenade(false);
     if (S.voice) chargerPiper(boutonVoix);
-    demarrer(p, choix); requestAnimationFrame(() => vueCanton());
+    // « Maintenant » : le service commence à l'heure réelle de Genève, à la minute près
+    demarrer(p, { ...choix, heure: choix.heure === -1 ? heureGeneve() : choix.heure }); requestAnimationFrame(() => { vueCanton(); appliquer3D(); });
     window.addEventListener('pagehide', () => encaisser());
   };
 }

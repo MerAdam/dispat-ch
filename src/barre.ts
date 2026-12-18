@@ -1,7 +1,7 @@
 // Barre d'outils du haut : de petits widgets (radio musicale, fond de carte) que le joueur
 // choisit, range et règle dans les Réglages. Gardée dans le navigateur.
 import { basculerPanneau, fermerPanneau, infoMusique, jouerArreter, stationVoisine, surMusique } from './musique';
-import { REG_CARTE, choisirCarte, choisirRelief } from './reglages';
+import { REG_CARTE, choisirCarte, choisirRelief, choisir3D } from './reglages';
 import { VARIANTES, type Variante } from './style-carte';
 
 type IdWidget = 'musique' | 'carte';
@@ -84,7 +84,8 @@ export function renderBarre() {
 /* ---------- Choix du fond de carte (s'ouvre sous le bouton) ---------- */
 function remplirCartes() {
   cartew.innerHTML = `<div class="cvar">${VARIANTES.map(([id, nom, desc]) => `<button class="${REG_CARTE.variante === id ? 'on' : ''}" data-cv="${id}" aria-pressed="${REG_CARTE.variante === id}" title="${esc(desc)}"><img src="${import.meta.env.BASE_URL}cartes/${id}.jpg" alt="" width="150" height="100"><b>${nom}</b></button>`).join('')}</div>
-    <label class="rchk"><input type="checkbox" id="crelief" ${REG_CARTE.relief ? 'checked' : ''}>Bâtiments en relief (vus de près)</label>`;
+    <label class="rchk"><input type="checkbox" id="crelief" ${REG_CARTE.relief ? 'checked' : ''}>Bâtiments en relief (vus de près)</label>
+    <label class="rchk"><input type="checkbox" id="c3d" ${REG_CARTE.vue3d ? 'checked' : ''}>Vue 3D (clic droit et glisser pour tourner)</label>`;
 }
 function fermerCartes() { cartew?.classList.remove('on'); barre?.querySelector('[data-bw="carte"]')?.setAttribute('aria-expanded', 'false'); }
 function basculerCartes(b: HTMLElement) {
@@ -117,7 +118,7 @@ export function brancherBarre() {
     const b = (e.target as HTMLElement).closest<HTMLElement>('[data-cv]'); if (!b) return;
     choisirCarte(b.dataset.cv as Variante); remplirCartes();
   });
-  cartew.addEventListener('change', (e) => { const t = e.target as HTMLInputElement; if (t.id === 'crelief') choisirRelief(t.checked); });
+  cartew.addEventListener('change', (e) => { const t = e.target as HTMLInputElement; if (t.id === 'crelief') choisirRelief(t.checked); if (t.id === 'c3d') { choisir3D(t.checked); remplirCartes(); } });
   // Un clic ailleurs ou Échap referme le choix de carte
   document.addEventListener('pointerdown', (e) => {
     const t = e.target as HTMLElement;
