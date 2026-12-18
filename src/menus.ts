@@ -151,7 +151,7 @@ function menu3(c: CtxMenu) {
   const tiroirs: [string, string, string][] = [['moyens', 'Moyens', I.moyens], ...(c.compte ? [['compte', 'Compte', I.compte] as [string, string, string]] : []), ['aide', 'Aide', I.aide]];
   const contenu = t === 'moyens' ? `<h3>Moyens permanents</h3><p class="m3info">Achetés avec ta banque (${c.banque} pts), ils rejoignent la flotte du ${c.p} à chaque service.</p><div class="m3perm">${permListe(c, 'm3item')}</div>`
     : t === 'compte' ? `<h3>Compte</h3>${c.compte}` : t === 'aide' ? `<h3>Comment jouer</h3>${c.aide}${c.credits}` : '';
-  return `<div class="m3" style="--pc:${c.coul[c.p]}">
+  return `<div class="m3${t ? ' tir' : ''} fiche-${FICHE}" style="--pc:${c.coul[c.p]}">
     <div class="m3voile"></div>
     <header class="m3haut"><img src="./logo.svg" alt="dispatCH" width="128" height="44">
       <nav class="m3nav">${c.radio('m3btn')}${tiroirs.map(([id, nom, ico]) => `<button class="m3btn${t === id ? ' on' : ''}" data-tiroir="${t === id ? '' : id}" aria-expanded="${t === id}">${ico}<span>${nom}</span></button>`).join('')}
@@ -167,18 +167,81 @@ function menu3(c: CtxMenu) {
       <h2 class="m3nom">${c.sous[c.p][0]}</h2>
       <p class="m3desc">${c.sous[c.p][1]} · ${c.flottes[c.p]} moyens dans ${c.nbBases} bases · ${c.adresses} adresses</p>
     </div>
-    <div class="m3fiche">
+    ${(FICHES[FICHE] || ficheA)(c)}
+    ${t ? `<aside class="m3tiroir" role="dialog" aria-label="${esc(tiroirs.find(([id]) => id === t)?.[1] || '')}"><button class="m3x" data-tiroir="" aria-label="Fermer">${I.fermer}</button>${contenu}</aside>` : ''}
+  </div>`;
+}
+
+
+/* ---------- Ordre de service de la version 3 : trois présentations à comparer (?fiche=a, b, c) ---------- */
+const cycle = (l: { id: string }[], cur: string, d: number) => l[(l.findIndex((x) => x.id === cur) + d + l.length) % l.length].id;
+const listeMeteo = (c: CtxMenu) => [{ id: 'alea', nom: 'Aléatoire' }, ...c.meteos];
+const listeEvt = (c: CtxMenu) => [{ id: 'alea', nom: 'Aléatoire' }, { id: 'aucun', nom: 'Aucun' }, ...c.evts];
+const heures = Array.from({ length: 24 }, (_, h) => ({ id: String(h) }));
+/** Flèches ‹ › qui font défiler une valeur (heure, météo, événement, difficulté). */
+const fleches = (c: CtxMenu, k: 'heure' | 'meteo' | 'evt' | 'diff', nom: string, cls: string) => {
+  const l = k === 'heure' ? heures : k === 'meteo' ? listeMeteo(c) : k === 'evt' ? listeEvt(c) : c.diffs;
+  const cur = k === 'heure' ? String(c.heure) : k === 'meteo' ? c.meteo : k === 'evt' ? c.evt : c.diff;
+  return [`<button class="${cls}" data-ch="${k}" data-dir="-1" data-v="${cycle(l, cur, -1)}" aria-label="${nom} : précédent">${I.gauche}</button>`,
+    `<button class="${cls}" data-ch="${k}" data-dir="1" data-v="${cycle(l, cur, 1)}" aria-label="${nom} : suivant">${I.droite}</button>`];
+};
+const go3 = '<button class="m3go" id="start"><span>Prendre le service</span><i></i></button><p class="m3cle">Flèches ← → pour changer de poste · Entrée pour commencer</p>';
+
+/** A : la fiche de départ, un bouton par choix. */
+function ficheA(c: CtxMenu) {
+  return `  <div class="m3fiche fa">
       <div class="m3ft"><span>Ordre de service</span><b>${c.p}</b></div>
       <div class="m3l"><span>Prise de service</span>${c.selHeure}</div>
       <div class="m3l m3col"><span>Météo</span><div class="m3chips">${meteoBtns(c, 'm3chip')}</div></div>
       <div class="m3l m3col"><span>Gros événement</span><div class="m3chips">${evtBtns(c, 'm3chip')}</div></div>
       <div class="m3l m3col"><span>Difficulté</span><div class="m3seg" role="group" aria-label="Difficulté">${diffBtns(c, '')}</div></div>
-      <button class="m3go" id="start"><span>Prendre le service</span><i></i></button>
-      <p class="m3cle">Flèches ← → pour changer de poste · Entrée pour commencer</p>
-    </div>
-    ${t ? `<aside class="m3tiroir" role="dialog" aria-label="${esc(tiroirs.find(([id]) => id === t)?.[1] || '')}"><button class="m3x" data-tiroir="" aria-label="Fermer">${I.fermer}</button>${contenu}</aside>` : ''}
+      ${go3}
+    </div>`;
+}
+
+/** B : un bon imprimé, une ligne par réglage qu'on fait défiler avec ‹ ›, tampon du poste. */
+function ficheB(c: CtxMenu) {
+  const d = new Date(), num = `${c.p}-${String(d.getDate()).padStart(2, '0')}${String(d.getMonth() + 1).padStart(2, '0')}-${String(c.heure).padStart(2, '0')}`;
+  const ligne = (k: 'heure' | 'meteo' | 'evt' | 'diff', nom: string, val: string, ico = '') => {
+    const [g, dr] = fleches(c, k, nom, 'fbf');
+    return `<div class="fbl"><span class="fbk">${nom}</span><span class="fbpt"></span>${g}<b class="fbv">${ico}${esc(val)}</b>${dr}</div>`;
+  };
+  return `<div class="m3fiche fb">
+    <div class="fbt"><b>Ordre de service</b><span>N° ${num}</span></div>
+    <p class="fbcentre">${c.centrale[c.p]} · ${c.sous[c.p][0]}</p>
+    ${ligne('heure', 'Prise de service', hh(c.heure))}
+    ${ligne('meteo', 'Météo', c.meteo === 'alea' ? 'Aléatoire' : c.meteos.find((m) => m.id === c.meteo)!.nom, c.meteo === 'alea' ? I.alea : ICONES[c.meteo] || '')}
+    ${ligne('evt', 'Événement', c.evt === 'alea' ? 'Aléatoire' : c.evt === 'aucun' ? 'Aucun' : c.evts.find((e) => e.id === c.evt)!.nom)}
+    ${ligne('diff', 'Difficulté', nomDiff(c))}
+    <div class="fbsig"><span>Flotte : ${c.flottes[c.p]} moyens · ${c.nbBases} bases</span><span class="fbtampon">${c.p}</span></div>
+    ${go3}
   </div>`;
 }
+
+/** C : quatre grandes tuiles visuelles, chacune avec ses flèches. */
+function ficheC(c: CtxMenu) {
+  const nuit = c.heure < 6 || c.heure >= 21, soir = c.heure >= 18 && !nuit, matin = c.heure >= 6 && c.heure < 9;
+  const ciel = nuit ? 'nuit' : soir ? 'soir' : matin ? 'matin' : 'jour';
+  const tuile = (k: 'heure' | 'meteo' | 'evt' | 'diff', nom: string, grand: string, petit: string, cls = '') => {
+    const [g, dr] = fleches(c, k, nom, 'fcf');
+    return `<div class="fct ${cls}"><span class="fck">${nom}</span><div class="fcg">${grand}</div><small>${petit}</small><div class="fcn">${g}${dr}</div></div>`;
+  };
+  const niv = c.diffs.findIndex((d) => d.id === c.diff);
+  const evt = c.evt === 'alea' ? 'Aléatoire' : c.evt === 'aucun' ? 'Aucun' : c.evts.find((e) => e.id === c.evt)!.nom;
+  return `<div class="m3fiche fc">
+    <div class="m3ft"><span>Ordre de service</span><b>${c.p}</b></div>
+    <div class="fcgrille">
+      ${tuile('heure', 'Prise de service', `<b class="fch">${hh(c.heure)}</b>`, nuit ? 'Service de nuit' : soir ? 'Soirée' : matin ? 'Heure de pointe' : 'Journée', 'ciel-' + ciel)}
+      ${tuile('meteo', 'Météo', c.meteo === 'alea' ? I.alea : ICONES[c.meteo] || '', c.meteo === 'alea' ? 'Aléatoire' : c.meteos.find((m) => m.id === c.meteo)!.nom, 'fcico')}
+      ${tuile('evt', 'Gros événement', c.evt === 'aucun' ? I.aucun : c.evt === 'alea' ? I.alea : I.evt, evt, 'fcico')}
+      ${tuile('diff', 'Difficulté', `<span class="fcjauge">${c.diffs.map((_, i) => `<i class="${i <= niv ? 'on' : ''}"></i>`).join('')}</span>`, nomDiff(c))}
+    </div>
+    ${go3}
+  </div>`;
+}
+const FICHES: Record<string, (c: CtxMenu) => string> = { a: ficheA, b: ficheB, c: ficheC };
+/** Présentation de l'ordre de service (version 3) : ?fiche=a, b ou c. */
+const FICHE = new URLSearchParams(location.search).get('fiche') || 'a';
 
 export const MENUS: Record<string, (c: CtxMenu) => string> = { '1': menu1, '2': menu2, '3': menu3 };
 /** Version du menu demandée dans l'adresse (?menu=1, 2 ou 3) ; sinon le menu actuel. */

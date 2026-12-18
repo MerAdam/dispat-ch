@@ -627,7 +627,7 @@ const pts = (n: number) => n.toLocaleString('fr-CH') + ' pts';
 /** Après un nouveau rendu du menu, remet le focus clavier sur le bouton équivalent. */
 function refocus(b: HTMLElement) {
   const sel = (['poste', 'diff', 'onglet', 'perm'] as const).map((k) => b.dataset[k] != null ? `[data-${k}="${b.dataset[k]}"]` : '').find(Boolean)
-    || (b.dataset.ch ? `[data-ch="${b.dataset.ch}"][data-v="${b.dataset.v}"]` : '');
+    || (b.dataset.ch ? (b.dataset.dir ? `[data-ch="${b.dataset.ch}"][data-dir="${b.dataset.dir}"]` : `[data-ch="${b.dataset.ch}"][data-v="${b.dataset.v}"]`) : '');
   if (sel) $('#ov').querySelector<HTMLElement>(sel)?.focus();
 }
 /** Bouton de la radio musicale dans le menu : on peut l'allumer avant de prendre le service. */
@@ -722,7 +722,7 @@ export function showIntro() {
     sel.onchange = (e) => { const v = (e.target as HTMLSelectElement).value; (choix as Record<string, string | number>)[k] = k === 'heure' ? +v : v; localStorage.setItem('dispatch.choix', JSON.stringify(choix)); if (VERSION_MENU) showIntro(); };
   }
   // Variantes du menu : choix en boutons (météo, événement), onglets et tiroirs
-  ov.querySelectorAll<HTMLElement>('[data-ch]').forEach((b) => (b.onclick = () => { (choix as Record<string, string | number>)[b.dataset.ch!] = b.dataset.v!; localStorage.setItem('dispatch.choix', JSON.stringify(choix)); showIntro(); refocus(b); }));
+  ov.querySelectorAll<HTMLElement>('[data-ch]').forEach((b) => (b.onclick = () => { (choix as Record<string, string | number>)[b.dataset.ch!] = b.dataset.ch === 'heure' ? +b.dataset.v! : b.dataset.v!; localStorage.setItem('dispatch.choix', JSON.stringify(choix)); showIntro(); refocus(b); }));
   ov.querySelectorAll<HTMLElement>('[data-onglet]').forEach((b) => (b.onclick = () => { ETAT_MENU.onglet = b.dataset.onglet!; showIntro(); refocus(b); }));
   ov.querySelectorAll<HTMLElement>('[data-tiroir]').forEach((b) => (b.onclick = () => { const avant = ETAT_MENU.tiroir; ETAT_MENU.tiroir = b.dataset.tiroir!; showIntro(); if (ETAT_MENU.tiroir) ov.querySelector<HTMLElement>('.m3tiroir button, .m2pop button')?.focus(); else ov.querySelector<HTMLElement>(`[data-tiroir="${avant}"]`)?.focus(); }));
   ov.querySelectorAll<HTMLElement>('[data-mradio]').forEach((b) => (b.onclick = () => basculerPanneau(b)));
