@@ -1,0 +1,23 @@
+{
+  "name": "dispatch",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "prebuild": "node scripts/copier-piper.mjs",
+    "predev": "node scripts/copier-piper.mjs"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vite": "^8.4.3"
+  },
+  "dependencies": {
+    "@diffusionstudio/piper-wasm": "^1.0.0",
+    "@supabase/supabase-js": "^2.120.1",
+    "maplibre-gl": "^6.22.0",
+    "onnxruntime-web": "^1.22.0"
+  }
+}
