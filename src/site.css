@@ -1,4 +1,4 @@
-/* Page du projet, version 1 : « Nuit sur Genève » (sombre, carte en direct derrière le titre). */
+/* Page du projet (page d'entrée du site) : sombre, carte de Genève en direct derrière le titre. */
 @import './site-commun.css';
 :root{--bg:#0b1014;--pn:#121a20;--pn2:#18222b;--ln:#25313c;--ink:#e9eef2;--mu:#93a3b1;--r:#e5392e;--y:#f2c230;--b:#4a8ef5;--ok:#43c78a}
 html{scroll-behavior:smooth;scroll-padding-top:80px}

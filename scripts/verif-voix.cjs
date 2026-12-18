@@ -11,7 +11,7 @@ const { chromium } = require('playwright');
     await p.waitForFunction(() => document.querySelector('#etat').textContent === '' || /Erreur/.test(document.querySelector('#etat').textContent), null, { timeout: 240000 });
     console.log(sel, '→', (await p.textContent('#etat')) || 'OK');
   }
-  await p.goto('http://localhost:4173/');
+  await p.goto('http://localhost:4173/jeu.html');
   await p.waitForFunction(() => window.__piper, null, { timeout: 60000 });
   await p.evaluate(() => window.__piper.chargerPiper());
   await p.waitForTimeout(40000);

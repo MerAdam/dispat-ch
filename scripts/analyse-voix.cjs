@@ -6,7 +6,7 @@ const fs = require('fs');
   const b = await chromium.launch();
   const p = await b.newPage();
   p.on('console', (m) => { if (/Piper|erreur|error/i.test(m.text())) console.log('navigateur :', m.text()); });
-  await p.goto('http://localhost:4173/');
+  await p.goto('http://localhost:4173/jeu.html');
   await p.waitForFunction(() => window.__piper, null, { timeout: 60000 });
   const t0 = Date.now();
   await p.evaluate(() => window.__piper.chargerPiper());

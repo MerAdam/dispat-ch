@@ -1,6 +1,6 @@
-// Variantes du menu de démarrage (accueil du jeu), à comparer avant d'en garder une.
-// Chaque variante reçoit les mêmes morceaux et garde les mêmes attributs (data-poste, data-diff, data-ch,
-// data-perm, #start, #mheure…) : le branchement des boutons reste celui de ui.ts.
+// Menu de démarrage (accueil du jeu), « Briefing de nuit » choisi par Pablo le 18.12 : la caméra survole Genève,
+// l'ordre de service à gauche, le poste en très grand à droite. Les boutons gardent leurs attributs
+// (data-poste, data-diff, data-ch, data-perm, data-tiroir, #start, #mheure…) : leur branchement est dans ui.ts.
 import './menus.css';
 import type { Poste } from './data/regles';
 import { ICONES } from './icones';
@@ -31,8 +31,8 @@ export interface CtxMenu {
   radio: (classe?: string) => string;
 }
 
-/** Onglet, tiroir ou fenêtre ouverts dans le menu : gardés quand le menu se redessine. */
-export const ETAT_MENU = { onglet: 'service', tiroir: '' };
+/** Tiroir ouvert dans le menu (moyens, compte, aide) : gardé quand le menu se redessine. */
+export const ETAT_MENU = { tiroir: '' };
 
 /* ---------- Icônes des postes (dessinées pour le jeu, pas de logos officiels) ---------- */
 const svg = (corps: string, t = 28) => `<svg viewBox="0 0 24 24" width="${t}" height="${t}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${corps}</svg>`;
@@ -65,88 +65,12 @@ const diffBtns = (c: CtxMenu, cls: string) => c.diffs.map((d) => `<button class=
 const permListe = (c: CtxMenu, cls: string) => c.perm.map((m) => `<div class="${cls}"><div><b>${esc(m.nom)}</b>
     <div class="xdots">${Array.from({ length: m.max }, (_, k) => `<i class="${k < m.n ? 'on' : ''}"></i>`).join('')}<small>${m.n} / ${m.max} · ${m.prix}</small></div></div>
     <button data-perm="${m.t}" class="${m.plein || m.pauvre ? '' : 'ok'}" ${m.plein || m.pauvre ? 'disabled' : ''}>${m.plein ? 'Complet' : m.pauvre ? 'Pas assez' : 'Acheter'}</button></div>`).join('');
-const nomMeteo = (c: CtxMenu) => (c.meteo === 'alea' ? 'Météo aléatoire' : c.meteos.find((m) => m.id === c.meteo)?.nom || '');
-const nomEvt = (c: CtxMenu) => (c.evt === 'alea' ? 'Événement aléatoire' : c.evt === 'aucun' ? 'Aucun gros événement' : c.evts.find((e) => e.id === c.evt)?.nom || '');
-const nomDiff = (c: CtxMenu) => c.diffs.find((d) => d.id === c.diff)?.nom || '';
-const hh = (h: number) => (h === -1 ? 'Maintenant' : String(h).padStart(2, '0') + ':00');
-
-/* =====================================================================
-   Version 1 : « Salle de régulation »
-   Le panneau choisi par Pablo (D), retravaillé : grandes cartes de poste, onglets, fiche de briefing.
-   ===================================================================== */
-function menu1(c: CtxMenu) {
-  const ong = [['service', 'Service', I.service], ['moyens', 'Moyens', I.moyens], ...(c.compte ? [['compte', 'Compte', I.compte]] : []), ['aide', 'Aide', I.aide]] as [string, string, string][];
-  if (!ong.some(([id]) => id === ETAT_MENU.onglet)) ETAT_MENU.onglet = 'service';
-  const o = ETAT_MENU.onglet;
-  const corps = o === 'service' ? `
-      <div class="m1grp"><h3>Début du service</h3>${c.selHeure}</div>
-      <div class="m1grp"><h3>Météo</h3><div class="m1chips">${meteoBtns(c, 'm1chip')}</div></div>
-      <div class="m1grp"><h3>Gros événement</h3><div class="m1chips">${evtBtns(c, 'm1chip')}</div></div>
-      <div class="m1grp"><h3>Difficulté</h3><div class="m1seg" role="group" aria-label="Difficulté">${diffBtns(c, '')}</div></div>`
-    : o === 'moyens' ? `<p class="m1info">Les moyens permanents s'ajoutent à ta flotte à chaque service. Ils se paient avec les points de ta banque.</p><div class="m1perm">${permListe(c, 'm1item')}</div>`
-    : o === 'compte' ? c.compte
-    : `<div class="m1aide">${c.aide}${c.credits}</div>`;
-  return `<div class="m1" style="--pc:${c.coul[c.p]}">
-  <div class="m1panel">
-    <div class="m1tete"><img src="./logo.svg" alt="dispatCH" width="128" height="44"><div class="m1outils">${c.radio('m1radio')}<span class="m1bank" title="Points en banque"><b>${c.banque}</b> pts</span></div></div>
-    <div class="m1postes" role="group" aria-label="Poste">${c.postes.map((q) => `<button data-poste="${q}" class="${q === c.p ? 'on' : ''}" style="--c:${c.coul[q]}" aria-pressed="${q === c.p}">
-      <span class="m1ico">${ICO_POSTE[q](26)}</span><b>${q}</b><span class="m1nom">${c.sous[q][0]}</span><small>${c.centrale[q]}</small></button>`).join('')}</div>
-    <div class="m1tabs" role="tablist">${ong.map(([id, nom, ico]) => `<button role="tab" data-onglet="${id}" class="${id === o ? 'on' : ''}" aria-selected="${id === o}">${ico}<span>${nom}</span></button>`).join('')}</div>
-    <div class="m1corps" role="tabpanel">${corps}</div>
-    <button class="m1go" id="start"><span>Prendre le service</span><b>${c.p}</b></button>
-  </div>
-  <div class="m1brief" aria-hidden="true">
-    <div class="m1bt"><span>Briefing</span><b>${c.centrale[c.p]}</b></div>
-    <dl><dt>Prise de service</dt><dd>${hh(c.heure)}</dd><dt>Météo</dt><dd>${esc(nomMeteo(c))}</dd><dt>Événement</dt><dd>${esc(nomEvt(c))}</dd><dt>Difficulté</dt><dd>${esc(nomDiff(c))}</dd><dt>Flotte</dt><dd>${c.flottes[c.p]} moyens · ${c.nbBases} bases</dd></dl>
-    <p>${c.sous[c.p][1]} · Genève, ${c.adresses} adresses</p>
-  </div></div>`;
-}
-
-/* =====================================================================
-   Version 2 : « Trois colonnes »
-   Comme un écran de sélection de personnage : un poste par colonne, celui choisi s'ouvre.
-   ===================================================================== */
-function menu2(c: CtxMenu) {
-  const t = ETAT_MENU.tiroir;
-  const pop = t === 'compte' && c.compte ? `<div class="m2pop" role="dialog" aria-label="Compte"><button class="m2x" data-tiroir="" aria-label="Fermer">${I.fermer}</button>${c.compte}</div>`
-    : t === 'aide' ? `<div class="m2pop m2popl" role="dialog" aria-label="Comment jouer"><button class="m2x" data-tiroir="" aria-label="Fermer">${I.fermer}</button><h3>Comment jouer</h3>${c.aide}${c.credits}</div>` : '';
-  const col = (q: Poste) => {
-    const on = q === c.p;
-    return `<section class="m2col${on ? ' on' : ''}" style="--c:${c.coul[q]}">
-      <button class="m2head" data-poste="${q}" aria-pressed="${on}" ${on ? 'tabindex="-1"' : ''}>
-        <span class="m2ico">${ICO_POSTE[q](on ? 40 : 34)}</span>
-        <b class="m2num">${q}</b><span class="m2nom">${c.sous[q][0]}</span><small>${c.centrale[q]} · ${c.flottes[q]} moyens</small>
-        ${on ? '' : `<span class="m2desc">${c.sous[q][1]}</span><span class="m2pick">Choisir ce poste</span>`}
-      </button>
-      ${on ? `<div class="m2body">
-        <div class="m2opts">
-          <label>Début du service${c.selHeure}</label>
-          <label>Météo<select id="mmeteo"><option value="alea" ${c.meteo === 'alea' ? 'selected' : ''}>Aléatoire</option>${c.meteos.map((m) => `<option value="${m.id}" ${m.id === c.meteo ? 'selected' : ''}>${esc(m.nom)}</option>`).join('')}</select></label>
-          <label class="m2large">Gros événement<select id="mevt"><option value="alea" ${c.evt === 'alea' ? 'selected' : ''}>Aléatoire</option><option value="aucun" ${c.evt === 'aucun' ? 'selected' : ''}>Aucun</option>${c.evts.map((e) => `<option value="${e.id}" ${e.id === c.evt ? 'selected' : ''}>${esc(e.nom)}</option>`).join('')}</select></label>
-        </div>
-        <div class="m2seg" role="group" aria-label="Difficulté">${diffBtns(c, '')}</div>
-        <h3>Moyens permanents <small>achetés avec ta banque</small></h3>
-        <div class="m2perm">${permListe(c, 'm2item')}</div>
-        <button class="m2go" id="start">Prendre le service</button>
-      </div>` : ''}
-    </section>`;
-  };
-  return `<div class="m2" style="--pc:${c.coul[c.p]}">
-    <header class="m2top"><img src="./logo.svg" alt="dispatCH" width="116" height="40"><span class="m2tag">Centrale d'appels d'urgence · Genève</span>
-      <div class="m2outils">${c.radio('m2btn')}${c.compte ? `<button class="m2btn${t === 'compte' ? ' on' : ''}" data-tiroir="${t === 'compte' ? '' : 'compte'}" aria-expanded="${t === 'compte'}">${I.compte}<span>Compte</span></button>` : ''}
-      <button class="m2btn${t === 'aide' ? ' on' : ''}" data-tiroir="${t === 'aide' ? '' : 'aide'}" aria-expanded="${t === 'aide'}">${I.aide}<span>Aide</span></button>
-      <span class="m2bank"><b>${c.banque}</b> pts en banque</span></div></header>
-    ${pop}
-    <div class="m2cols">${c.postes.map(col).join('')}</div>
-    <footer class="m2pied"><span>Genève · ${c.adresses} adresses</span><span>${c.nbBases} bases · poste ${c.p}</span></footer>
-  </div>`;
-}
 
 /* =====================================================================
    Version 3 : « Briefing de nuit »
    Plein écran façon jeu : la carte bouge doucement, le numéro du poste en très grand, une fiche de service.
    ===================================================================== */
-function menu3(c: CtxMenu) {
+export function menuDemarrage(c: CtxMenu) {
   const t = ETAT_MENU.tiroir;
   const tiroirs: [string, string, string][] = [['moyens', 'Moyens', I.moyens], ...(c.compte ? [['compte', 'Compte', I.compte] as [string, string, string]] : []), ['aide', 'Aide', I.aide]];
   const contenu = t === 'moyens' ? `<h3>Moyens permanents</h3><p class="m3info">Achetés avec ta banque (${c.banque} pts), ils rejoignent la flotte du ${c.p} à chaque service.</p><div class="m3perm">${permListe(c, 'm3item')}</div>`
@@ -186,6 +110,3 @@ function fiche3(c: CtxMenu) {
     </div>`;
 }
 
-export const MENUS: Record<string, (c: CtxMenu) => string> = { '1': menu1, '2': menu2, '3': menu3 };
-/** Version du menu demandée dans l'adresse (?menu=1, 2 ou 3) ; sinon le menu actuel. */
-export const VERSION_MENU = ((v) => (v && v in MENUS ? v : ''))(new URLSearchParams(location.search).get('menu'));

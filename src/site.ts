@@ -1,4 +1,4 @@
-// Pages de présentation du projet (site1.html, site2.html) : une vraie carte de Genève en fond,
+// Page de présentation du projet (index.html) : une vraie carte de Genève en fond,
 // un faux appel qui se joue tout seul pour montrer le jeu, et quelques animations légères.
 import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
@@ -96,16 +96,6 @@ function apparitions() {
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('vu'); io.unobserve(e.target); } }), { threshold: 0.12 });
   document.querySelectorAll('.anim').forEach((e) => io.observe(e));
 }
-/** Onglets « choisis ton poste » (page 2). */
-function onglets() {
-  document.querySelectorAll<HTMLElement>('[data-onglets]').forEach((g) => {
-    const btns = g.querySelectorAll<HTMLElement>('[role="tab"]');
-    btns.forEach((b) => b.addEventListener('click', () => {
-      btns.forEach((x) => { const on = x === b; x.setAttribute('aria-selected', String(on)); document.getElementById(x.getAttribute('aria-controls')!)!.hidden = !on; });
-      g.style.setProperty('--c', b.dataset.c || '');
-    }));
-  });
-}
 /** Bandeau du haut qui se fonce quand on descend. */
 function bandeau() {
   const h = $('#nav'); if (!h) return;
@@ -117,5 +107,4 @@ creerCarte();
 bandeau();
 compteurs();
 apparitions();
-onglets();
 jouerAppels();

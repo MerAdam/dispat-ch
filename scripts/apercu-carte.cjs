@@ -9,7 +9,7 @@ const VUES = [['avant', [6.1432, 46.1983], 14.4], ['apres', [6.1432, 46.1983], 1
     const p = await b.newPage({ viewport: { width: 1100, height: 700 } });
     p.on('pageerror', (e) => console.log('ERR', e.message)); p.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') console.log('CONSOLE', m.text().slice(0, 200)); });
     await p.addInitScript((v) => localStorage.setItem('dispatch.reglages', JSON.stringify({ carte: v, relief: true })), v);
-    await p.goto('http://localhost:4173/');
+    await p.goto('http://localhost:4173/jeu.html');
     await p.waitForFunction(() => window.__map && window.__map.isStyleLoaded(), null, { timeout: 60000 });
     await p.click('[data-poste="118"]'); await p.click('#start');
     for (const [nom, c, zm] of VUES) {
