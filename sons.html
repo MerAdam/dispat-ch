@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dispatCH · écoute des sons</title>
+<link rel="icon" type="image/png" href="./favicon-32.png">
+<style>
+  body{margin:0;background:#0b1014;color:#e8eef2;font:16px/1.5 system-ui,sans-serif}
+  main{max-width:760px;margin:0 auto;padding:28px 20px 60px}
+  h1{font-size:26px;margin:0 0 6px} p{color:#9fb0bc;margin:0 0 14px}
+  h2{font-size:18px;margin:26px 0 2px} h2+p{font-size:14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+  button{background:#121a20;color:inherit;border:1px solid #2a3742;border-radius:8px;padding:10px 12px;text-align:left;font:inherit;cursor:pointer}
+  button:hover{border-color:#4a8ef5} button b{display:block} button small{display:block;color:#9fb0bc;font-size:13px}
+  button.joue{border-color:#2c7a4f;background:#123222}
+</style>
+</head>
+<body>
+<main>
+  <h1>Écoute des sons</h1>
+  <p>Clique pour écouter. Tous ces sons sont fabriqués par le jeu lui-même, donc gratuits et sans licence. Dis-moi lequel tu veux dans chaque catégorie (par exemple « appel : centrale, partenaire : suisse… »).</p>
+  <div id="cats"></div>
+</main>
+<script type="module" src="./src/sons-test.ts"></script>
+</body>
+</html>
