@@ -14,6 +14,13 @@ pompiers 118, sanitaire 144 et police 117.
 - Chaque modification de `main` ou d'une pull request est mise en ligne automatiquement par le
   workflow « Mise en ligne » (GitHub Pages).
 
+## Gérer le contenu
+
+La page `gestion/` permet de modifier les postes et moyens, les motifs et les appels sans toucher au code.
+Seules les différences avec le contenu d'origine (`src/data/`) sont enregistrées (`src/contenu.ts`) : en
+brouillon dans le navigateur, puis dans Supabase à la publication. Le jeu lit la dernière version publiée au
+démarrage. À lancer une fois dans Supabase pour donner le droit de publier : `supabase/contenu.sql`.
+
 ## Sources et licences
 
 - Données cartographiques et adresses © contributeurs [OpenStreetMap](https://www.openstreetmap.org/copyright), licence ODbL.

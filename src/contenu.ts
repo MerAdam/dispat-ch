@@ -119,7 +119,7 @@ export function nettoyer(x: unknown): Contenu {
     if (!estPoste(o.p) || !txt(o.l)) return null;
     const part: MotifEd['part'] = {}; for (const [q, t] of Object.entries(obj(o.part))) if (partenaire(q) && txt(t)) part[q] = txt(t, 120);
     const std = questionsStandard(o.p);
-    return { p: o.p, l: txt(o.l, 80), need: nbs(o.need), d: nombre(o.d, 0, 60, 10), kw: txt(o.kw), prec: textes(o.prec), q: textes(o.q).filter((q) => std.includes(q)), req: std.includes(txt(o.req)) ? txt(o.req) : '', calme: !!o.calme, route: !!o.route, mineur: !!o.mineur, part, cons: textes(o.cons), consMoi: textes(o.consMoi) };
+    return { p: o.p, l: txt(o.l, 80), need: nbs(o.need), d: nombre(o.d, 0, 60, 10), kw: txt(o.kw), prec: textes(o.prec), /* « Que se passe-t-il ? » ouvre toutes les autres questions : toujours posée. */ q: std.filter((q) => q === 'quoi' || textes(o.q).includes(q)), req: std.includes(txt(o.req)) ? txt(o.req) : '', calme: !!o.calme, route: !!o.route, mineur: !!o.mineur, part, cons: textes(o.cons), consMoi: textes(o.consMoi) };
   });
   chaque(S.appels, C.appels, (o) => {
     const o1 = textes(o.o); if (!estPoste(o.p) || !o1.length || !CLE_OK.test(txt(o.m))) return null;

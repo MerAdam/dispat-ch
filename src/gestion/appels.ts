@@ -6,6 +6,7 @@ import { CLE_BROUILLON, questionsStandard, type AppelEd } from '../contenu';
 import { appelVide, controler, lireTexte, versTexte, libelleQ, EXEMPLE, LIEUX, MODELE, POOLS, QUI, type Lu } from './format';
 import { $, D, E, O, V, ajuster, badge, compteur, copie, copier, dire, ecrire, esc, mettre, nouvelId, options, plat, retablir, statut, supprimer, valeurChamp, type Section } from './etat';
 import { typesDe } from './moyens';
+import { motifVide } from './motifs';
 
 let sel = '', vue: 'form' | 'texte' = 'form', creer: '' | 'choix' | 'coller' = '', filtre = '', motif = '', colle = '', texte = '';
 /** Motif choisi à la main pour un appel collé dont le motif est inconnu (par position). */
@@ -147,7 +148,7 @@ export const appels: Section = {
     else if (a === 'exemple') { colle = EXEMPLE; choisis = {}; }
     else if (a === 'creermotif') {
       const r = lus()[+v], id = nouvelId(), t = { '118': 'TP', '144': 'AMB', '117': 'PAT' }[r.e.p];
-      mettre('motifs', id, { p: r.e.p, l: r.motifInconnu, need: { [t]: 1 }, d: 10, kw: '', prec: r.e.prec ? [r.e.prec] : [], q: questionsStandard(r.e.p).filter((q) => r.e.p !== '117' || q !== 'vict' || !!r.e.a.vict), req: '', calme: false, route: false, mineur: false, part: {}, cons: [], consMoi: [] });
+      mettre('motifs', id, { ...motifVide(r.e.p, r.motifInconnu), prec: r.e.prec ? [r.e.prec] : [], q: questionsStandard(r.e.p).filter((q) => r.e.p !== '117' || q !== 'vict' || !!r.e.a.vict) });
       choisis[+v] = id; dire(`Motif créé avec 1 ${t} au départ. À régler dans la section Motifs.`);
     }
     else if (a === 'ajouter') {
