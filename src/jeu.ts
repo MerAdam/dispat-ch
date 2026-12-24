@@ -189,7 +189,8 @@ export function newCall(p: Poste, tpl?: Scenario, addr?: Adresse, vague?: boolea
   }
   const ql: Record<string, string> = {};
   // Entre partenaires (TPG, 144, 118, 117) on se tutoie
-  for (const [q] of QS[p]) ql[q] = pick1((regul && QTU[q]) || (tpl.tpg && QVO[q]) || QM[tpl.m]?.[q] || (tpl.moi && QMOI[q]) || QV[q] || [QS[p].find((x) => x[0] === q)![1]]);
+  for (const [q] of QS[p]) ql[q] = tpl.qp?.[q] || pick1((regul && QTU[q]) || (tpl.tpg && QVO[q]) || QM[tpl.m]?.[q] || (tpl.moi && QMOI[q]) || QV[q] || [QS[p].find((x) => x[0] === q)![1]]);
+  for (const q of questionsPropres(tpl)) ql[q] = tpl.qp![q];
   if (!tpl.tpg && tpl.prec === 'Bus ou tram impliqué') { const tr = /tram/i.test(open); ql.vehtpg = pick1(tr ? ['Vous voyez la ligne et le numéro du tram ?', "C'est quel tram ? Vous voyez la ligne et le numéro sur l'avant ?"] : ['Vous voyez la ligne et le numéro du bus ?', "C'est quel bus ? Vous voyez la ligne et le numéro du véhicule ?"]); }
   // Phrases pour calmer et rassurer : tirées pendant la conversation (voir phrases)
   const c: Appel = {
@@ -202,6 +203,8 @@ export function newCall(p: Poste, tpl?: Scenario, addr?: Adresse, vague?: boolea
   ev.sonnerie(p);
   ev.appel(p);
 }
+/** Questions ajoutées à cet appel seulement (x1, x2…). */
+const questionsPropres = (t: Scenario) => Object.keys(t.qp || {}).filter((q) => /^x\d+$/.test(q));
 /** Choisit un scénario en tenant compte de l'heure, de la météo et de l'événement en cours. */
 function tirerScenario(p: Poste): Scenario {
   const h = heureBoost(Math.floor((S.now % 86400) / 3600)).boost, m = S.meteo.boost, e = S.evt?.boost || {};
@@ -262,7 +265,7 @@ function accorder(c: Appel, t: string) {
   if (c.tiers || c.tpl.moi || c.tpl.tpg || c.p !== '144') return;
   const g = genreTiers(t); if (!g) return;
   c.tiers = g;
-  for (const q of ['cons', 'age']) if (!c.asked.has(q) && !QM[c.tpl.m]?.[q] && c.ql[q]) c.ql[q] = pick1(QGENRE[q][g]);
+  for (const q of ['cons', 'age']) if (!c.asked.has(q) && !QM[c.tpl.m]?.[q] && !c.tpl.qp?.[q] && c.ql[q]) c.ql[q] = pick1(QGENRE[q][g]);
 }
 /** 0 facile, 1 normal, 2 difficile. */
 const niveau = () => (S.diff < 1 ? 0 : S.diff > 1 ? 2 : 1);
@@ -320,6 +323,7 @@ export function questionsDispo(c: Appel): [string, string][] {
   if (c.engaged && c.quoi) consignes(c).forEach((t, i) => extra.push(['ins:' + i, t]));
   // Témoin d'un accident avec un bus ou un tram : ligne et numéro du véhicule, pour prévenir les TPG
   if (tpgTiers(c) && !c.asked.has('vehtpg') && c.asked.has('quoi')) extra.push(['vehtpg', c.ql.vehtpg]);
+  const propres = c.asked.has('quoi') ? questionsPropres(c.tpl).filter((q) => !c.asked.has(q)).map((q): [string, string] => [q, c.ql[q]]) : [];
   return extra.concat(QS[c.p].map(([q]): [string, string] => [q, c.ql[q]]).filter(([q]) => {
     if (c.asked.has(q) || QCACHE[c.tpl.m]?.includes(q)) return false;
     if (c.p === '117' && q === 'vict' && !VICT117.includes(c.tpl.m)) return false;
@@ -327,7 +331,7 @@ export function questionsDispo(c: Appel): [string, string][] {
     if (c.tpl.xf) return q === 'quoi';
     if (q === 'quoi') return true;
     return c.asked.has('quoi');
-  }));
+  }), propres);
 }
 /** L'opérateur a agi : l'appelant se calme. */
 export const agir = (c: Appel | null | undefined) => { if (c) { c.calme = 0; } };

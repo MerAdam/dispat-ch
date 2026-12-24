@@ -313,6 +313,8 @@ export type Lieu = 'eau' | 'bar' | 'magasin' | 'arret' | 'parking' | 'axe';
 /** Détails du lieu, pour personnaliser la phrase de l'appelant. */
 export interface LieuX { eau?: string; ligne?: string; vehicule?: string; arret?: string }
 export interface Scenario {
+  /** Identifiant de l'appel (page de gestion). */
+  id?: string;
   m: string;
   pool: Pool;
   lieu?: Lieu;
@@ -321,6 +323,8 @@ export interface Scenario {
   d?: (L: string) => string;
   /** Réponses aux questions ; un tableau = une réponse tirée au hasard. */
   a: Record<string, string | string[]>;
+  /** Façon de poser une question pour cet appel ; x1, x2… = questions propres à l'appel. */
+  qp?: Record<string, string>;
   pa?: Partenaire[];
   /** Bonne précision du motif (voir PREC). */
   prec?: string;

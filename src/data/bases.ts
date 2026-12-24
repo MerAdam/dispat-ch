@@ -77,17 +77,18 @@ const SANS_NOM_FEU = ['Le Grand-Saconnex', 'Chêne-Bourg', 'Bellevue', 'Gy', 'Co
 export function construireBases(): Base[] {
   const out: Base[] = [];
   const pris = new Set<string>();
-  REGLES.forEach(([n, kind, po, ts, nom, lettre, commune], i) => {
+  REGLES.forEach(([n, kind, po, ts, nom, lettre, commune]) => {
     const s = G.stations.find((s) => !pris.has(s.osm) && s.kind === kind && (!commune || s.commune === commune) && (typeof n === 'string' ? s.name === n : n.test(s.name)));
     if (!s) { console.warn('Base introuvable dans les données OSM :', n); return; }
     pris.add(s.osm);
-    out.push({ id: 'b' + i, name: nom || s.name, po, p: [s.lon, s.lat], ts, lettre: lettre || (po === '118' ? 'V' : po === '144' ? 'S' : 'P') });
+    // L'identifiant OSM ne change pas si on réordonne les règles : la page de gestion s'y réfère
+    out.push({ id: s.osm, name: nom || s.name, po, p: [s.lon, s.lat], ts, lettre: lettre || (po === '118' ? 'V' : po === '144' ? 'S' : 'P') });
   });
   for (const c of SANS_NOM_FEU) {
     const s = G.stations.find((s) => !pris.has(s.osm) && s.kind === 'feu' && !s.name && s.commune === c);
     if (!s) continue;
     pris.add(s.osm);
-    out.push({ id: 'v' + out.length, name: 'Volontaires ' + c, po: '118', p: [s.lon, s.lat], ts: ['VOL'], lettre: 'V' });
+    out.push({ id: s.osm, name: 'Volontaires ' + c, po: '118', p: [s.lon, s.lat], ts: ['VOL'], lettre: 'V' });
   }
   return out;
 }

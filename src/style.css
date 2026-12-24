@@ -517,3 +517,7 @@ dd .prec{margin:6px 0 0}
 #regl .kbd{min-height:32px;padding:3px 10px;font:600 14px/1 ui-monospace,Consolas,monospace;background:#0d1419;border-bottom-width:3px}
 #regl .kbd.attend{border-color:var(--acc);color:var(--acc);font-family:inherit;font-weight:500;animation:hl 1.4s infinite}
 #regl #rkmsg:empty{display:none}
+
+/* Essai du brouillon de la page de gestion */
+#essai{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:60;background:var(--wa);color:#0b1014;font-weight:700;font-size:14px;text-decoration:none;padding:6px 14px;border-radius:99px}
+#essai:hover{text-decoration:underline}

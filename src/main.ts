@@ -2,6 +2,7 @@ import './style.css';
 import { chargerLieux } from './data/lieux';
 import { chargerReseau } from './routage';
 import { construireBases } from './data/bases';
+import { chargerContenu, appliquer, ESSAI } from './contenu';
 import * as jeu from './jeu';
 import { S, step, installerBases, tickAppel, tickLigne } from './jeu';
 import { creerCarte, dessinerUnites } from './carte';
@@ -12,13 +13,16 @@ import { brancherBarre } from './barre';
 import { brancherUI, renderAll, hud, showIntro } from './ui';
 
 async function demarrer() {
+  const contenu = chargerContenu();
   try {
     await Promise.all([chargerLieux(import.meta.env.BASE_URL), chargerReseau(import.meta.env.BASE_URL)]);
   } catch (e) {
     document.querySelector('#load')!.textContent = 'Impossible de charger les données. Rechargez la page.';
     throw e;
   }
-  installerBases(construireBases());
+  // Contenu modifié dans la page de gestion (postes, moyens, motifs, appels)
+  installerBases(appliquer(await contenu, construireBases(), ESSAI.appel));
+  if (ESSAI.on) document.body.insertAdjacentHTML('beforeend', `<a id="essai" href="gestion/">${ESSAI.appel ? 'Essai d\'un seul appel de ton brouillon' : 'Essai de ton brouillon'} · Retour à la gestion</a>`);
   // Accès de test depuis la console du navigateur
   (window as unknown as { __jeu: typeof jeu }).__jeu = jeu;
   (window as unknown as { __piper: typeof piper }).__piper = piper;

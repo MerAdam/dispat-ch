@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Gestion du contenu · dispatCH</title>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<header id="top">
+  <a class="logo" href="../jeu.html" title="Ouvrir le jeu"><img src="../logo.svg" alt="dispatCH" width="93" height="32"></a>
+  <nav id="nav" aria-label="Sections"><button data-a="section" data-v="appels">Appels</button><button data-a="section" data-v="motifs">Motifs</button><button data-a="section" data-v="moyens">Postes et moyens</button></nav>
+  <div id="postes" role="group" aria-label="Service"><button data-a="service" data-v="118">118</button><button data-a="service" data-v="144">144</button><button data-a="service" data-v="117">117</button></div>
+  <span id="etat" role="status"></span>
+  <button id="annuler" data-a="annuler" disabled>Annuler</button>
+  <button data-a="essayer">Essayer dans le jeu</button>
+  <button class="pri" data-a="publier">Publier</button>
+</header>
+<main><div id="gauche"></div><div id="droite"><div id="gmap" hidden></div><div id="detail" hidden></div></div></main>
+<p id="load">Chargement…</p>
+<div id="pub"></div>
+<div id="toast" role="status"></div>
+<script type="module" src="../src/gestion/main.ts"></script>
+</body>
+</html>
