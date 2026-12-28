@@ -10,7 +10,7 @@ import { initCompte } from './compte';
 import * as piper from './piper';
 import { brancherMusique, tickMusique, etatMusique } from './musique';
 import { brancherBarre } from './barre';
-import { brancherUI, renderAll, hud, showIntro } from './ui';
+import { brancherUI, renderAll, hud, showIntro, tickVitesse } from './ui';
 
 async function demarrer() {
   const contenu = chargerContenu();
@@ -40,6 +40,7 @@ async function demarrer() {
   let last = performance.now(), acc = 1;
   const loop = (t: number) => {
     const dt = Math.min(0.25, (t - last) / 1000); last = t;
+    tickVitesse();
     if (S.run && !S.pause) { S.now += dt * S.sp; S.real += dt; step(); tickAppel(dt); tickLigne(); }
     // Radio musicale : volume réduit tant qu'un appel (urgence ou partenaire) est en ligne
     tickMusique(dt, S.run && (Object.values(S.A).some(Boolean) || !!S.ligne));

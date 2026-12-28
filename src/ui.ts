@@ -49,6 +49,16 @@ function renderVitesse() {
     + [1, 5, 20].map((v) => `<button data-sp="${v}" class="${S.sp === v && !S.pause ? 'on' : ''}" title="${nomTouche(('x' + v) as 'x1') ? 'Touche ' + nomTouche(('x' + v) as 'x1') : 'Vitesse ×' + v}">×${v}</button>`).join(''));
 }
 export function mettrePause(on: boolean) { S.pause = on; renderVitesse(); }
+/** Vitesse choisie par le joueur : relance le jeu ; en plein appel, elle est gardée après le raccroché. */
+function choisirVitesse(v: number) { S.sp = v; spAvant = null; mettrePause(false); }
+/** Pendant un appel (urgence ou partenaire), le temps passe à ×1 ; la vitesse d'avant (spAvant) revient dès qu'il se termine. */
+let spAvant: number | null = null, enAppel = false;
+export function tickVitesse() {
+  const a = !!S.A[S.poste] || !!S.ligne; if (a === enAppel) return;
+  enAppel = a;
+  if (a) { spAvant = S.sp; S.sp = 1; } else if (spAvant !== null) { S.sp = spAvant; spAvant = null; }
+  renderVitesse();
+}
 
 /* ---------- Colonne de gauche : appels entrants et interventions ---------- */
 function renderQueue() {
@@ -402,7 +412,7 @@ export function brancherUI() {
     const t = e.target as HTMLElement;
     if (t.closest('[data-pp]')) { mettrePause(!S.pause); return; }
     // Choisir une vitesse relance le jeu s'il était en pause
-    const b = t.closest<HTMLElement>('[data-sp]'); if (b) { S.sp = +b.dataset.sp!; mettrePause(false); }
+    const b = t.closest<HTMLElement>('[data-sp]'); if (b) choisirVitesse(+b.dataset.sp!);
   });
   $('#queue').addEventListener('click', (e) => { const pk = (e.target as HTMLElement).closest<HTMLElement>('[data-pick]'); if (pk) pickCall(+pk.dataset.pick!); });
   document.body.addEventListener('click', (e) => {
@@ -546,7 +556,7 @@ export function brancherUI() {
     const a = actionDe(e); if (!a) return;
     e.preventDefault();
     if (a === 'pause') mettrePause(!S.pause);
-    else if (a === 'x1' || a === 'x5' || a === 'x20') { S.sp = { x1: 1, x5: 5, x20: 20 }[a]; mettrePause(false); }
+    else if (a === 'x1' || a === 'x5' || a === 'x20') choisirVitesse({ x1: 1, x5: 5, x20: 20 }[a]);
     else if (a === 'decrocher') {
       // L'appel qui sonne depuis le plus longtemps, si on n'est pas déjà en ligne
       const q = [...S.Q[S.poste]].sort((x, y) => x.ring - y.ring)[0];
