@@ -51,10 +51,10 @@ function renderVitesse() {
 export function mettrePause(on: boolean) { S.pause = on; renderVitesse(); }
 /** Vitesse choisie par le joueur : relance le jeu ; en plein appel, elle est gardée après le raccroché. */
 function choisirVitesse(v: number) { S.sp = v; spAvant = null; mettrePause(false); }
-/** Pendant un appel d'urgence, le temps passe à ×1 ; la vitesse d'avant (spAvant) revient dès qu'il se termine. */
+/** Pendant un appel (urgence ou partenaire), le temps passe à ×1 ; la vitesse d'avant (spAvant) revient dès qu'il se termine. */
 let spAvant: number | null = null, enAppel = false;
 export function tickVitesse() {
-  const a = !!S.A[S.poste]; if (a === enAppel) return;
+  const a = !!S.A[S.poste] || !!S.ligne; if (a === enAppel) return;
   enAppel = a;
   if (a) { spAvant = S.sp; S.sp = 1; } else if (spAvant !== null) { S.sp = spAvant; spAvant = null; }
   renderVitesse();
